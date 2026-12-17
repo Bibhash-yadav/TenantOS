@@ -745,7 +745,7 @@ export function Reports() {
         </div>
       </PageHero>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+     <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
         <Stat
           label="Total employees"
           icon="users"
@@ -861,7 +861,7 @@ export function Reports() {
         subtitle="Additional metrics for the selected reporting period"
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
         {reportItems.map(([k, v, icon]) => (
           <GlassCard key={k} className="flex min-h-28 items-start gap-3 p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-600">

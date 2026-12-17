@@ -1455,7 +1455,7 @@ export default function Dashboard() {
             subtitle="An overview of your organization's performance"
           />
 
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+         <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
 
             <Stat
               label="Total employees"
