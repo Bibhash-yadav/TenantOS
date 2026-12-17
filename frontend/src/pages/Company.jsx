@@ -105,7 +105,12 @@ export function Profile() {
     emergencyContact: user.emergencyContact || {}
   });
 
-  const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
+  const [pw, setPw] = useState({
+    currentPassword: '',
+    newPassword: ''
+  });
+
+  const [passwordLoading, setPasswordLoading] = useState(false);
   const [sessions, setSessions] = useState([]);
 
   const loadS = () => api.get('/auth/sessions').then((r) => setSessions(r.data));
@@ -127,13 +132,22 @@ export function Profile() {
 
   const change = async (e) => {
     e.preventDefault();
+
+    if (passwordLoading) return;
+
+    setPasswordLoading(true);
+
     try {
       await api.post('/auth/change-password', pw);
+
       toast('Password changed — please sign in again');
+
       await logout();
       window.location.href = '/login';
     } catch (er) {
       toast(errMsg(er), 'err');
+    } finally {
+      setPasswordLoading(false);
     }
   };
 
@@ -303,9 +317,11 @@ export function Profile() {
                 className="input"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={pw.currentPassword}
                 onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })}
                 placeholder="Enter current password"
+                disabled={passwordLoading}
               />
             </Field>
 
@@ -315,9 +331,11 @@ export function Profile() {
                 type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={pw.newPassword}
                 onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
                 placeholder="Create a new password"
+                disabled={passwordLoading}
               />
             </Field>
 
@@ -326,8 +344,22 @@ export function Profile() {
               You will be signed out after changing your password. Sign in again using your new password.
             </div>
 
-            <button className="btn-primary w-full sm:w-auto">
-              <Icon name="key-round" size={16} /> Update password
+            <button
+              type="submit"
+              disabled={passwordLoading}
+              className="btn-primary w-full justify-center sm:w-auto disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {passwordLoading ? (
+                <>
+                  <Icon name="loader-circle" size={16} className="animate-spin" />
+                  Updating password…
+                </>
+              ) : (
+                <>
+                  <Icon name="key-round" size={16} />
+                  Update password
+                </>
+              )}
             </button>
           </form>
         </GlassCard>
