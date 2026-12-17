@@ -10,27 +10,34 @@ export default function Footer() {
   return (
     <footer className="app-footer" role="contentinfo">
       <div className="footer-inner">
-     
-<div className="footer-brand">
-  <img
-    src="/logo.svg"
-    alt="TenantOS"
-    className="footer-logo"
-  />
 
-  <span className="footer-copy">
-    © {new Date().getFullYear()} <strong>TenantOS</strong>
-    {user?.tenant?.name && (
-      <span className="footer-tenant">
-        <span className="footer-separator">·</span>
-        {user.tenant.name}
-      </span>
-    )}
-  </span>
-</div>
+        {/* BRAND */}
 
+        <div className="footer-brand">
+          <img
+            src="/logo.svg"
+            alt="TenantOS"
+            className="footer-logo"
+          />
 
-        <nav aria-label="Footer navigation" className="footer-links">
+          <span className="footer-copy">
+            © {new Date().getFullYear()} <strong>TenantOS</strong>
+
+            {user?.tenant?.name && (
+              <span className="footer-tenant">
+                <span className="footer-separator">·</span>
+                {user.tenant.name}
+              </span>
+            )}
+          </span>
+        </div>
+
+        {/* LINKS */}
+
+        <nav
+          aria-label="Footer navigation"
+          className="footer-links"
+        >
           <Link to="/">
             <Icon name="layout-dashboard" size={14} />
             <span>Dashboard</span>
@@ -56,15 +63,20 @@ export default function Footer() {
           </Link>
         </nav>
 
+        {/* SYSTEM STATUS */}
+
         <div className="footer-status">
           <span className="status-dot" aria-hidden="true" />
+
           <span>All systems operational</span>
+
           <span className="footer-security">
             <span className="footer-separator">·</span>
             <Icon name="shield-check" size={13} />
             <span>Tenant-isolated</span>
           </span>
         </div>
+
       </div>
     </footer>
   );

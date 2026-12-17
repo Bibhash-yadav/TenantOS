@@ -293,8 +293,8 @@ export const Page = ({ title, subtitle, actions, children }) => {
   const { t } = useT();
 
   return (
-    <div className="page-enter min-w-0 space-y-6">
-      <div className="page-head">
+    <div className="page-enter min-w-0 max-w-full space-y-6">
+      <div className="page-head min-w-0">
         <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
             {t(title)}
@@ -308,7 +308,7 @@ export const Page = ({ title, subtitle, actions, children }) => {
         </div>
 
         {actions && (
-          <div className="page-actions">
+          <div className="page-actions min-w-0 max-w-full">
             {actions}
           </div>
         )}
@@ -418,7 +418,7 @@ export const Stat = ({
     <div
       className={`
         card card-hover stat-card group relative
-        overflow-hidden
+        min-w-0 overflow-hidden
         ${statGradients[tint] || statGradients.indigo}
         ${to ? 'cursor-pointer' : ''}
       `}
@@ -440,7 +440,7 @@ export const Stat = ({
             {label}
           </div>
 
-          <div className="stat-value text-2xl font-extrabold leading-tight tracking-tight text-slate-900">
+          <div className="stat-value break-words text-2xl font-extrabold leading-tight tracking-tight text-slate-900">
             {value ?? '—'}
           </div>
 
@@ -525,14 +525,6 @@ export const EmptyState = ({
 
 /* =========================================================
    TABLE ACTION MENU
-   Reusable compact menu for row-level actions.
-   Example:
-   <TableActions items={[
-     { label: 'Edit employee', icon: 'edit', onClick: () => onEdit(row) },
-     { label: 'Change role', icon: 'shield', onClick: () => onRole(row) },
-     { label: 'Reset password', icon: 'key', onClick: () => onReset(row) },
-     { label: 'Deactivate', icon: 'user-x', danger: true, onClick: () => onDeactivate(row) }
-   ]} />
 ========================================================= */
 
 export function TableActions({
@@ -569,6 +561,7 @@ export function TableActions({
   }, [open]);
 
   const availableItems = Array.isArray(items) ? items : [];
+  const hasItems = availableItems.some(item => !item.hidden);
 
   return (
     <div
@@ -578,7 +571,7 @@ export function TableActions({
     >
       <button
         type="button"
-        disabled={disabled || !availableItems.some(item => !item.hidden)}
+        disabled={disabled || !hasItems}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${label} menu`}
@@ -681,11 +674,7 @@ export function TableActions({
 }
 
 /* =========================================================
-   RESPONSIVE TABLE
-   - Keeps the table horizontally scrollable on small screens.
-   - Supports a sticky Actions column on the right.
-   - Does not hide action columns at tablet/mobile widths.
-   - Prevents clicks inside action controls from triggering row clicks.
+   RESPONSIVE TABLE HELPERS
 ========================================================= */
 
 const isActionColumn = column =>
@@ -713,6 +702,151 @@ const getCellValue = (row, column) => {
     .reduce((object, key) => object?.[key], row) ?? '—';
 };
 
+const getMobileColumns = columns => (
+  columns.filter(column =>
+    !isActionColumn(column) &&
+    column.mobile !== false
+  )
+);
+
+const getActionColumn = columns => (
+  columns.find(isActionColumn)
+);
+
+/* =========================================================
+   MOBILE TABLE CARD
+========================================================= */
+
+function MobileTableCard({
+  row,
+  columns,
+  actionColumn,
+  onRowClick,
+  index
+}) {
+  const visibleColumns = getMobileColumns(columns);
+  const primaryColumn = visibleColumns[0];
+  const detailColumns = visibleColumns.slice(1);
+
+  const primaryValue = primaryColumn
+    ? getCellValue(row, primaryColumn)
+    : null;
+
+  const actions = actionColumn
+    ? getCellValue(row, actionColumn)
+    : null;
+
+  const handleKeyDown = event => {
+    if (
+      onRowClick &&
+      (event.key === 'Enter' || event.key === ' ')
+    ) {
+      if (
+        event.target !== event.currentTarget &&
+        event.target.closest?.(
+          'button, a, input, select, textarea, [role="button"]'
+        )
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      onRowClick(row);
+    }
+  };
+
+  return (
+    <article
+      className={`
+        group min-w-0 overflow-visible rounded-2xl
+        border border-slate-200/80 bg-white
+        p-4 shadow-[0_3px_14px_rgba(15,23,42,.035)]
+        transition-all duration-200
+        ${onRowClick
+          ? 'cursor-pointer active:scale-[.99] hover:border-indigo-200 hover:shadow-[0_8px_24px_rgba(79,70,229,.08)]'
+          : ''}
+      `}
+      onClick={() => onRowClick?.(row)}
+      onKeyDown={handleKeyDown}
+      role={onRowClick ? 'button' : undefined}
+      tabIndex={onRowClick ? 0 : undefined}
+      aria-label={onRowClick ? 'Open record' : undefined}
+      style={{ animation: `toastIn .2s ease ${Math.min(index, 5) * 35}ms both` }}
+    >
+      {/* Card heading */}
+      {primaryColumn && (
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">
+              {primaryColumn.label}
+            </div>
+
+            <div className="min-w-0 break-words text-sm font-extrabold leading-snug text-slate-800">
+              {primaryValue}
+            </div>
+          </div>
+
+          {actionColumn && (
+            <div
+              className="relative z-10 ml-2 flex max-w-[48%] shrink-0 items-center justify-end"
+              onClick={event => event.stopPropagation()}
+            >
+              {actions}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Detail fields */}
+      {detailColumns.length > 0 && (
+        <div className="mt-4 grid min-w-0 grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-3">
+          {detailColumns.map((column, columnIndex) => (
+            <div
+              key={column.key || column.label || columnIndex}
+              className={`
+                min-w-0
+                ${column.mobileFull ? 'col-span-2' : ''}
+              `}
+            >
+              <div className="mb-1 truncate text-[10px] font-bold uppercase tracking-[.1em] text-slate-400">
+                {column.label}
+              </div>
+
+              <div className="min-w-0 break-words text-xs font-semibold leading-relaxed text-slate-700">
+                {getCellValue(row, column)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Actions-only fallback when there is no primary column */}
+      {!primaryColumn && actionColumn && (
+        <div
+          className="flex justify-end"
+          onClick={event => event.stopPropagation()}
+        >
+          {actions}
+        </div>
+      )}
+    </article>
+  );
+}
+
+/* =========================================================
+   RESPONSIVE TABLE
+   Desktop:
+   - Full table layout.
+   - Horizontal scrolling stays inside the table container.
+   - Sticky Actions column.
+
+   Mobile:
+   - Converts each row into a clean card.
+   - First visible column becomes the card heading.
+   - Other columns become detail fields.
+   - Actions remain available on every card.
+========================================================= */
+
 export const Table = ({
   columns = [],
   rows,
@@ -725,25 +859,83 @@ export const Table = ({
   const safeColumns = Array.isArray(columns) ? columns : [];
   const safeRows = Array.isArray(rows) ? rows : [];
 
-  // A predictable minimum width makes horizontal scrolling work instead
-  // of compressing every column until its contents become unreadable.
+  const actionColumn = getActionColumn(safeColumns);
+  const mobileColumns = getMobileColumns(safeColumns);
+
   const tableMinWidth = Math.max(
     720,
     safeColumns.reduce(
       (total, column) =>
         total + (
           isActionColumn(column)
-            ? Math.max(Number(column.minWidth) || 0, 280)
+            ? Math.max(Number(column.minWidth) || 0, 180)
             : (Number(column.minWidth) || 140)
         ),
       0
     )
   );
 
+  const isLoading = loading || rows == null;
+
   return (
-    <div className="card table-wrap min-w-0 p-0">
+    <div className="card table-wrap min-w-0 max-w-full overflow-hidden p-0">
+      {/* ================================================
+          MOBILE CARD VIEW
+      ================================================ */}
+      <div className="space-y-3 p-3 sm:p-4 md:hidden">
+        {isLoading ? (
+          Array.from({ length: 4 }, (_, index) => (
+            <div
+              key={`mobile-loading-${index}`}
+              className="rounded-2xl border border-slate-200/80 bg-white p-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-2.5 w-20" />
+                  <Skeleton className="h-4 w-36 max-w-full" />
+                </div>
+                <Skeleton className="h-9 w-16" />
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
+                <div className="space-y-2">
+                  <Skeleton className="h-2.5 w-16" />
+                  <Skeleton className="h-3.5 w-24" />
+                </div>
+                <div className="space-y-2">
+                  <Skeleton className="h-2.5 w-16" />
+                  <Skeleton className="h-3.5 w-20" />
+                </div>
+              </div>
+            </div>
+          ))
+        ) : safeRows.length ? (
+          safeRows.map((row, index) => (
+            <MobileTableCard
+              key={row?._id || row?.id || index}
+              row={row}
+              columns={safeColumns}
+              actionColumn={actionColumn}
+              onRowClick={onRowClick}
+              index={index}
+            />
+          ))
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60">
+            <EmptyState
+              icon={emptyIcon}
+              title={empty}
+              hint={emptyHint}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* ================================================
+          TABLET / DESKTOP TABLE VIEW
+      ================================================ */}
       <div
-        className="table-scroll w-full min-w-0 overflow-x-auto"
+        className="hidden w-full min-w-0 max-w-full overflow-x-auto md:block"
         role="region"
         aria-label="Data table"
         tabIndex={0}
@@ -755,7 +947,7 @@ export const Table = ({
           <thead>
             <tr>
               {safeColumns.map((column, index) => {
-                const actionColumn = isActionColumn(column);
+                const action = isActionColumn(column);
 
                 return (
                   <th
@@ -767,13 +959,13 @@ export const Table = ({
                       ...(column.minWidth
                         ? { minWidth: column.minWidth }
                         : {}),
-                      ...(actionColumn
+                      ...(action
                         ? {
                             position: 'sticky',
                             right: 0,
                             zIndex: 3,
-                            width: Math.max(Number(column.minWidth) || 0, 280),
-                            minWidth: Math.max(Number(column.minWidth) || 0, 280),
+                            width: Math.max(Number(column.minWidth) || 0, 180),
+                            minWidth: Math.max(Number(column.minWidth) || 0, 180),
                             whiteSpace: 'nowrap',
                             background: 'var(--table-head-bg, #f8fafc)',
                             boxShadow: '-8px 0 14px rgba(15, 23, 42, 0.04)'
@@ -789,7 +981,7 @@ export const Table = ({
           </thead>
 
           <tbody>
-            {loading || rows == null ? (
+            {isLoading ? (
               [0, 1, 2, 3].map(index => (
                 <tr key={`loading-${index}`}>
                   {safeColumns.map((column, cellIndex) => (
@@ -815,8 +1007,6 @@ export const Table = ({
                       onRowClick &&
                       (event.key === 'Enter' || event.key === ' ')
                     ) {
-                      // Do not activate the row when focus is inside a button,
-                      // link, input, select, or another interactive control.
                       if (
                         event.target !== event.currentTarget &&
                         event.target.closest?.(
@@ -832,7 +1022,7 @@ export const Table = ({
                   }}
                 >
                   {safeColumns.map((column, cellIndex) => {
-                    const actionColumn = isActionColumn(column);
+                    const action = isActionColumn(column);
 
                     return (
                       <td
@@ -840,18 +1030,18 @@ export const Table = ({
                         data-label={column.label}
                         className={colCls(column)}
                         onClick={
-                          actionColumn
+                          action
                             ? event => event.stopPropagation()
                             : undefined
                         }
                         style={
-                          actionColumn
+                          action
                             ? {
                                 position: 'sticky',
                                 right: 0,
                                 zIndex: 2,
-                                width: Math.max(Number(column.minWidth) || 0, 280),
-                                minWidth: Math.max(Number(column.minWidth) || 0, 280),
+                                width: Math.max(Number(column.minWidth) || 0, 180),
+                                minWidth: Math.max(Number(column.minWidth) || 0, 180),
                                 whiteSpace: 'nowrap',
                                 background: 'var(--table-cell-bg, #fff)',
                                 boxShadow: '-8px 0 14px rgba(15, 23, 42, 0.035)'
@@ -859,7 +1049,7 @@ export const Table = ({
                             : undefined
                         }
                       >
-                        {actionColumn ? (
+                        {action ? (
                           <div
                             className="
                               tenant-table-actions-inner
@@ -925,7 +1115,7 @@ export const Field = ({ label, children, hint }) => {
 ========================================================= */
 
 export const Tabs = ({ tabs, value, onChange }) => (
-  <div className="tabs glass" role="tablist">
+  <div className="tabs glass min-w-0 max-w-full" role="tablist">
     {tabs.map(tab => (
       <button
         key={tab.key}
@@ -1041,4 +1231,3 @@ export const toInputDate = date => (
     ? new Date(date).toISOString().slice(0, 10)
     : ''
 );
-

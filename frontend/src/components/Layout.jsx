@@ -936,6 +936,9 @@ export default function Layout() {
 
         {/* SCROLLABLE PAGE AREA */}
 
+        
+        {/* SCROLLABLE PAGE AREA */}
+
         <main
           id="app-main"
           className="
@@ -945,28 +948,34 @@ export default function Layout() {
             overflow-y-auto
             overscroll-contain
             p-3
-
             sm:p-5
             lg:p-7
             xl:p-8
           "
         >
-          <div className="
-            mx-auto min-h-full
-            w-full max-w-[1800px]
-            min-w-0
-          ">
+          <div
+            className="
+              mx-auto min-h-full
+              w-full max-w-[1800px]
+              min-w-0
+            "
+          >
             <Outlet />
           </div>
         </main>
 
-        <Footer />
+        {/* FIXED FLEX FOOTER - ALWAYS AT BOTTOM */}
+
+        <div className="relative z-20 mt-auto shrink-0">
+          <Footer />
+        </div>
 
         <CommandPalette
           sections={sections}
           open={pal}
           onClose={() => setPal(false)}
         />
+
       </div>
     </div>
   );
