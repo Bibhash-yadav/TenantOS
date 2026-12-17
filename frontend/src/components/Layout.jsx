@@ -200,7 +200,6 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
                   rounded-xl px-3 py-2.5
                   text-[13px] font-semibold
                   transition-all duration-200
-
                   ${
                     isActive
                       ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
@@ -223,7 +222,6 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
                         flex h-9 w-9 shrink-0
                         items-center justify-center
                         rounded-lg transition-colors
-
                         ${
                           isActive
                             ? 'bg-white/15 text-white'
@@ -243,7 +241,6 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
                         className={`
                           rounded-full px-2 py-0.5
                           text-[10px] font-extrabold
-
                           ${
                             isActive
                               ? 'bg-white/20 text-white'
@@ -297,9 +294,7 @@ export default function Layout() {
     hasModule,
   });
 
-  /* =======================================================
-     FIX: RESET PAGE SCROLL ON EVERY ROUTE CHANGE
-  ======================================================= */
+  /* Reset page scroll on route changes */
 
   useLayoutEffect(() => {
     const main = document.getElementById('app-main');
@@ -312,7 +307,7 @@ export default function Layout() {
     window.scrollTo(0, 0);
   }, [loc.pathname]);
 
-  /* Restore the user's saved language preference. */
+  /* Restore saved language preference */
 
   useEffect(() => {
     try {
@@ -322,7 +317,7 @@ export default function Layout() {
     } catch {}
   }, [user._id]);
 
-  /* Quick search keyboard shortcut (Ctrl/Cmd + K). */
+  /* Quick search keyboard shortcut */
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -357,9 +352,7 @@ export default function Layout() {
 
     window.addEventListener('keydown', handleKey);
 
-    return () => {
-      window.removeEventListener('keydown', handleKey);
-    };
+    return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
   /* Prevent background scrolling on mobile */
@@ -414,9 +407,7 @@ export default function Layout() {
     }
   };
 
-  /* =======================================================
-     RENDER
-  ======================================================= */
+  /* Render */
 
   return (
     <div
@@ -429,7 +420,6 @@ export default function Layout() {
         text-slate-800
       "
     >
-
       {/* AMBIENT BACKGROUND */}
 
       <div className="
@@ -482,24 +472,17 @@ export default function Layout() {
           fixed inset-y-0 left-0 z-50
           flex w-[280px] max-w-[88vw]
           flex-col
-
           border-r border-slate-200/70
           bg-white/95
           p-4
-
           shadow-[8px_0_35px_rgba(15,23,42,0.07)]
-
           transition-transform duration-300
           ease-out
-
           backdrop-blur-2xl
-
           lg:translate-x-0
-
           ${open ? 'translate-x-0' : '-translate-x-full'}
         `}
       >
-
         {/* Brand */}
 
         <div className="
@@ -725,7 +708,6 @@ export default function Layout() {
         flex-1 flex-col
         lg:ml-[280px]
       ">
-
         {/* TOP NAVIGATION */}
 
         <header className="
@@ -733,16 +715,12 @@ export default function Layout() {
           flex h-[72px] min-h-[72px]
           shrink-0 items-center
           justify-between gap-3
-
           border-b border-slate-200/70
           bg-white/90
-
           px-3 shadow-sm
           backdrop-blur-xl
-
           sm:px-6 lg:px-8
         ">
-
           {/* Left side */}
 
           <div className="
@@ -769,9 +747,7 @@ export default function Layout() {
             </button>
 
             <div className="min-w-0">
-              <div className="
-                flex items-center gap-2
-              ">
+              <div className="flex items-center gap-2">
                 <span className="
                   hidden h-2 w-2
                   rounded-full bg-indigo-500
@@ -807,7 +783,6 @@ export default function Layout() {
             flex shrink-0
             items-center gap-2 sm:gap-3
           ">
-
             {/* Quick search */}
 
             <button
@@ -934,10 +909,7 @@ export default function Layout() {
           </div>
         </header>
 
-        {/* SCROLLABLE PAGE AREA */}
-
-        
-        {/* SCROLLABLE PAGE AREA */}
+        {/* SCROLLABLE PAGE AREA WITH FOOTER */}
 
         <main
           id="app-main"
@@ -955,27 +927,35 @@ export default function Layout() {
         >
           <div
             className="
-              mx-auto min-h-full
+              mx-auto flex min-h-full
               w-full max-w-[1800px]
-              min-w-0
+              min-w-0 flex-col
             "
           >
-            <Outlet />
+            {/* Page content */}
+
+            <div className="min-w-0 flex-1">
+              <Outlet />
+            </div>
+
+            {/* Footer */}
+
+            <footer className="
+              mt-6 w-full min-w-0 shrink-0
+              sm:mt-8
+            ">
+              <Footer />
+            </footer>
           </div>
         </main>
 
-        {/* FIXED FLEX FOOTER - ALWAYS AT BOTTOM */}
-
-        <div className="relative z-20 mt-auto shrink-0">
-          <Footer />
-        </div>
+        {/* COMMAND PALETTE */}
 
         <CommandPalette
           sections={sections}
           open={pal}
           onClose={() => setPal(false)}
         />
-
       </div>
     </div>
   );
