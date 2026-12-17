@@ -524,104 +524,377 @@ export const EmptyState = ({
 );
 
 /* =========================================================
-   RESPONSIVE TABLE
+   TABLE ACTION MENU
+   Reusable compact menu for row-level actions.
+   Example:
+   <TableActions items={[
+     { label: 'Edit employee', icon: 'edit', onClick: () => onEdit(row) },
+     { label: 'Change role', icon: 'shield', onClick: () => onRole(row) },
+     { label: 'Reset password', icon: 'key', onClick: () => onReset(row) },
+     { label: 'Deactivate', icon: 'user-x', danger: true, onClick: () => onDeactivate(row) }
+   ]} />
 ========================================================= */
 
+export function TableActions({
+  items = [],
+  label = 'Actions',
+  align = 'right',
+  disabled = false
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handlePointerDown = event => {
+      if (!rootRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const availableItems = Array.isArray(items) ? items : [];
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative inline-flex justify-end"
+      onClick={event => event.stopPropagation()}
+    >
+      <button
+        type="button"
+        disabled={disabled || !availableItems.some(item => !item.hidden)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${label} menu`}
+        onClick={() => setOpen(value => !value)}
+        className="
+          inline-flex h-9 items-center justify-center gap-2
+          rounded-xl border border-slate-200 bg-white px-3
+          text-xs font-bold text-slate-700 shadow-sm
+          transition-all duration-200
+          hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700
+          hover:shadow-md
+          focus:outline-none focus:ring-4 focus:ring-indigo-100
+          disabled:cursor-not-allowed disabled:opacity-40
+        "
+      >
+        <Icon name="more-horizontal" size={18} />
+        <span>{label}</span>
+        <Icon
+          name="chevron-down"
+          size={13}
+          className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label={`${label} menu`}
+          className={`
+            absolute top-full z-[80] mt-2 min-w-[205px]
+            overflow-hidden rounded-2xl border border-slate-200/80
+            bg-white p-1.5
+            shadow-[0_18px_50px_rgba(15,23,42,.16)]
+            ring-1 ring-black/[0.03]
+            ${align === 'left' ? 'left-0' : 'right-0'}
+          `}
+          style={{ animation: 'tenantActionMenuIn .16s ease-out both' }}
+        >
+          {availableItems.filter(item => !item.hidden).map((item, index) => {
+            if (item.divider) {
+              return (
+                <div
+                  key={item.key || `divider-${index}`}
+                  role="separator"
+                  className="my-1.5 border-t border-slate-100"
+                />
+              );
+            }
+
+            return (
+              <button
+                key={item.key || `${item.label}-${index}`}
+                type="button"
+                role="menuitem"
+                disabled={item.disabled}
+                onClick={() => {
+                  setOpen(false);
+                  item.onClick?.();
+                }}
+                className={`
+                  group flex w-full items-center gap-3 rounded-xl
+                  px-3 py-2.5 text-left text-[13px] font-semibold
+                  transition-colors duration-150
+                  disabled:cursor-not-allowed disabled:opacity-40
+                  ${item.danger
+                    ? 'text-rose-600 hover:bg-rose-50'
+                    : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}
+                `}
+              >
+                {item.icon && (
+                  <span
+                    className={`
+                      flex h-8 w-8 shrink-0 items-center justify-center
+                      rounded-lg transition-colors
+                      ${item.danger
+                        ? 'bg-rose-50 text-rose-500 group-hover:bg-rose-100'
+                        : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-600'}
+                    `}
+                  >
+                    <Icon name={item.icon} size={16} />
+                  </span>
+                )}
+
+                <span className="min-w-0 flex-1 truncate">
+                  {item.label}
+                </span>
+
+                {item.shortcut && (
+                  <span className="text-[10px] font-medium text-slate-400">
+                    {item.shortcut}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =========================================================
+   RESPONSIVE TABLE
+   - Keeps the table horizontally scrollable on small screens.
+   - Supports a sticky Actions column on the right.
+   - Does not hide action columns at tablet/mobile widths.
+   - Prevents clicks inside action controls from triggering row clicks.
+========================================================= */
+
+const isActionColumn = column =>
+  column?.actions === true ||
+  column?.key === 'actions' ||
+  column?.key === 'action' ||
+  column?.sticky === 'right';
+
 const colCls = column => [
-  column.hideBelow === 'xl' ? 'col-md-hide' : '',
-  column.mobile === false ? 'col-sm-hide' : '',
-  column.nowrap ? 'nowrap' : ''
+  column.hideBelow === 'xl' && !isActionColumn(column) ? 'col-md-hide' : '',
+  column.mobile === false && !isActionColumn(column) ? 'col-sm-hide' : '',
+  column.nowrap ? 'nowrap' : '',
+  isActionColumn(column) ? 'tenant-table-actions-cell' : ''
 ].filter(Boolean).join(' ') || undefined;
 
+const getCellValue = (row, column) => {
+  if (typeof column.render === 'function') {
+    return column.render(row);
+  }
+
+  if (!column.key) return '—';
+
+  return column.key
+    .split('.')
+    .reduce((object, key) => object?.[key], row) ?? '—';
+};
+
 export const Table = ({
-  columns,
+  columns = [],
   rows,
   empty = 'No records',
   emptyHint,
   emptyIcon,
   onRowClick,
   loading
-}) => (
-  <div className="card table-wrap overflow-hidden p-0">
-    <div className="table-scroll">
-      <table className="rtable">
-        <thead>
-          <tr>
-            {columns.map((column, index) => (
-              <th
-                key={index}
-                className={colCls(column)}
-              >
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
+}) => {
+  const safeColumns = Array.isArray(columns) ? columns : [];
+  const safeRows = Array.isArray(rows) ? rows : [];
 
-        <tbody>
-          {loading || rows == null ? (
-            [0, 1, 2, 3].map(index => (
-              <tr key={index}>
-                {columns.map((column, cellIndex) => (
-                  <td
-                    key={cellIndex}
-                    data-label={column.label}
+  // A predictable minimum width makes horizontal scrolling work instead
+  // of compressing every column until its contents become unreadable.
+  const tableMinWidth = Math.max(
+    720,
+    safeColumns.reduce(
+      (total, column) =>
+        total + (
+          isActionColumn(column)
+            ? Math.max(Number(column.minWidth) || 0, 280)
+            : (Number(column.minWidth) || 140)
+        ),
+      0
+    )
+  );
+
+  return (
+    <div className="card table-wrap min-w-0 p-0">
+      <div
+        className="table-scroll w-full min-w-0 overflow-x-auto"
+        role="region"
+        aria-label="Data table"
+        tabIndex={0}
+      >
+        <table
+          className="rtable w-full"
+          style={{ minWidth: `${tableMinWidth}px` }}
+        >
+          <thead>
+            <tr>
+              {safeColumns.map((column, index) => {
+                const actionColumn = isActionColumn(column);
+
+                return (
+                  <th
+                    key={column.key || column.label || index}
                     className={colCls(column)}
+                    scope="col"
+                    style={{
+                      ...(column.width ? { width: column.width } : {}),
+                      ...(column.minWidth
+                        ? { minWidth: column.minWidth }
+                        : {}),
+                      ...(actionColumn
+                        ? {
+                            position: 'sticky',
+                            right: 0,
+                            zIndex: 3,
+                            width: Math.max(Number(column.minWidth) || 0, 280),
+                            minWidth: Math.max(Number(column.minWidth) || 0, 280),
+                            whiteSpace: 'nowrap',
+                            background: 'var(--table-head-bg, #f8fafc)',
+                            boxShadow: '-8px 0 14px rgba(15, 23, 42, 0.04)'
+                          }
+                        : {})
+                    }}
                   >
-                    <Skeleton className="h-4 w-24" />
-                  </td>
-                ))}
-              </tr>
-            ))
-          ) : rows.length ? (
-            rows.map((row, index) => (
-              <tr
-                key={row._id || index}
-                className={onRowClick ? 'clickable' : ''}
-                tabIndex={onRowClick ? 0 : undefined}
-                onClick={() => onRowClick?.(row)}
-                onKeyDown={event => {
-                  if (
-                    onRowClick &&
-                    (event.key === 'Enter' || event.key === ' ')
-                  ) {
-                    event.preventDefault();
-                    onRowClick(row);
-                  }
-                }}
-              >
-                {columns.map((column, cellIndex) => (
-                  <td
-                    key={cellIndex}
-                    data-label={column.label}
-                    className={colCls(column)}
-                  >
-                    {column.render
-                      ? column.render(row)
-                      : column.key?.split('.').reduce(
-                          (object, key) => object?.[key],
-                          row
-                        ) ?? '—'}
-                  </td>
-                ))}
-              </tr>
-            ))
-          ) : (
-            <tr className="empty-row">
-              <td colSpan={columns.length} data-label="">
-                <EmptyState
-                  icon={emptyIcon}
-                  title={empty}
-                  hint={emptyHint}
-                />
-              </td>
+                    {column.label}
+                  </th>
+                );
+              })}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {loading || rows == null ? (
+              [0, 1, 2, 3].map(index => (
+                <tr key={`loading-${index}`}>
+                  {safeColumns.map((column, cellIndex) => (
+                    <td
+                      key={column.key || cellIndex}
+                      data-label={column.label}
+                      className={colCls(column)}
+                    >
+                      <Skeleton className="h-4 w-24" />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : safeRows.length ? (
+              safeRows.map((row, index) => (
+                <tr
+                  key={row?._id || row?.id || index}
+                  className={onRowClick ? 'clickable' : ''}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={() => onRowClick?.(row)}
+                  onKeyDown={event => {
+                    if (
+                      onRowClick &&
+                      (event.key === 'Enter' || event.key === ' ')
+                    ) {
+                      // Do not activate the row when focus is inside a button,
+                      // link, input, select, or another interactive control.
+                      if (
+                        event.target !== event.currentTarget &&
+                        event.target.closest?.(
+                          'button, a, input, select, textarea, [role="button"]'
+                        )
+                      ) {
+                        return;
+                      }
+
+                      event.preventDefault();
+                      onRowClick(row);
+                    }
+                  }}
+                >
+                  {safeColumns.map((column, cellIndex) => {
+                    const actionColumn = isActionColumn(column);
+
+                    return (
+                      <td
+                        key={`${column.key || column.label || 'cell'}-${cellIndex}`}
+                        data-label={column.label}
+                        className={colCls(column)}
+                        onClick={
+                          actionColumn
+                            ? event => event.stopPropagation()
+                            : undefined
+                        }
+                        style={
+                          actionColumn
+                            ? {
+                                position: 'sticky',
+                                right: 0,
+                                zIndex: 2,
+                                width: Math.max(Number(column.minWidth) || 0, 280),
+                                minWidth: Math.max(Number(column.minWidth) || 0, 280),
+                                whiteSpace: 'nowrap',
+                                background: 'var(--table-cell-bg, #fff)',
+                                boxShadow: '-8px 0 14px rgba(15, 23, 42, 0.035)'
+                              }
+                            : undefined
+                        }
+                      >
+                        {actionColumn ? (
+                          <div
+                            className="
+                              tenant-table-actions-inner
+                              flex min-h-10 w-max min-w-full
+                              flex-nowrap items-center justify-end gap-2
+                              whitespace-nowrap
+                            "
+                          >
+                            {getCellValue(row, column)}
+                          </div>
+                        ) : (
+                          getCellValue(row, column)
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            ) : (
+              <tr className="empty-row">
+                <td colSpan={safeColumns.length || 1} data-label="">
+                  <EmptyState
+                    icon={emptyIcon}
+                    title={empty}
+                    hint={emptyHint}
+                  />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* =========================================================
    FORM FIELD
@@ -768,3 +1041,4 @@ export const toInputDate = date => (
     ? new Date(date).toISOString().slice(0, 10)
     : ''
 );
+

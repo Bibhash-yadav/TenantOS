@@ -479,7 +479,7 @@ export function OnboardingAdmin() {
       title="Employee onboarding"
       subtitle="Manage joining tasks, forms, document verification and appointment letters"
     >
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <InfoTile
           icon="users"
           label="Onboarding employees"

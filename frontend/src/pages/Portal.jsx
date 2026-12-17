@@ -136,7 +136,7 @@ export function Portal() {
 
       {tab === 'home' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Stat label="Present this month" value={a.present + a.late} sub={`${a.late} late`} icon="clock" tint="green" to="/attendance" />
             <Stat label="Open tasks" value={t.todo + t.inProgress + t.review} sub={`${t.overdue} overdue`} icon="check-square" tint="indigo" to="/tasks" />
             <Stat label="Reward points" value={d.rewardPoints} icon="gift" tint="amber" to="/recognition" />
@@ -256,7 +256,7 @@ export function Portal() {
 
       {tab === 'att' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Stat label="Present" value={a.present} icon="check" tint="green" />
             <Stat label="Late" value={a.late} icon="clock" tint="amber" />
             <Stat label="Hours worked" value={hrs(a.workMinutes)} icon="activity" tint="indigo" />
@@ -330,7 +330,7 @@ export function Portal() {
 
       {tab === 'tasks' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
               ['To do', t.todo],
               ['In progress', t.inProgress],
@@ -456,7 +456,7 @@ export function Analytics() {
         </div>
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="Active employees" value={d.headcount.active} icon="users" tint="indigo" />
         <Stat label="Attendance rate" value={`${last?.attendanceRate ?? 0}%`} sub={`${last?.lateRate ?? 0}% late`} icon="clock" tint="green" />
         <Stat label="Turnover (12m)" value={`${d.turnover.rate}%`} sub={`${d.turnover.exits12m} exits`} icon="logout" tint="rose" />

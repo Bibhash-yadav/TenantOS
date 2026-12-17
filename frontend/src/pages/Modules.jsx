@@ -5,7 +5,7 @@ import Icon from '../components/Icon.jsx';
 import { useAuth } from '../auth.jsx';
 import { downloadFile } from '../lib/files.js';
 
-const useDir = () => { const [p, setP] = useState([]); useEffect(() => { api.get('/employees/directory').then((r) => setP(r.data || [])).catch(() => {}); }, []); return p; };
+const useDir = () => { const [p, setP] = useState([]); useEffect(() => { api.get('/employees/directory').then((r) => setP(r.data || [])).catch(() => { }); }, []); return p; };
 const Sel = ({ value, onChange, options, placeholder, ...r }) => <select className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} {...r}>{placeholder !== undefined && <option value="">{placeholder}</option>}{options.map((o) => <option key={o.value ?? o} value={o.value ?? o}>{o.label ?? String(o).replace(/_/g, ' ')}</option>)}</select>;
 
 
@@ -25,11 +25,13 @@ export function Assets() {
   const toast = useToast(); const confirm = useConfirm(); const people = useDir();
   const [rows, setRows] = useState([]); const [rep, setRep] = useState(null); const [f, setF] = useState(null); const [as, setAs] = useState(null); const [det, setDet] = useState(null); const [flt, setFlt] = useState({ status: '', search: '' }); const [branches, setBranches] = useState([]);
   const load = useCallback(() => { api.get('/assets', { params: flt }).then((r) => setRows(r.data)); api.get('/assets/report').then((r) => setRep(r.data)); }, [flt]);
-  useEffect(() => { load(); api.get('/branches').then((r) => setBranches(r.data)).catch(() => {}); }, [load]);
+  useEffect(() => { load(); api.get('/branches').then((r) => setBranches(r.data)).catch(() => { }); }, [load]);
   const save = async (e) => { e.preventDefault(); try { f._id ? await api.put(`/assets/${f._id}`, f) : await api.post('/assets', f); setF(null); load(); toast('Saved'); } catch (er) { toast(errMsg(er), 'err'); } };
   const assign = async (e) => { e.preventDefault(); try { await api.post(`/assets/${as._id}/assign`, { user: as.user, note: as.note }); setAs(null); load(); toast('Assigned'); } catch (er) { toast(errMsg(er), 'err'); } };
-  const ret = async (a) => { if (!(await confirm({ title: `Return ${a.tag}?`, message: `${a.name} will be marked as returned.`, confirmText: 'Return' }))) return;
-    const dmg = await confirm({ title: 'Is it damaged?', message: 'Damaged assets are sent to maintenance instead of becoming available.', confirmText: 'Yes, damaged', cancelText: 'No, it is fine' }); try { await api.post(`/assets/${a._id}/return`, { damaged: !!dmg }); load(); toast('Returned'); } catch (er) { toast(errMsg(er), 'err'); } };
+  const ret = async (a) => {
+    if (!(await confirm({ title: `Return ${a.tag}?`, message: `${a.name} will be marked as returned.`, confirmText: 'Return' }))) return;
+    const dmg = await confirm({ title: 'Is it damaged?', message: 'Damaged assets are sent to maintenance instead of becoming available.', confirmText: 'Yes, damaged', cancelText: 'No, it is fine' }); try { await api.post(`/assets/${a._id}/return`, { damaged: !!dmg }); load(); toast('Returned'); } catch (er) { toast(errMsg(er), 'err'); }
+  };
   const open = async (a) => setDet((await api.get(`/assets/${a._id}`)).data);
   const maint = async (e) => { e.preventDefault(); try { await api.post(`/assets/${det._id}/maintenance`, det.m); setDet((await api.get(`/assets/${det._id}`)).data); load(); } catch (er) { toast(errMsg(er), 'err'); } };
   const status = async (a, s) => { try { await api.patch(`/assets/${a._id}/status`, { status: s }); load(); setDet(null); } catch (er) { toast(errMsg(er), 'err'); } };
@@ -48,8 +50,10 @@ export function Assets() {
         <form onSubmit={maint} className="mt-2 flex flex-wrap gap-2"><input className="input flex-1" required placeholder="Describe the work" value={det.m?.description || ''} onChange={(e) => setDet({ ...det, m: { ...det.m, description: e.target.value } })} /><input className="input w-28" type="number" min="0" placeholder="Cost" value={det.m?.cost || ''} onChange={(e) => setDet({ ...det, m: { ...det.m, cost: e.target.value } })} /><button className="btn-primary">Log</button></form></div></div></Modal>}
   </Page>;
 }
-export function MyAssets() { const [r, setR] = useState(null); useEffect(() => { api.get('/assets/mine').then((x) => setR(x.data)); }, []);
-  return <Page title="My Assets" subtitle="Equipment assigned to you — return it before your last working day"><Table rows={r || []} loading={!r} columns={[{ label: 'Tag', key: 'tag' }, { label: 'Name', key: 'name' }, { label: 'Category', key: 'category' }, { label: 'Serial', render: (x) => x.serial || '—' }]} empty="No assets assigned to you" /></Page>; }
+export function MyAssets() {
+  const [r, setR] = useState(null); useEffect(() => { api.get('/assets/mine').then((x) => setR(x.data)); }, []);
+  return <Page title="My Assets" subtitle="Equipment assigned to you — return it before your last working day"><Table rows={r || []} loading={!r} columns={[{ label: 'Tag', key: 'tag' }, { label: 'Name', key: 'name' }, { label: 'Category', key: 'category' }, { label: 'Serial', render: (x) => x.serial || '—' }]} empty="No assets assigned to you" /></Page>;
+}
 
 /* ================= Expenses ================= */
 const CATS = ['travel', 'food', 'accommodation', 'supplies', 'software', 'training', 'other'];
@@ -58,8 +62,8 @@ export function Expenses() {
   const [tab, setTab] = useState('mine'); const [mine, setMine] = useState([]); const [queue, setQueue] = useState([]); const [hist, setHist] = useState([]); const [f, setF] = useState(null); const [projects, setProjects] = useState([]);
   const approver = can('expenses.approve') || ['manager', 'dept_head', 'company_admin', 'team_leader'].includes(user.role);
   const load = useCallback(() => { api.get('/expenses/mine').then((r) => setMine(r.data)); if (approver) { api.get('/expenses/queue').then((r) => setQueue(r.data)); if (can('expenses.approve')) api.get('/expenses/history').then((r) => setHist(r.data)); } }, [approver]);
-  useEffect(() => { load(); api.get('/projects').then((r) => setProjects(r.data.data || r.data)).catch(() => {}); }, [load]);
-  const submit = async (e) => { e.preventDefault(); const fd = new FormData(); ['title', 'category', 'amount', 'date', 'notes', 'project'].forEach((k) => f[k] && fd.append(k, f[k])); (f.files || []).forEach((x) => fd.append('receipts', x)); try { await api.post('/expenses', fd); setF(null); load(); toast('Claim submitted'); } catch (er) { toast(errMsg(er), 'err'); } };
+  useEffect(() => { load(); api.get('/projects').then((r) => setProjects(r.data.data || r.data)).catch(() => { }); }, [load]);
+  const submit = async (e) => { e.preventDefault(); const fd = new FormData();['title', 'category', 'amount', 'date', 'notes', 'project'].forEach((k) => f[k] && fd.append(k, f[k])); (f.files || []).forEach((x) => fd.append('receipts', x)); try { await api.post('/expenses', fd); setF(null); load(); toast('Claim submitted'); } catch (er) { toast(errMsg(er), 'err'); } };
   const decide = async (x, decision) => { let note; if (decision === 'reject') { note = await confirm({ title: 'Reject claim', message: 'Reason for rejection', input: true, confirmText: 'Reject' }); if (!note) return; } try { await api.post(`/expenses/${x._id}/decision`, { decision, note }); load(); } catch (er) { toast(errMsg(er), 'err'); } };
   const reimb = async (x) => { try { await api.post(`/expenses/${x._id}/reimburse`, {}); load(); toast('Marked reimbursed'); } catch (er) { toast(errMsg(er), 'err'); } };
   const withdraw = async (x) => { try { await api.delete(`/expenses/${x._id}`); load(); } catch (er) { toast(errMsg(er), 'err'); } };

@@ -213,7 +213,7 @@ export function Helpdesk() {
       <HelpdeskHero count={rows.length} hr={hr} />
 
       {hr && stats && (
-        <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Stat
             label="Total tickets"
             value={stats.total}

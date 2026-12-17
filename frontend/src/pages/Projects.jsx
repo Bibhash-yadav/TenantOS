@@ -457,7 +457,7 @@ export function ProjectList() {
       </div>
 
       {/* Dashboard stat cards */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="Total projects" value={stats.total} icon="folder" tint="indigo" sub="All projects" />
         <Stat label="Active projects" value={stats.active} icon="activity" tint="sky" sub="Currently running" />
         <Stat label="Completed" value={stats.done} icon="check-circle" tint="emerald" sub="Successfully finished" />
