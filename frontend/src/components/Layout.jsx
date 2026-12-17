@@ -918,12 +918,20 @@ export default function Layout() {
             flex-1 min-h-0 min-w-0
             overflow-x-hidden
             overflow-y-auto
-            overscroll-contain
+            overscroll-y-contain
             p-3
+            pb-[calc(7rem+env(safe-area-inset-bottom,0px))]
             sm:p-5
+            sm:pb-28
             lg:p-7
+            lg:pb-28
             xl:p-8
+            xl:pb-28
           "
+          style={{
+            WebkitOverflowScrolling: 'touch',
+            scrollPaddingBottom: 'calc(7rem + env(safe-area-inset-bottom, 0px))',
+          }}
         >
           <div
             className="
@@ -940,12 +948,12 @@ export default function Layout() {
 
             {/* Footer */}
 
-            <footer className="
+            <div className="
               mt-6 w-full min-w-0 shrink-0
               sm:mt-8
             ">
               <Footer />
-            </footer>
+            </div>
           </div>
         </main>
 
