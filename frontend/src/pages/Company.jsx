@@ -111,6 +111,8 @@ export function Profile() {
   });
 
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [sessions, setSessions] = useState([]);
 
   const loadS = () => api.get('/auth/sessions').then((r) => setSessions(r.data));
@@ -313,30 +315,56 @@ export function Profile() {
 
           <form onSubmit={change} className="space-y-4">
             <Field label="Current password">
-              <input
-                className="input"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={pw.currentPassword}
-                onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })}
-                placeholder="Enter current password"
-                disabled={passwordLoading}
-              />
+              <div className="relative">
+                <input
+                  className="input pr-12"
+                  type={showCurrentPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={pw.currentPassword}
+                  onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })}
+                  placeholder="Enter current password"
+                  disabled={passwordLoading}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword((v) => !v)}
+                  disabled={passwordLoading}
+                  aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                  title={showCurrentPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-50"
+                >
+                  <Icon name={showCurrentPassword ? 'eye-off' : 'eye'} size={18} />
+                </button>
+              </div>
             </Field>
 
             <Field label="New password" hint="Minimum 8 characters, uppercase + lowercase + digit">
-              <input
-                className="input"
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                value={pw.newPassword}
-                onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
-                placeholder="Create a new password"
-                disabled={passwordLoading}
-              />
+              <div className="relative">
+                <input
+                  className="input pr-12"
+                  type={showNewPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={pw.newPassword}
+                  onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
+                  placeholder="Create a new password"
+                  disabled={passwordLoading}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((v) => !v)}
+                  disabled={passwordLoading}
+                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                  title={showNewPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-50"
+                >
+                  <Icon name={showNewPassword ? 'eye-off' : 'eye'} size={18} />
+                </button>
+              </div>
             </Field>
 
             <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-800">
@@ -745,7 +773,7 @@ export function Reports() {
         </div>
       </PageHero>
 
-     <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
         <Stat
           label="Total employees"
           icon="users"
