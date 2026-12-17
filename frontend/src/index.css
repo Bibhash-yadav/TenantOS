@@ -5410,3 +5410,41 @@ tbody tr:last-child td {
     font-size: 9px;
   }
 }
+/* =========================================================
+   TenantOS — Modal Header Border Radius Fix
+========================================================= */
+
+.modal {
+  border-radius: 24px !important;
+}
+
+/* Rounded top corners for modal header */
+.modal .modal-head {
+  border-radius: 24px 24px 0 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.97) !important;
+}
+
+/* Keep header content aligned */
+.modal-head {
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Preserve rounded modal corners while scrolling */
+.modal {
+  clip-path: inset(0 round 24px);
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .modal {
+    border-radius: 20px !important;
+    clip-path: inset(0 round 20px);
+  }
+
+  .modal .modal-head {
+    border-radius: 20px 20px 0 0 !important;
+  }
+}

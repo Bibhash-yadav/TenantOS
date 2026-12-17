@@ -149,7 +149,7 @@ function TaskHero({
       </div>
 
       {/* Always 2 columns and 2 rows */}
-      <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
         {stats.map((stat) => (
           <div
             key={stat.label}
@@ -1146,7 +1146,7 @@ export function TaskModal({ id, onClose, onChanged }) {
         </div>
 
         {/* Task information */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <Meta label="Created by">{t.createdBy?.name}</Meta>
           <Meta label="Current holder">{holder?.name}</Meta>
           <Meta label="Assigned by">{t.assignedBy?.name}</Meta>
