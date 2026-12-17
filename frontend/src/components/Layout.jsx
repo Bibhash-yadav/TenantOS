@@ -1,0 +1,894 @@
+
+import {
+  NavLink,
+  Link,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+
+import { useEffect, useState } from 'react';
+import { useAuth } from '../auth.jsx';
+import api from '../api';
+import Icon from './Icon.jsx';
+import Footer from './Footer.jsx';
+import CommandPalette from './CommandPalette.jsx';
+import { Avatar, useConfirm } from './ui.jsx';
+import { useT, LangSwitch } from '../i18n.jsx';
+import { InstallButton } from '../pwa.jsx';
+import { roleLabel } from '../lib/policy.js';
+
+/* =========================================================
+   ROLE-AWARE NAVIGATION
+========================================================= */
+
+function buildNav({ user, can, hasModule }) {
+  const role = user.role;
+  if (role === 'super_admin') return [
+    { items: [{ to: '/', label: 'Dashboard', icon: 'home' }] },
+    { title: 'Platform', items: [
+      { to: '/sa/companies', label: 'Companies', icon: 'building' },
+      { to: '/sa/approvals', label: 'Payment Approvals', icon: 'check-circle', badge: 'pending' },
+      { to: '/sa/plans', label: 'Subscription Plans', icon: 'tag' },
+      { to: '/sa/invoices', label: 'Payments', icon: 'card' },
+      { to: '/sa/users', label: 'Users & Admins', icon: 'users' },
+    ] },
+    { title: 'Monitoring', items: [
+      { to: '/sa/tickets', label: 'Support Tickets', icon: 'lifebuoy' },
+      { to: '/sa/audit', label: 'Audit Logs', icon: 'activity' },
+      { to: '/sa/settings', label: 'Settings', icon: 'sliders' },
+    ] },
+  ];
+  const taskLabel = { hr: 'Incoming Tasks', team_leader: 'Received Tasks', employee: 'My Tasks' }[role] || 'Tasks';
+  const teamLabel = can('teams.manage') ? 'Team Management' : role === 'team_leader' ? 'My Teams' : 'My Team';
+  const lead = can('tasks.assign');
+  const sec = (title, items) => ({ title, items: items.filter(Boolean) });
+  return [
+    { items: [{ to: '/', label: 'Dashboard', icon: 'home' }] },
+    sec('Work', [
+      hasModule('tasks') && { to: '/tasks', label: taskLabel, icon: role === 'employee' ? 'check-square' : 'inbox' },
+      { to: '/projects', label: 'Projects', icon: 'folder' },
+      { to: '/calendar', label: 'Calendar', icon: 'calendar' },
+      { to: '/timesheets', label: 'Timesheets', icon: 'clock' },
+      lead && { to: '/workload', label: 'Workload', icon: 'activity' },
+      { to: '/teams', label: teamLabel, icon: 'users' },
+      lead && !can('employees.read') && { to: '/team', label: 'Team Members', icon: 'user-check' },
+    ]),
+    sec('My space', [
+      { to: '/portal', label: 'My Portal', icon: 'grid' },
+      { to: '/chat', label: 'Messages', icon: 'message' },
+      { to: '/assistant', label: 'AI Assistant', icon: 'cpu' },
+      { to: '/profile', label: 'My Profile', icon: 'user' },
+      hasModule('attendance') && { to: '/attendance', label: 'Attendance', icon: 'clock' },
+      hasModule('leave') && { to: '/leave', label: 'Leave', icon: 'calendar' },
+      hasModule('payroll') && { to: '/payslips', label: 'Payslips', icon: 'dollar' },
+      hasModule('performance') && { to: '/performance', label: 'Performance', icon: 'award' },
+      hasModule('documents') && { to: '/documents', label: 'Documents', icon: 'file' },
+      { to: '/announcements', label: 'Announcements', icon: 'megaphone' },
+      { to: '/joining', label: 'Joining', icon: 'user-plus' },
+      { to: '/helpdesk', label: 'Helpdesk', icon: 'lifebuoy' },
+      { to: '/expenses', label: 'Expenses', icon: 'receipt' },
+      { to: '/learning', label: 'Learning', icon: 'book' },
+      { to: '/recognition', label: 'Recognition', icon: 'gift' },
+      { to: '/my-assets', label: 'My Assets', icon: 'monitor' },
+      { to: '/preferences', label: 'Preferences', icon: 'sliders' },
+      hasModule('exit') && { to: '/exit', label: 'Resignation', icon: 'logout' },
+    ]),
+    sec('Organization', [
+      { to: '/org', label: 'Org Chart', icon: 'branch' },
+      { to: '/departments', label: 'Departments', icon: 'layers' },
+      { to: '/designations', label: 'Designations', icon: 'briefcase' },
+      can('employees.read') && { to: '/employees', label: 'Employees', icon: 'users' },
+      can('employees.write') && { to: '/onboarding', label: 'Onboarding', icon: 'user-plus' },
+      can('recruitment.manage') && hasModule('recruitment') && { to: '/recruitment', label: 'Recruitment', icon: 'target' },
+      can('recruitment.manage') && hasModule('recruitment') && { to: '/offers', label: 'Offer Letters', icon: 'file' },
+      can('payroll.manage') && hasModule('payroll') && { to: '/payroll', label: 'Payroll', icon: 'dollar' },
+      can('assets.manage') && { to: '/assets', label: 'Assets', icon: 'monitor' },
+      can('lms.manage') && { to: '/learning/manage', label: 'Learning Admin', icon: 'book' },
+      { to: '/branches', label: 'Branches', icon: 'map-pin' },
+    ]),
+    sec('Administration', [
+      can('reports.view') && { to: '/analytics', label: 'Analytics', icon: 'chart' },
+      can('reports.view') && hasModule('reports') && { to: '/reports', label: 'Reports', icon: 'chart' },
+      can('workflow.manage') && { to: '/workflows', label: 'Workflows', icon: 'zap' },
+      can('integrations.manage') && { to: '/integrations', label: 'Integrations', icon: 'plug' },
+      can('roles.manage') && { to: '/roles', label: 'Roles & Access', icon: 'shield' },
+      can('company.manage') && { to: '/company', label: 'Company Settings', icon: 'sliders' },
+      can('subscription.manage') && { to: '/subscription', label: 'Subscription', icon: 'card' },
+      can('company.manage') && { to: '/support', label: 'Support', icon: 'lifebuoy' },
+      can('audit.view') && { to: '/audit', label: 'Audit Logs', icon: 'activity' },
+    ]),
+  ].filter((s) => !s.title || s.items.length);
+}
+/* =========================================================
+   SIDEBAR NAVIGATION
+========================================================= */
+
+function SidebarNav({ sections, pending, onNavigate, t }) {
+  return (
+    <nav
+      aria-label="Workspace navigation"
+      className="
+        flex-1 min-h-0 min-w-0
+        overflow-x-hidden overflow-y-auto
+        overscroll-contain
+        px-2 pb-5
+        space-y-6
+      "
+    >
+      {sections.map((section, index) => (
+        <div key={index}>
+          {section.title && (
+            <div className="mb-2.5 flex items-center gap-2 px-3 pt-1">
+              <span className="
+                text-[10px] font-extrabold
+                uppercase tracking-[2px]
+                text-slate-400
+              ">
+                {t(section.title)}
+              </span>
+
+              <span className="h-px flex-1 bg-slate-200/70" />
+            </div>
+          )}
+
+          <div className="space-y-1">
+            {section.items.map(item => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                onClick={onNavigate}
+                className={({ isActive }) => `
+                  group relative flex min-w-0
+                  items-center gap-3
+                  overflow-hidden
+                  rounded-xl px-3 py-2.5
+                  text-[13px] font-semibold
+                  transition-all duration-200
+
+                  ${
+                    isActive
+                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-700'
+                  }
+                `}
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="
+                        absolute inset-y-2 left-0
+                        w-[3px] rounded-r-full
+                        bg-white
+                      " />
+                    )}
+
+                    <span
+                      className={`
+                        flex h-9 w-9 shrink-0
+                        items-center justify-center
+                        rounded-lg transition-colors
+
+                        ${
+                          isActive
+                            ? 'bg-white/15 text-white'
+                            : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600'
+                        }
+                      `}
+                    >
+                      <Icon name={item.icon} size={17} />
+                    </span>
+
+                    <span className="min-w-0 flex-1 truncate">
+                      {t(item.label)}
+                    </span>
+
+                    {item.badge === 'pending' && pending > 0 && (
+                      <span
+                        className={`
+                          rounded-full px-2 py-0.5
+                          text-[10px] font-extrabold
+
+                          ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-rose-100 text-rose-600'
+                          }
+                        `}
+                      >
+                        {pending > 99 ? '99+' : pending}
+                      </span>
+                    )}
+
+                    {isActive && (
+                      <Icon
+                        name="chevron-right"
+                        size={15}
+                        className="shrink-0"
+                      />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/* =========================================================
+   MAIN APPLICATION LAYOUT
+========================================================= */
+
+export default function Layout() {
+  const { user, logout, can, hasModule, unread } = useAuth();
+  const { t, setLang } = useT();
+
+  const nav = useNavigate();
+  const loc = useLocation();
+  const confirm = useConfirm();
+
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(0);
+  const [pal, setPal] = useState(false);
+
+  const sa = user.role === 'super_admin';
+
+  const sections = buildNav({
+    user,
+    can,
+    hasModule,
+  });
+
+  /* Restore the user's saved language preference. */
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('tos_lang') && user.language) setLang(user.language);
+    } catch {}
+  }, [user._id]);
+
+  /* Quick search keyboard shortcut (Ctrl/Cmd + K). */
+  useEffect(() => {
+    const handleKey = event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPal(value => !value);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  /* Close sidebar after navigation */
+
+  useEffect(() => {
+    setOpen(false);
+  }, [loc.pathname]);
+
+  /* Escape key support */
+
+  useEffect(() => {
+    const handleKey = event => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKey);
+
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  /* Prevent background scrolling on mobile */
+
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  /* Super admin pending approvals */
+
+  useEffect(() => {
+    if (!sa) {
+      setPending(0);
+      return;
+    }
+
+    let cancelled = false;
+
+    api.get('/platform/stats')
+      .then(response => {
+        if (!cancelled) {
+          setPending(response.data.pendingApprovals || 0);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sa, loc.pathname]);
+
+  /* Logout */
+
+  const doLogout = async () => {
+    const approved = await confirm({
+      title: 'Sign out?',
+      message: 'You will need to sign in again to continue.',
+      confirmText: 'Sign out',
+    });
+
+    if (approved) {
+      await logout();
+      nav('/login');
+    }
+  };
+
+  /* =======================================================
+     RENDER
+  ======================================================= */
+
+  return (
+    <div
+      className="
+        relative flex
+        h-[100vh] h-[100dvh]
+        w-full min-w-0
+        overflow-hidden
+        bg-[#f5f7fc]
+        text-slate-800
+      "
+    >
+
+      {/* ================================================
+          AMBIENT BACKGROUND
+      ================================================ */}
+
+      <div className="
+        pointer-events-none fixed inset-0
+        z-0 overflow-hidden
+      ">
+        <div className="
+          absolute -left-40 -top-40
+          h-[480px] w-[480px]
+          rounded-full bg-indigo-300/15
+          blur-[110px]
+        " />
+
+        <div className="
+          absolute -bottom-48 -right-32
+          h-[520px] w-[520px]
+          rounded-full bg-blue-300/15
+          blur-[120px]
+        " />
+
+        <div className="
+          absolute right-[28%] top-[25%]
+          h-72 w-72 rounded-full
+          bg-violet-200/15 blur-[100px]
+        " />
+      </div>
+
+      {/* ================================================
+          MOBILE BACKDROP
+      ================================================ */}
+
+      {open && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          className="
+            fixed inset-0 z-40
+            cursor-default
+            bg-slate-950/40
+            backdrop-blur-sm
+            lg:hidden
+          "
+          onClick={() => setOpen(false)}
+        />
+      )}
+
+      {/* ================================================
+          SIDEBAR
+      ================================================ */}
+
+      <aside
+        aria-label="Main navigation"
+        className={`
+          fixed inset-y-0 left-0 z-50
+          flex w-[280px] max-w-[88vw]
+          flex-col
+
+          border-r border-slate-200/70
+          bg-white/95
+          p-4
+
+          shadow-[8px_0_35px_rgba(15,23,42,0.07)]
+
+          transition-transform duration-300
+          ease-out
+
+          backdrop-blur-2xl
+
+          lg:translate-x-0
+
+          ${open ? 'translate-x-0' : '-translate-x-full'}
+        `}
+      >
+
+        {/* Brand */}
+
+        <div className="
+          mb-7 flex shrink-0
+          items-center gap-3
+          px-1 pt-1
+        ">
+          <Link
+            to="/"
+            className="
+              group flex min-w-0
+              flex-1 items-center gap-3
+            "
+          >
+            <img
+              src="/logo.svg"
+              alt="TenantOS Logo"
+              width="48"
+              height="48"
+              className="
+                h-12 w-12 shrink-0
+                object-contain
+                transition-transform duration-300
+                group-hover:scale-105
+              "
+              onError={event => {
+                event.currentTarget.style.display = 'none';
+              }}
+            />
+
+            <div className="min-w-0 flex-1">
+              <h1 className="
+                text-[21px] font-extrabold
+                tracking-tight text-slate-900
+              ">
+                TenantOS<span className="text-indigo-500">.</span>
+              </h1>
+
+              <p className="
+                mt-0.5 text-[9px] font-bold
+                uppercase tracking-[2.5px]
+                text-slate-400
+              ">
+                People & Workspace
+              </p>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="
+              flex h-9 w-9 shrink-0
+              items-center justify-center
+              rounded-lg text-slate-400
+              transition hover:bg-slate-100
+              hover:text-slate-700
+              lg:hidden
+            "
+            aria-label="Close menu"
+          >
+            <Icon name="x" size={19} />
+          </button>
+        </div>
+
+        {/* Workspace */}
+
+        <div className="
+          relative mb-6 shrink-0
+          overflow-hidden
+          rounded-2xl
+          border border-indigo-100
+          bg-gradient-to-br
+          from-indigo-50 via-white to-blue-50
+          p-4 shadow-sm
+        ">
+          <div className="
+            absolute -right-5 -top-7
+            h-24 w-24 rounded-full
+            bg-indigo-200/30 blur-2xl
+          " />
+
+          <div className="
+            relative mb-3 flex
+            items-center justify-between
+          ">
+            <div className="flex items-center gap-2">
+              <span className="
+                h-2 w-2 rounded-full
+                bg-emerald-500
+              " />
+
+              <span className="
+                text-[9px] font-extrabold
+                uppercase tracking-[1.7px]
+                text-slate-400
+              ">
+                Active Workspace
+              </span>
+            </div>
+
+            <Icon
+              name="sparkles"
+              size={15}
+              className="text-indigo-400"
+            />
+          </div>
+
+          <p className="
+            relative truncate
+            text-[14px] font-extrabold
+            text-slate-800
+          ">
+            {sa
+              ? 'Platform Administration'
+              : user.tenant?.name || 'My Workspace'}
+          </p>
+
+          <p className="
+            relative mt-1 truncate
+            text-[11px] font-medium
+            text-slate-400
+          ">
+            {sa
+              ? 'Super Admin'
+              : user.tenant?.tenantCode || 'Your organization'}
+          </p>
+        </div>
+
+        {/* Navigation heading */}
+
+        <div className="
+          mb-3 flex shrink-0
+          items-center justify-between px-3
+        ">
+          <span className="
+            text-[10px] font-extrabold
+            uppercase tracking-[2px]
+            text-slate-400
+          ">
+            Workspace Menu
+          </span>
+
+          <span className="
+            rounded-md bg-slate-100
+            px-2 py-1 text-[9px]
+            font-bold text-slate-400
+          ">
+            MENU
+          </span>
+        </div>
+
+        {/* Navigation */}
+
+        <SidebarNav
+          sections={sections}
+          pending={pending}
+          onNavigate={() => setOpen(false)}
+          t={t}
+        />
+
+        {/* User profile */}
+
+        <div className="
+          mt-3 shrink-0
+          border-t border-slate-200/70
+          pt-4
+        ">
+          <div className="
+            group flex items-center gap-3
+            rounded-xl border border-slate-100
+            bg-white p-3 shadow-sm
+            transition
+            hover:border-indigo-100
+            hover:shadow-md
+          ">
+            <div className="relative shrink-0">
+              <Avatar name={user.name} size={40} />
+
+              <span className="
+                absolute -bottom-0.5 -right-0.5
+                h-3 w-3 rounded-full
+                border-2 border-white
+                bg-emerald-500
+              " />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="
+                truncate text-[13px]
+                font-extrabold text-slate-800
+              ">
+                {user.name}
+              </p>
+
+              <p className="
+                mt-0.5 truncate text-[10px]
+                font-medium text-slate-400
+              ">
+                {roleLabel(user.role)}
+              </p>
+            </div>
+
+            <Icon
+              name="chevron-right"
+              size={16}
+              className="
+                text-slate-300
+                transition
+                group-hover:translate-x-0.5
+                group-hover:text-indigo-500
+              "
+            />
+          </div>
+        </div>
+      </aside>
+
+      {/* ================================================
+          MAIN APPLICATION
+      ================================================ */}
+
+      <div className="
+        relative z-10
+        flex h-full min-h-0 min-w-0
+        flex-1 flex-col
+        lg:ml-[280px]
+      ">
+
+        {/* ============================================
+            TOP NAVIGATION
+            Normal flex flow - no fixed positioning
+        ============================================ */}
+
+        <header className="
+          relative z-30
+          flex h-[72px] min-h-[72px]
+          shrink-0 items-center
+          justify-between gap-3
+
+          border-b border-slate-200/70
+          bg-white/90
+
+          px-3 shadow-sm
+          backdrop-blur-xl
+
+          sm:px-6 lg:px-8
+        ">
+
+          {/* Left side */}
+
+          <div className="
+            flex min-w-0 items-center gap-3
+          ">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="
+                flex h-10 w-10 shrink-0
+                items-center justify-center
+                rounded-lg border border-slate-200
+                bg-white text-slate-600
+                shadow-sm transition
+                hover:border-indigo-200
+                hover:bg-indigo-50
+                hover:text-indigo-600
+                lg:hidden
+              "
+              aria-label="Open menu"
+              aria-expanded={open}
+            >
+              <Icon name="menu" size={20} />
+            </button>
+
+            <div className="min-w-0">
+              <div className="
+                flex items-center gap-2
+              ">
+                <span className="
+                  hidden h-2 w-2
+                  rounded-full bg-indigo-500
+                  sm:block
+                " />
+
+                <p className="
+                  truncate text-[13px]
+                  font-extrabold text-slate-800
+                  sm:text-sm
+                ">
+                  {sa
+                    ? 'Platform Administration'
+                    : user.designation?.name || roleLabel(user.role)}
+                </p>
+              </div>
+
+              <p className="
+                mt-0.5 hidden truncate
+                text-[11px] font-medium
+                text-slate-400 sm:block
+              ">
+                {sa
+                  ? 'Global platform administration'
+                  : user.tenant?.name || 'Welcome to your workspace'}
+              </p>
+            </div>
+          </div>
+
+          {/* Right side */}
+
+          <div className="
+            flex shrink-0
+            items-center gap-2 sm:gap-3
+          ">
+            {/* Quick search */}
+            <button
+              type="button"
+              onClick={() => setPal(true)}
+              aria-label="Quick search"
+              className="
+                hidden md:flex h-10 items-center gap-2
+                rounded-lg border border-slate-200 bg-white
+                px-3 text-xs font-semibold text-slate-500
+                shadow-sm transition hover:border-indigo-200
+                hover:bg-indigo-50 hover:text-indigo-600
+              "
+            >
+              <Icon name="search" size={16} />
+              <span>Search...</span>
+              <kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
+            </button>
+
+            {/* Notifications */}
+
+            <button
+              type="button"
+              onClick={() => nav('/notifications')}
+              className="
+                group relative
+                flex h-10 w-10
+                items-center justify-center
+                rounded-lg border border-slate-200
+                bg-white text-slate-500
+                shadow-sm transition
+                hover:border-indigo-200
+                hover:bg-indigo-50
+                hover:text-indigo-600
+              "
+              aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+            >
+              <Icon name="bell" size={19} />
+
+              {unread > 0 && (
+                <span className="
+                  absolute -right-1 -top-1
+                  flex h-[19px] min-w-[19px]
+                  items-center justify-center
+                  rounded-full border-2
+                  border-white bg-rose-500
+                  px-1 text-[9px]
+                  font-extrabold text-white
+                ">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </button>
+
+            <div className="
+              mx-1 hidden h-8 w-px
+              bg-slate-200 sm:block
+            " />
+
+            {/* Desktop user */}
+
+            <div className="
+              hidden items-center gap-2.5 sm:flex
+            ">
+              <Avatar name={user.name} size={36} />
+
+              <div className="max-w-[135px]">
+                <p className="
+                  truncate text-[12px]
+                  font-extrabold text-slate-700
+                ">
+                  {user.name}
+                </p>
+
+                <p className="
+                  mt-0.5 truncate text-[10px]
+                  font-medium text-slate-400
+                ">
+                  {roleLabel(user.role)}
+                </p>
+              </div>
+            </div>
+
+            <InstallButton />
+            <LangSwitch
+              onChange={language => api.put('/me/preferences', { language }).catch(() => {})}
+              className="hidden sm:block"
+            />
+
+            {/* Logout */}
+
+            <button
+              type="button"
+              onClick={doLogout}
+              className="
+                group flex h-10
+                items-center justify-center
+                gap-2 rounded-lg
+                border border-rose-100
+                bg-rose-50 px-3
+                text-[11px] font-extrabold
+                text-rose-500
+                transition
+                hover:border-rose-500
+                hover:bg-rose-500
+                hover:text-white
+                sm:px-4 sm:text-xs
+              "
+            >
+              <Icon name="logout" size={16} />
+
+              <span className="hidden sm:inline">
+                {t('Sign out')}
+              </span>
+            </button>
+          </div>
+        </header>
+
+        {/* ============================================
+            SCROLLABLE PAGE AREA
+
+            Important:
+            - No fixed header offset
+            - No manually calculated viewport height
+            - Flex-based sizing
+        ============================================ */}
+
+        <main className="
+          relative z-10
+          flex-1 min-h-0 min-w-0
+          overflow-x-hidden
+          overflow-y-auto
+          overscroll-contain
+          p-3
+
+          sm:p-5
+          lg:p-7
+          xl:p-8
+        ">
+          <div className="
+            mx-auto min-h-full
+            w-full max-w-[1800px]
+            min-w-0
+          ">
+            <Outlet />
+          </div>
+        </main>
+        <Footer />
+        <CommandPalette sections={sections} open={pal} onClose={() => setPal(false)} />
+      </div>
+    </div>
+  );
+}
