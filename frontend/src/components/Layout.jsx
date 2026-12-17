@@ -7,7 +7,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import api from '../api';
 import Icon from './Icon.jsx';
@@ -24,36 +24,71 @@ import { roleLabel } from '../lib/policy.js';
 
 function buildNav({ user, can, hasModule }) {
   const role = user.role;
-  if (role === 'super_admin') return [
-    { items: [{ to: '/', label: 'Dashboard', icon: 'home' }] },
-    { title: 'Platform', items: [
-      { to: '/sa/companies', label: 'Companies', icon: 'building' },
-      { to: '/sa/approvals', label: 'Payment Approvals', icon: 'check-circle', badge: 'pending' },
-      { to: '/sa/plans', label: 'Subscription Plans', icon: 'tag' },
-      { to: '/sa/invoices', label: 'Payments', icon: 'card' },
-      { to: '/sa/users', label: 'Users & Admins', icon: 'users' },
-    ] },
-    { title: 'Monitoring', items: [
-      { to: '/sa/tickets', label: 'Support Tickets', icon: 'lifebuoy' },
-      { to: '/sa/audit', label: 'Audit Logs', icon: 'activity' },
-      { to: '/sa/settings', label: 'Settings', icon: 'sliders' },
-    ] },
-  ];
-  const taskLabel = { hr: 'Incoming Tasks', team_leader: 'Received Tasks', employee: 'My Tasks' }[role] || 'Tasks';
-  const teamLabel = can('teams.manage') ? 'Team Management' : role === 'team_leader' ? 'My Teams' : 'My Team';
+
+  if (role === 'super_admin') {
+    return [
+      { items: [{ to: '/', label: 'Dashboard', icon: 'home' }] },
+      {
+        title: 'Platform',
+        items: [
+          { to: '/sa/companies', label: 'Companies', icon: 'building' },
+          { to: '/sa/approvals', label: 'Payment Approvals', icon: 'check-circle', badge: 'pending' },
+          { to: '/sa/plans', label: 'Subscription Plans', icon: 'tag' },
+          { to: '/sa/invoices', label: 'Payments', icon: 'card' },
+          { to: '/sa/users', label: 'Users & Admins', icon: 'users' },
+        ],
+      },
+      {
+        title: 'Monitoring',
+        items: [
+          { to: '/sa/tickets', label: 'Support Tickets', icon: 'lifebuoy' },
+          { to: '/sa/audit', label: 'Audit Logs', icon: 'activity' },
+          { to: '/sa/settings', label: 'Settings', icon: 'sliders' },
+        ],
+      },
+    ];
+  }
+
+  const taskLabel = {
+    hr: 'Incoming Tasks',
+    team_leader: 'Received Tasks',
+    employee: 'My Tasks',
+  }[role] || 'Tasks';
+
+  const teamLabel = can('teams.manage')
+    ? 'Team Management'
+    : role === 'team_leader'
+      ? 'My Teams'
+      : 'My Team';
+
   const lead = can('tasks.assign');
-  const sec = (title, items) => ({ title, items: items.filter(Boolean) });
+
+  const sec = (title, items) => ({
+    title,
+    items: items.filter(Boolean),
+  });
+
   return [
     { items: [{ to: '/', label: 'Dashboard', icon: 'home' }] },
+
     sec('Work', [
-      hasModule('tasks') && { to: '/tasks', label: taskLabel, icon: role === 'employee' ? 'check-square' : 'inbox' },
+      hasModule('tasks') && {
+        to: '/tasks',
+        label: taskLabel,
+        icon: role === 'employee' ? 'check-square' : 'inbox',
+      },
       { to: '/projects', label: 'Projects', icon: 'folder' },
       { to: '/calendar', label: 'Calendar', icon: 'calendar' },
       { to: '/timesheets', label: 'Timesheets', icon: 'clock' },
       lead && { to: '/workload', label: 'Workload', icon: 'activity' },
       { to: '/teams', label: teamLabel, icon: 'users' },
-      lead && !can('employees.read') && { to: '/team', label: 'Team Members', icon: 'user-check' },
+      lead && !can('employees.read') && {
+        to: '/team',
+        label: 'Team Members',
+        icon: 'user-check',
+      },
     ]),
+
     sec('My space', [
       { to: '/portal', label: 'My Portal', icon: 'grid' },
       { to: '/chat', label: 'Messages', icon: 'message' },
@@ -74,22 +109,40 @@ function buildNav({ user, can, hasModule }) {
       { to: '/preferences', label: 'Preferences', icon: 'sliders' },
       hasModule('exit') && { to: '/exit', label: 'Resignation', icon: 'logout' },
     ]),
+
     sec('Organization', [
       { to: '/org', label: 'Org Chart', icon: 'branch' },
       { to: '/departments', label: 'Departments', icon: 'layers' },
       { to: '/designations', label: 'Designations', icon: 'briefcase' },
       can('employees.read') && { to: '/employees', label: 'Employees', icon: 'users' },
       can('employees.write') && { to: '/onboarding', label: 'Onboarding', icon: 'user-plus' },
-      can('recruitment.manage') && hasModule('recruitment') && { to: '/recruitment', label: 'Recruitment', icon: 'target' },
-      can('recruitment.manage') && hasModule('recruitment') && { to: '/offers', label: 'Offer Letters', icon: 'file' },
-      can('payroll.manage') && hasModule('payroll') && { to: '/payroll', label: 'Payroll', icon: 'dollar' },
+      can('recruitment.manage') && hasModule('recruitment') && {
+        to: '/recruitment',
+        label: 'Recruitment',
+        icon: 'target',
+      },
+      can('recruitment.manage') && hasModule('recruitment') && {
+        to: '/offers',
+        label: 'Offer Letters',
+        icon: 'file',
+      },
+      can('payroll.manage') && hasModule('payroll') && {
+        to: '/payroll',
+        label: 'Payroll',
+        icon: 'dollar',
+      },
       can('assets.manage') && { to: '/assets', label: 'Assets', icon: 'monitor' },
       can('lms.manage') && { to: '/learning/manage', label: 'Learning Admin', icon: 'book' },
       { to: '/branches', label: 'Branches', icon: 'map-pin' },
     ]),
+
     sec('Administration', [
       can('reports.view') && { to: '/analytics', label: 'Analytics', icon: 'chart' },
-      can('reports.view') && hasModule('reports') && { to: '/reports', label: 'Reports', icon: 'chart' },
+      can('reports.view') && hasModule('reports') && {
+        to: '/reports',
+        label: 'Reports',
+        icon: 'chart',
+      },
       can('workflow.manage') && { to: '/workflows', label: 'Workflows', icon: 'zap' },
       can('integrations.manage') && { to: '/integrations', label: 'Integrations', icon: 'plug' },
       can('roles.manage') && { to: '/roles', label: 'Roles & Access', icon: 'shield' },
@@ -100,6 +153,7 @@ function buildNav({ user, can, hasModule }) {
     ]),
   ].filter((s) => !s.title || s.items.length);
 }
+
 /* =========================================================
    SIDEBAR NAVIGATION
 ========================================================= */
@@ -133,7 +187,7 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
           )}
 
           <div className="space-y-1">
-            {section.items.map(item => (
+            {section.items.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -243,22 +297,46 @@ export default function Layout() {
     hasModule,
   });
 
+  /* =======================================================
+     FIX: RESET PAGE SCROLL ON EVERY ROUTE CHANGE
+  ======================================================= */
+
+  useLayoutEffect(() => {
+    const main = document.getElementById('app-main');
+
+    if (main) {
+      main.scrollTop = 0;
+      main.scrollLeft = 0;
+    }
+
+    window.scrollTo(0, 0);
+  }, [loc.pathname]);
+
   /* Restore the user's saved language preference. */
+
   useEffect(() => {
     try {
-      if (!localStorage.getItem('tos_lang') && user.language) setLang(user.language);
+      if (!localStorage.getItem('tos_lang') && user.language) {
+        setLang(user.language);
+      }
     } catch {}
   }, [user._id]);
 
   /* Quick search keyboard shortcut (Ctrl/Cmd + K). */
+
   useEffect(() => {
-    const handleKey = event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    const handleKey = (event) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === 'k'
+      ) {
         event.preventDefault();
-        setPal(value => !value);
+        setPal((value) => !value);
       }
     };
+
     window.addEventListener('keydown', handleKey);
+
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
@@ -271,7 +349,7 @@ export default function Layout() {
   /* Escape key support */
 
   useEffect(() => {
-    const handleKey = event => {
+    const handleKey = (event) => {
       if (event.key === 'Escape') {
         setOpen(false);
       }
@@ -309,7 +387,7 @@ export default function Layout() {
     let cancelled = false;
 
     api.get('/platform/stats')
-      .then(response => {
+      .then((response) => {
         if (!cancelled) {
           setPending(response.data.pendingApprovals || 0);
         }
@@ -352,9 +430,7 @@ export default function Layout() {
       "
     >
 
-      {/* ================================================
-          AMBIENT BACKGROUND
-      ================================================ */}
+      {/* AMBIENT BACKGROUND */}
 
       <div className="
         pointer-events-none fixed inset-0
@@ -381,9 +457,7 @@ export default function Layout() {
         " />
       </div>
 
-      {/* ================================================
-          MOBILE BACKDROP
-      ================================================ */}
+      {/* MOBILE BACKDROP */}
 
       {open && (
         <button
@@ -400,9 +474,7 @@ export default function Layout() {
         />
       )}
 
-      {/* ================================================
-          SIDEBAR
-      ================================================ */}
+      {/* SIDEBAR */}
 
       <aside
         aria-label="Main navigation"
@@ -453,7 +525,7 @@ export default function Layout() {
                 transition-transform duration-300
                 group-hover:scale-105
               "
-              onError={event => {
+              onError={(event) => {
                 event.currentTarget.style.display = 'none';
               }}
             />
@@ -645,9 +717,7 @@ export default function Layout() {
         </div>
       </aside>
 
-      {/* ================================================
-          MAIN APPLICATION
-      ================================================ */}
+      {/* MAIN APPLICATION */}
 
       <div className="
         relative z-10
@@ -656,10 +726,7 @@ export default function Layout() {
         lg:ml-[280px]
       ">
 
-        {/* ============================================
-            TOP NAVIGATION
-            Normal flex flow - no fixed positioning
-        ============================================ */}
+        {/* TOP NAVIGATION */}
 
         <header className="
           relative z-30
@@ -740,7 +807,9 @@ export default function Layout() {
             flex shrink-0
             items-center gap-2 sm:gap-3
           ">
+
             {/* Quick search */}
+
             <button
               type="button"
               onClick={() => setPal(true)}
@@ -755,7 +824,12 @@ export default function Layout() {
             >
               <Icon name="search" size={16} />
               <span>Search...</span>
-              <kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
+              <kbd className="
+                rounded bg-slate-100
+                px-1.5 py-0.5 text-[10px]
+              ">
+                Ctrl K
+              </kbd>
             </button>
 
             {/* Notifications */}
@@ -823,8 +897,11 @@ export default function Layout() {
             </div>
 
             <InstallButton />
+
             <LangSwitch
-              onChange={language => api.put('/me/preferences', { language }).catch(() => {})}
+              onChange={(language) =>
+                api.put('/me/preferences', { language }).catch(() => {})
+              }
               className="hidden sm:block"
             />
 
@@ -857,27 +934,23 @@ export default function Layout() {
           </div>
         </header>
 
-        {/* ============================================
-            SCROLLABLE PAGE AREA
+        {/* SCROLLABLE PAGE AREA */}
 
-            Important:
-            - No fixed header offset
-            - No manually calculated viewport height
-            - Flex-based sizing
-        ============================================ */}
+        <main
+          id="app-main"
+          className="
+            relative z-10
+            flex-1 min-h-0 min-w-0
+            overflow-x-hidden
+            overflow-y-auto
+            overscroll-contain
+            p-3
 
-        <main className="
-          relative z-10
-          flex-1 min-h-0 min-w-0
-          overflow-x-hidden
-          overflow-y-auto
-          overscroll-contain
-          p-3
-
-          sm:p-5
-          lg:p-7
-          xl:p-8
-        ">
+            sm:p-5
+            lg:p-7
+            xl:p-8
+          "
+        >
           <div className="
             mx-auto min-h-full
             w-full max-w-[1800px]
@@ -886,8 +959,14 @@ export default function Layout() {
             <Outlet />
           </div>
         </main>
+
         <Footer />
-        <CommandPalette sections={sections} open={pal} onClose={() => setPal(false)} />
+
+        <CommandPalette
+          sections={sections}
+          open={pal}
+          onClose={() => setPal(false)}
+        />
       </div>
     </div>
   );
