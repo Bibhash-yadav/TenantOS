@@ -4903,3 +4903,310 @@ tbody tr:last-child td {
 .feature-icon svg {
   transition: all 0.25s ease;
 }
+
+
+
+/* =========================================
+   TenantOS — Apple Inspired Loading Screen
+========================================= */
+
+.ios-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+
+  background:
+    radial-gradient(ellipse at 50% 35%,
+      rgba(199, 210, 254, .65),
+      transparent 48%),
+    radial-gradient(circle at 10% 90%,
+      rgba(165, 180, 252, .22),
+      transparent 35%),
+    #f8faff;
+
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", sans-serif;
+}
+
+/* Background floating orbs */
+
+.ios-loading-orb {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  filter: blur(75px);
+  opacity: .3;
+  pointer-events: none;
+  z-index: -1;
+  animation: ios-orb-float 9s ease-in-out infinite alternate;
+}
+
+.ios-orb-one {
+  top: 8%;
+  left: -120px;
+  background: #818cf8;
+}
+
+.ios-orb-two {
+  right: -120px;
+  bottom: 8%;
+  background: #a78bfa;
+  animation-delay: -4s;
+}
+
+/* Main content */
+
+.ios-loading-content {
+  width: min(100% - 40px, 390px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: ios-content-enter .9s cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Logo */
+
+.ios-logo-container {
+  width: 100px;
+  height: 100px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+  border-radius: 30px;
+
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(255,255,255,.95);
+
+  box-shadow:
+    0 18px 45px rgba(79,70,229,.12),
+    0 3px 12px rgba(15,23,42,.04),
+    inset 0 1px 0 white;
+
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+
+  animation: ios-logo-float 3s ease-in-out infinite;
+}
+
+.ios-loading-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+}
+
+.ios-logo-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 37px;
+  border: 1px solid rgba(99,102,241,.18);
+  animation: ios-logo-pulse 2.5s ease-in-out infinite;
+}
+
+/* Brand typography */
+
+.ios-loading-title {
+  margin: 0;
+  font-size: 35px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -1.6px;
+  color: #171b36;
+}
+
+.ios-loading-subtitle {
+  margin: 9px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .35px;
+  color: #7b8299;
+}
+
+/* Loader */
+
+.ios-loader-container {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  margin-top: 55px;
+}
+
+.ios-loader-ring {
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(99,102,241,.12);
+  border-top-color: #4f46e5;
+  border-right-color: #818cf8;
+  border-radius: 50%;
+  animation: ios-spin .85s linear infinite;
+}
+
+.ios-loader-center {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #818cf8, #4f46e5);
+  opacity: .85;
+  animation: ios-center-pulse 1.5s ease-in-out infinite;
+}
+
+/* Status */
+
+.ios-loading-status {
+  display: flex;
+  align-items: center;
+  margin-top: 19px;
+  gap: 7px;
+  color: #555d78;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: .1px;
+}
+
+.ios-status-dot {
+  width: 7px;
+  height: 7px;
+  background: #6366f1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(99,102,241,.1);
+  animation: ios-status-pulse 1.5s infinite;
+}
+
+.ios-loading-dots {
+  display: flex;
+}
+
+.ios-loading-dots i {
+  font-style: normal;
+  animation: ios-dots 1.2s infinite;
+}
+
+.ios-loading-dots i:nth-child(2) {
+  animation-delay: .2s;
+}
+
+.ios-loading-dots i:nth-child(3) {
+  animation-delay: .4s;
+}
+
+/* Progress bar */
+
+.ios-progress-track {
+  width: 190px;
+  height: 3px;
+  margin-top: 22px;
+  border-radius: 20px;
+  background: rgba(99,102,241,.12);
+  overflow: hidden;
+}
+
+.ios-progress-fill {
+  height: 100%;
+  width: 35%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #818cf8, #4338ca);
+  animation: ios-progress 1.8s cubic-bezier(.4,0,.2,1) infinite;
+}
+
+/* Footer */
+
+.ios-loading-footer {
+  margin-top: 38px;
+  color: #9aa1b5;
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: .3px;
+}
+
+.ios-loading-bottom {
+  position: absolute;
+  bottom: max(25px, env(safe-area-inset-bottom));
+  color: #a5abc0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Animations */
+
+@keyframes ios-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ios-logo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes ios-logo-pulse {
+  0%, 100% { transform: scale(1); opacity: .5; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes ios-center-pulse {
+  0%, 100% { transform: scale(.8); opacity: .6; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes ios-status-pulse {
+  50% { opacity: .4; }
+}
+
+@keyframes ios-dots {
+  0%, 60%, 100% { opacity: .2; }
+  30% { opacity: 1; }
+}
+
+@keyframes ios-progress {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+
+@keyframes ios-orb-float {
+  to { transform: translate(35px, -25px) scale(1.15); }
+}
+
+@keyframes ios-content-enter {
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .ios-logo-container {
+    width: 88px;
+    height: 88px;
+    border-radius: 27px;
+  }
+
+  .ios-loading-logo {
+    width: 62px;
+    height: 62px;
+  }
+
+  .ios-loading-title {
+    font-size: 31px;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-loading-screen *,
+  .ios-loading-screen *::before {
+    animation: none !important;
+  }
+}
