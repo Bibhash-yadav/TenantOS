@@ -257,21 +257,7 @@ export default function Login() {
         </button>
       </form>
 
-      {import.meta.env.DEV && (
-        <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5">
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-slate-600">
-            <Icon name="info" size={14} />
-            Development access
-          </div>
-          <p className="text-[11px] leading-5 text-slate-500">
-            Super Admin: <b>superadmin@tenantos.com</b>
-            <br />
-            Password: <b>SuperAdmin@123</b>
-            <br />
-            Unless changed in backend/.env.
-          </p>
-        </div>
-      )}
+    
 
       <p className="mt-7 text-center text-sm text-slate-500">
         New company?{' '}
