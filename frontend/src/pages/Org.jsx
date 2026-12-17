@@ -683,7 +683,7 @@ export function Employees() {
       }
     >
       {/* DASHBOARD STATISTICS */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+     <div className="grid grid-cols-1 gap-3">
         <Stat
           label="Total employees"
           value={rows?.length ?? '—'}
@@ -1229,7 +1229,7 @@ export function MyTeam() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="Team members" value={rows?.length ?? '—'} icon="users" tint="indigo" />
         <Stat
           label="Team leads"
@@ -1360,7 +1360,7 @@ export function Onboarding() {
       title="Employee onboarding"
       subtitle="Track onboarding activities and monitor employee readiness."
     >
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Stat label="Onboarding records" value={loading ? '—' : rows.length} icon="users" tint="indigo" />
         <Stat label="Completed activities" value={loading ? '—' : completedItems} icon="check-circle" tint="green" />
         <div className="col-span-2 xl:col-span-1">
@@ -1514,7 +1514,7 @@ export function Roles() {
       title="Roles & permissions"
       subtitle="Understand how access is distributed across your organization."
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="System roles" value={d.roles.length} icon="shield-check" tint="indigo" />
         <Stat label="Available permissions" value={d.allPermissions.length} icon="lock-keyhole" tint="violet" />
       </div>
@@ -1716,7 +1716,7 @@ export function OrgChart() {
         ) : null
       }
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat label="Organization members" value={tree ? total : '—'} icon="users" tint="indigo" />
         <Stat label="Top-level reporting units" value={tree?.length ?? '—'} icon="network" tint="violet" />
       </div>
