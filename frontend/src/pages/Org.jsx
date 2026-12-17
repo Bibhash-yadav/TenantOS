@@ -240,18 +240,8 @@ export const Departments = () => {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Stat
-                label="Teams"
-                value={detail.teams.length}
-                icon="users"
-                tint="indigo"
-              />
-              <Stat
-                label="Employees"
-                value={detail.employees.length}
-                icon="users-round"
-                tint="green"
-              />
+              <Stat label="Teams" value={detail.teams.length} icon="users" tint="indigo" />
+              <Stat label="Employees" value={detail.employees.length} icon="users-round" tint="green" />
             </div>
 
             <div>
@@ -271,18 +261,12 @@ export const Departments = () => {
                       >
                         <Avatar icon="users" tint="indigo" size="small" />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-bold text-slate-700">
-                            {team.name}
-                          </div>
+                          <div className="truncate font-bold text-slate-700">{team.name}</div>
                           <div className="mt-0.5 truncate text-xs text-slate-400">
                             {team.leader?.name || 'No leader assigned'}
                           </div>
                         </div>
-                        <Icon
-                          name="chevron-right"
-                          size={16}
-                          className="text-slate-300"
-                        />
+                        <Icon name="chevron-right" size={16} className="text-slate-300" />
                       </div>
                     ))}
                   </div>
@@ -313,9 +297,7 @@ export const Departments = () => {
                       >
                         <Avatar icon="user-round" tint="blue" />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-bold text-slate-700">
-                            {employee.name}
-                          </div>
+                          <div className="truncate font-bold text-slate-700">{employee.name}</div>
                           <div className="mt-0.5 text-xs text-slate-400">
                             {employee.designation?.name || 'Employee'}
                           </div>
@@ -368,12 +350,8 @@ export const Designations = () => {
             <div className="flex min-w-0 items-center gap-3 py-1">
               <Avatar icon="briefcase-business" tint="violet" />
               <div className="min-w-0">
-                <div className="truncate font-extrabold text-slate-800">
-                  {row.name}
-                </div>
-                <div className="text-xs text-slate-400">
-                  Organization position
-                </div>
+                <div className="truncate font-extrabold text-slate-800">{row.name}</div>
+                <div className="text-xs text-slate-400">Organization position</div>
               </div>
             </div>
           )
@@ -401,11 +379,7 @@ export const Designations = () => {
             'Employee Level'
           ]
         },
-        {
-          name: 'rank',
-          type: 'number',
-          label: 'Rank (1 = highest)'
-        },
+        { name: 'rank', type: 'number', label: 'Rank (1 = highest)' },
         { name: 'description', type: 'textarea' }
       ]}
     />
@@ -451,6 +425,7 @@ export function Employees() {
   const [pw, setPw] = useState(null);
   const [roleEdit, setRoleEdit] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [savingRole, setSavingRole] = useState(false);
 
   const load = useCallback(() => {
     return api.get('/employees', {
@@ -547,6 +522,9 @@ export function Employees() {
   };
 
   const saveRole = async () => {
+    if (!roleEdit) return;
+    setSavingRole(true);
+
     try {
       await api.patch(`/employees/${roleEdit._id}/role`, {
         role: roleEdit.role
@@ -557,6 +535,8 @@ export function Employees() {
       load();
     } catch (error) {
       toast(errMsg(error), 'err');
+    } finally {
+      setSavingRole(false);
     }
   };
 
@@ -570,9 +550,7 @@ export function Employees() {
     if (!accepted) return;
 
     try {
-      const { data } = await api.post(
-        `/employees/${row._id}/reset-password`
-      );
+      const { data } = await api.post(`/employees/${row._id}/reset-password`);
 
       setPw({
         email: row.email,
@@ -605,20 +583,73 @@ export function Employees() {
   const inactiveCount = rows?.filter((row) => row.status === 'inactive').length ?? 0;
   const resignedCount = rows?.filter((row) => row.status === 'resigned').length ?? 0;
 
+  const EmployeeActions = ({ row, mobile = false }) => {
+    if (!canWrite) {
+      return (
+        <span className="text-xs font-medium text-slate-400">
+          No actions available
+        </span>
+      );
+    }
+
+    return (
+      <div className={`flex ${mobile ? 'w-full flex-wrap' : 'min-w-[245px] flex-nowrap'} items-center gap-2`}>
+        <button
+          type="button"
+          onClick={() => edit(row)}
+          title="Edit employee"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 text-xs font-bold text-indigo-600 transition hover:bg-indigo-100 active:scale-95"
+        >
+          <Icon name="pencil" size={14} />
+          Edit
+        </button>
+
+        {(can('roles.manage') || can('teams.manage')) &&
+          canChangeRoleUI(user, row) && (
+            <button
+              type="button"
+              onClick={() => setRoleEdit({
+                _id: row._id,
+                name: row.name,
+                role: row.role
+              })}
+              title="Change employee role"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-violet-100 bg-violet-50/70 px-3 text-xs font-bold text-violet-600 transition hover:bg-violet-100 active:scale-95"
+            >
+              <Icon name="shield-check" size={14} />
+              Role
+            </button>
+          )}
+
+        {canResetUI(user, row, tlOn) && (
+          <button
+            type="button"
+            onClick={() => reset(row)}
+            title="Reset employee password"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-100 bg-amber-50/70 px-3 text-xs font-bold text-amber-700 transition hover:bg-amber-100 active:scale-95"
+          >
+            <Icon name="key-round" size={14} />
+            Reset
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <Page
       title="Employees"
       subtitle="Manage your workforce, roles, reporting relationships and employee records."
       actions={
-        <>
-          <div className="relative min-w-0 flex-1 sm:flex-none">
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div className="relative w-full min-w-0 sm:w-56">
             <Icon
               name="search"
               size={16}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
             <input
-              className="input w-full pl-9 sm:w-56"
+              className="input w-full pl-9"
               aria-label="Search employees"
               placeholder="Search name / email / ID"
               value={q}
@@ -641,17 +672,17 @@ export function Employees() {
           {canWrite && (
             <button
               type="button"
-              className="btn-primary w-full sm:w-auto"
+              className="btn-primary w-full justify-center whitespace-nowrap sm:w-auto"
               onClick={() => setForm({ ...blank })}
             >
               <Icon name="user-plus" size={16} />
               Add employee
             </button>
           )}
-        </>
+        </div>
       }
     >
-      {/* OVERVIEW */}
+      {/* DASHBOARD STATISTICS */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Stat
           label="Total employees"
@@ -684,8 +715,8 @@ export function Employees() {
       </div>
 
       {/* DIRECTORY HEADER */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/80 shadow-sm">
-        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/90 shadow-sm">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
               <Icon name="contact-round" size={21} />
@@ -695,9 +726,7 @@ export function Employees() {
                 Employee directory
               </h2>
               <p className="mt-0.5 text-xs text-slate-400">
-                {rows
-                  ? `${rows.length} employee records found`
-                  : 'Loading employee records...'}
+                {rows ? `${rows.length} employee records found` : 'Loading employee records...'}
               </p>
             </div>
           </div>
@@ -713,45 +742,133 @@ export function Employees() {
             </span>
           </div>
         </div>
-
-        <div className="grid grid-cols-3 border-t border-slate-100 bg-slate-50/60">
-          <div className="px-3 py-3 text-center">
-            <div className="text-lg font-extrabold text-emerald-600">
-              {rows ? activeCount : '—'}
-            </div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Active
-            </div>
-          </div>
-          <div className="border-x border-slate-100 px-3 py-3 text-center">
-            <div className="text-lg font-extrabold text-amber-600">
-              {rows ? inactiveCount : '—'}
-            </div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Inactive
-            </div>
-          </div>
-          <div className="px-3 py-3 text-center">
-            <div className="text-lg font-extrabold text-rose-500">
-              {rows ? resignedCount : '—'}
-            </div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Resigned
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* EMPLOYEE TABLE */}
-      <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
+      {/* MOBILE EMPLOYEE CARDS */}
+      <div className="grid min-w-0 grid-cols-1 gap-3 xl:hidden">
+        {rows === null ? (
+          Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm">
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-11 w-11 rounded-2xl" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-3 w-48" />
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            </div>
+          ))
+        ) : rows.length ? (
+          rows.map((row) => (
+            <article
+              key={row._id}
+              className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm transition hover:border-indigo-100 hover:shadow-md"
+            >
+              <div className="p-4">
+                {/* Employee identity */}
+                <div className="flex min-w-0 items-start gap-3">
+                  <Avatar icon="user-round" tint="indigo" size="large" />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <h3 className="min-w-0 break-words font-extrabold text-slate-800">
+                        {row.name}
+                      </h3>
+                      <Badge value={row.status} />
+                    </div>
+
+                    <p className="mt-1 break-all text-xs text-slate-500">
+                      {row.email}
+                    </p>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="rounded-lg border border-indigo-100 bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600">
+                        {row.employeeId || 'No employee ID'}
+                      </span>
+                      <span className="rounded-lg border border-violet-100 bg-violet-50 px-2 py-1 text-[11px] font-bold text-violet-600">
+                        {roleLabel(row.role)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Employee details */}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <Icon name="building-2" size={12} />
+                      Department
+                    </div>
+                    <p className="truncate text-xs font-bold text-slate-700">
+                      {row.department?.name || 'Not assigned'}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <Icon name="briefcase-business" size={12} />
+                      Designation
+                    </div>
+                    <p className="truncate text-xs font-bold text-slate-700">
+                      {row.designation?.name || 'Not assigned'}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <Icon name="user-round" size={12} />
+                      Reporting manager
+                    </div>
+                    <p className="truncate text-xs font-bold text-slate-700">
+                      {row.reportingManager?.name || 'Not assigned'}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <Icon name="users" size={12} />
+                      Teams
+                    </div>
+                    <p className="truncate text-xs font-bold text-slate-700">
+                      {(row.teams || []).length
+                        ? row.teams.map((team) => team.name).join(', ')
+                        : 'No team'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                {canWrite && (
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <EmployeeActions row={row} mobile />
+                  </div>
+                )}
+              </div>
+            </article>
+          ))
+        ) : (
+          <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm">
+            <EmptyState
+              icon="users"
+              title="No employees found"
+              hint="Try changing your search or status filter."
+            />
+          </div>
+        )}
+      </div>
+
+      {/* DESKTOP EMPLOYEE TABLE */}
+      <div className="hidden min-w-0 overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm xl:block">
         <Table
           rows={rows}
           columns={[
             {
               label: 'ID',
-              key: 'employeeId',
-              hideBelow: 'xl',
-              mobile: false
+              key: 'employeeId'
             },
             {
               label: 'Employee',
@@ -759,34 +876,17 @@ export function Employees() {
                 <div className="flex min-w-0 items-center gap-3 py-1">
                   <Avatar icon="user-round" tint="indigo" />
                   <div className="min-w-0">
-                    <div className="truncate font-extrabold text-slate-800">
-                      {row.name}
-                    </div>
-                    <div className="mt-0.5 text-xs text-slate-400">
-                      {row.employeeId || 'No employee ID'}
-                    </div>
+                    <div className="truncate font-extrabold text-slate-800">{row.name}</div>
+                    <div className="mt-0.5 text-xs text-slate-400">{row.employeeId || 'No employee ID'}</div>
                   </div>
                 </div>
               )
             },
-            {
-              label: 'Email',
-              key: 'email'
-            },
-            {
-              label: 'Department',
-              key: 'department.name',
-              hideBelow: 'xl',
-              mobile: false
-            },
-            {
-              label: 'Designation',
-              key: 'designation.name',
-              hideBelow: 'xl'
-            },
+            { label: 'Email', key: 'email' },
+            { label: 'Department', key: 'department.name' },
+            { label: 'Designation', key: 'designation.name' },
             {
               label: 'Teams',
-              hideBelow: 'xl',
               render: (row) => (
                 <div className="flex max-w-48 flex-wrap gap-1">
                   {(row.teams || []).length ? (
@@ -804,12 +904,7 @@ export function Employees() {
                 </div>
               )
             },
-            {
-              label: 'Manager',
-              key: 'reportingManager.name',
-              hideBelow: 'xl',
-              mobile: false
-            },
+            { label: 'Manager', key: 'reportingManager.name' },
             {
               label: 'Role',
               render: (row) => (
@@ -825,48 +920,7 @@ export function Employees() {
             {
               label: 'Actions',
               nowrap: true,
-              render: (row) => canWrite ? (
-                <div className="flex min-w-[245px] flex-nowrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => edit(row)}
-                    title="Edit employee"
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 text-xs font-bold text-indigo-600 transition hover:border-indigo-200 hover:bg-indigo-100 active:scale-95"
-                  >
-                    <Icon name="pencil" size={14} />
-                    Edit
-                  </button>
-
-                  {(can('roles.manage') || can('teams.manage')) &&
-                    canChangeRoleUI(user, row) && (
-                      <button
-                        type="button"
-                        onClick={() => setRoleEdit({
-                          _id: row._id,
-                          name: row.name,
-                          role: row.role
-                        })}
-                        title="Change employee role"
-                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-violet-100 bg-violet-50/70 px-3 text-xs font-bold text-violet-600 transition hover:border-violet-200 hover:bg-violet-100 active:scale-95"
-                      >
-                        <Icon name="shield-check" size={14} />
-                        Role
-                      </button>
-                    )}
-
-                  {canResetUI(user, row, tlOn) && (
-                    <button
-                      type="button"
-                      onClick={() => reset(row)}
-                      title="Reset employee password"
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-amber-100 bg-amber-50/70 px-3 text-xs font-bold text-amber-700 transition hover:border-amber-200 hover:bg-amber-100 active:scale-95"
-                    >
-                      <Icon name="key-round" size={14} />
-                      Reset
-                    </button>
-                  )}
-                </div>
-              ) : null
+              render: (row) => <EmployeeActions row={row} />
             }
           ]}
         />
@@ -884,9 +938,7 @@ export function Employees() {
               <div className="flex items-center gap-3">
                 <Avatar icon="user-round-plus" size="large" />
                 <div>
-                  <div className="font-extrabold text-slate-800">
-                    Employee information
-                  </div>
+                  <div className="font-extrabold text-slate-800">Employee information</div>
                   <div className="mt-0.5 text-xs text-slate-500">
                     Add personal details and assign the employee to your organization.
                   </div>
@@ -908,10 +960,7 @@ export function Employees() {
                     required
                     placeholder="Enter full name"
                     value={form.name}
-                    onChange={(event) => setForm({
-                      ...form,
-                      name: event.target.value
-                    })}
+                    onChange={(event) => setForm({ ...form, name: event.target.value })}
                   />
                 </Field>
 
@@ -923,10 +972,7 @@ export function Employees() {
                     disabled={!!form._id}
                     placeholder="employee@company.com"
                     value={form.email}
-                    onChange={(event) => setForm({
-                      ...form,
-                      email: event.target.value
-                    })}
+                    onChange={(event) => setForm({ ...form, email: event.target.value })}
                   />
                 </Field>
 
@@ -936,10 +982,7 @@ export function Employees() {
                     type="tel"
                     placeholder="Enter phone number"
                     value={form.phone || ''}
-                    onChange={(event) => setForm({
-                      ...form,
-                      phone: event.target.value
-                    })}
+                    onChange={(event) => setForm({ ...form, phone: event.target.value })}
                   />
                 </Field>
 
@@ -948,10 +991,7 @@ export function Employees() {
                     className="input"
                     type="date"
                     value={form.joiningDate || ''}
-                    onChange={(event) => setForm({
-                      ...form,
-                      joiningDate: event.target.value
-                    })}
+                    onChange={(event) => setForm({ ...form, joiningDate: event.target.value })}
                   />
                 </Field>
               </div>
@@ -965,65 +1005,38 @@ export function Employees() {
               />
 
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <Field label="Department">
-                  {sel('department', lk.departments)}
-                </Field>
-
-                <Field label="Designation">
-                  {sel('designation', lk.designations)}
-                </Field>
-
-                <Field
-                  label="Add to team"
-                  hint="Additional team membership can be managed from Teams."
-                >
+                <Field label="Department">{sel('department', lk.departments)}</Field>
+                <Field label="Designation">{sel('designation', lk.designations)}</Field>
+                <Field label="Add to team" hint="Additional team membership can be managed from Teams.">
                   {sel('team', lk.teams)}
                 </Field>
-
                 <Field label="Reporting manager">
-                  {sel(
-                    'reportingManager',
-                    lk.people.filter((person) => person._id !== form._id)
-                  )}
+                  {sel('reportingManager', lk.people.filter((person) => person._id !== form._id))}
                 </Field>
               </div>
             </div>
 
-            {!form._id &&
-              (can('roles.manage') || can('teams.manage')) && (
-                <div className="border-t border-slate-100 pt-5">
-                  <InfoPanel
-                    icon="shield-check"
-                    title="Account permissions"
-                    tint="violet"
-                  >
-                    System roles control application access. They are separate
-                    from job designations.
-                  </InfoPanel>
+            {!form._id && (can('roles.manage') || can('teams.manage')) && (
+              <div className="border-t border-slate-100 pt-5">
+                <InfoPanel icon="shield-check" title="Account permissions" tint="violet">
+                  System roles control application access. They are separate from job designations.
+                </InfoPanel>
 
-                  <div className="mt-4">
-                    <Field
-                      label="System role"
-                      hint="Choose the access level for this employee."
+                <div className="mt-4">
+                  <Field label="System role" hint="Choose the access level for this employee.">
+                    <select
+                      className="input"
+                      value={form.role}
+                      onChange={(event) => setForm({ ...form, role: event.target.value })}
                     >
-                      <select
-                        className="input"
-                        value={form.role}
-                        onChange={(event) => setForm({
-                          ...form,
-                          role: event.target.value
-                        })}
-                      >
-                        {assignableRoles(user).map((role) => (
-                          <option key={role} value={role}>
-                            {roleLabel(role)}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                  </div>
+                      {assignableRoles(user).map((role) => (
+                        <option key={role} value={role}>{roleLabel(role)}</option>
+                      ))}
+                    </select>
+                  </Field>
                 </div>
-              )}
+              </div>
+            )}
 
             {form._id && (
               <div className="border-t border-slate-100 pt-5">
@@ -1038,10 +1051,7 @@ export function Employees() {
                     <select
                       className="input"
                       value={form.status}
-                      onChange={(event) => setForm({
-                        ...form,
-                        status: event.target.value
-                      })}
+                      onChange={(event) => setForm({ ...form, status: event.target.value })}
                     >
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
@@ -1062,11 +1072,7 @@ export function Employees() {
                 Cancel
               </button>
 
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={saving}
-              >
+              <button type="submit" className="btn-primary" disabled={saving}>
                 {saving ? (
                   <>
                     <span className="spinner" />
@@ -1086,10 +1092,7 @@ export function Employees() {
 
       {/* TEMPORARY PASSWORD */}
       {pw && (
-        <Modal
-          title="Temporary password"
-          onClose={() => setPw(null)}
-        >
+        <Modal title="Temporary password" onClose={() => setPw(null)}>
           <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <div className="flex items-center gap-2 font-bold text-amber-700">
               <Icon name="shield-alert" size={18} />
@@ -1111,9 +1114,7 @@ export function Employees() {
 
             <div className="mb-4">
               <div className="text-xs text-slate-400">Email address</div>
-              <div className="mt-1 break-all font-mono text-sm">
-                {pw.email}
-              </div>
+              <div className="mt-1 break-all font-mono text-sm">{pw.email}</div>
             </div>
 
             <div>
@@ -1128,9 +1129,7 @@ export function Employees() {
             type="button"
             className="btn-primary mt-4 w-full"
             onClick={() => {
-              navigator.clipboard?.writeText(
-                `Email: ${pw.email}\nPassword: ${pw.password}`
-              );
+              navigator.clipboard?.writeText(`Email: ${pw.email}\nPassword: ${pw.password}`);
               toast('Credentials copied');
             }}
           >
@@ -1144,13 +1143,9 @@ export function Employees() {
       {roleEdit && (
         <Modal
           title={`Role for ${roleEdit.name}`}
-          onClose={() => setRoleEdit(null)}
+          onClose={() => !savingRole && setRoleEdit(null)}
         >
-          <InfoPanel
-            icon="shield-check"
-            title="Update system role"
-            tint="violet"
-          >
+          <InfoPanel icon="shield-check" title="Update system role" tint="violet">
             Changing a role updates this employee's access permissions.
           </InfoPanel>
 
@@ -1159,18 +1154,10 @@ export function Employees() {
               <select
                 className="input"
                 value={roleEdit.role}
-                onChange={(event) => setRoleEdit({
-                  ...roleEdit,
-                  role: event.target.value
-                })}
+                onChange={(event) => setRoleEdit({ ...roleEdit, role: event.target.value })}
               >
-                {[...new Set([
-                  roleEdit.role,
-                  ...assignableRoles(user)
-                ])].map((role) => (
-                  <option key={role} value={role}>
-                    {roleLabel(role)}
-                  </option>
+                {[...new Set([roleEdit.role, ...assignableRoles(user)])].map((role) => (
+                  <option key={role} value={role}>{roleLabel(role)}</option>
                 ))}
               </select>
             </Field>
@@ -1186,6 +1173,7 @@ export function Employees() {
               type="button"
               className="btn-ghost"
               onClick={() => setRoleEdit(null)}
+              disabled={savingRole}
             >
               Cancel
             </button>
@@ -1193,9 +1181,10 @@ export function Employees() {
               type="button"
               className="btn-primary"
               onClick={saveRole}
+              disabled={savingRole}
             >
-              <Icon name="check" size={15} />
-              Save role
+              {savingRole ? <span className="spinner" /> : <Icon name="check" size={15} />}
+              {savingRole ? 'Saving...' : 'Save role'}
             </button>
           </div>
         </Modal>
@@ -1232,9 +1221,7 @@ export function MyTeam() {
             <Icon name="users-round" size={23} />
           </div>
           <div>
-            <h2 className="font-extrabold text-slate-800">
-              Team directory
-            </h2>
+            <h2 className="font-extrabold text-slate-800">Team directory</h2>
             <p className="mt-1 text-xs text-slate-500">
               Your team's people and reporting information.
             </p>
@@ -1242,13 +1229,8 @@ export function MyTeam() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Stat
-          label="Team members"
-          value={rows?.length ?? '—'}
-          icon="users"
-          tint="indigo"
-        />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Team members" value={rows?.length ?? '—'} icon="users" tint="indigo" />
         <Stat
           label="Team leads"
           value={rows ? rows.filter((row) => row.role === 'team_leader').length : '—'}
@@ -1266,36 +1248,65 @@ export function MyTeam() {
           />
         </div>
 
-        <Table
-          rows={rows}
-          columns={[
-            {
-              label: 'Employee ID',
-              key: 'employeeId'
-            },
-            {
-              label: 'Employee',
-              render: (row) => (
-                <div className="flex items-center gap-3 py-1">
-                  <Avatar icon="user-round" tint="indigo" />
-                  <span className="font-bold text-slate-800">{row.name}</span>
+        {/* Mobile team cards */}
+        <div className="grid gap-3 p-3 sm:p-4 xl:hidden">
+          {rows === null ? (
+            <Skeleton lines={4} />
+          ) : rows.length ? (
+            rows.map((row) => (
+              <div key={row._id} className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar icon="user-round" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-extrabold text-slate-800">{row.name}</div>
+                    <div className="mt-1 text-xs text-slate-400">{row.employeeId || 'No employee ID'}</div>
+                  </div>
+                  <span className="rounded-lg border border-violet-100 bg-violet-50 px-2 py-1 text-[11px] font-bold text-violet-600">
+                    {roleLabel(row.role)}
+                  </span>
                 </div>
-              )
-            },
-            {
-              label: 'Designation',
-              key: 'designation.name'
-            },
-            {
-              label: 'Team',
-              key: 'team.name'
-            },
-            {
-              label: 'Manager',
-              key: 'reportingManager.name'
-            }
-          ]}
-        />
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-xl bg-white p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-slate-400">Designation</div>
+                    <div className="mt-1 truncate font-semibold text-slate-700">{row.designation?.name || '—'}</div>
+                  </div>
+                  <div className="rounded-xl bg-white p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-slate-400">Team</div>
+                    <div className="mt-1 truncate font-semibold text-slate-700">{row.team?.name || '—'}</div>
+                  </div>
+                  <div className="col-span-2 rounded-xl bg-white p-2.5">
+                    <div className="text-[10px] font-bold uppercase text-slate-400">Manager</div>
+                    <div className="mt-1 truncate font-semibold text-slate-700">{row.reportingManager?.name || '—'}</div>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <EmptyState icon="users" title="No team members" hint="Your team members will appear here." />
+          )}
+        </div>
+
+        {/* Desktop team table */}
+        <div className="hidden xl:block">
+          <Table
+            rows={rows}
+            columns={[
+              { label: 'Employee ID', key: 'employeeId' },
+              {
+                label: 'Employee',
+                render: (row) => (
+                  <div className="flex items-center gap-3 py-1">
+                    <Avatar icon="user-round" tint="indigo" />
+                    <span className="font-bold text-slate-800">{row.name}</span>
+                  </div>
+                )
+              },
+              { label: 'Designation', key: 'designation.name' },
+              { label: 'Team', key: 'team.name' },
+              { label: 'Manager', key: 'reportingManager.name' }
+            ]}
+          />
+        </div>
       </div>
     </Page>
   );
@@ -1323,9 +1334,7 @@ export function Onboarding() {
 
   const toggle = async (onboarding, item) => {
     try {
-      await api.patch(
-        `/onboarding/${onboarding._id}/items/${item._id}`
-      );
+      await api.patch(`/onboarding/${onboarding._id}/items/${item._id}`);
       load();
     } catch (error) {
       toast(errMsg(error), 'err');
@@ -1351,46 +1360,26 @@ export function Onboarding() {
       title="Employee onboarding"
       subtitle="Track onboarding activities and monitor employee readiness."
     >
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Stat
-          label="Onboarding records"
-          value={loading ? '—' : rows.length}
-          icon="users"
-          tint="indigo"
-        />
-        <Stat
-          label="Completed activities"
-          value={loading ? '—' : completedItems}
-          icon="check-circle"
-          tint="green"
-        />
-        <Stat
-          label="Overall progress"
-          value={loading ? '—' : `${overallProgress}%`}
-          icon="chart-no-axes-combined"
-          tint="violet"
-        />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+        <Stat label="Onboarding records" value={loading ? '—' : rows.length} icon="users" tint="indigo" />
+        <Stat label="Completed activities" value={loading ? '—' : completedItems} icon="check-circle" tint="green" />
+        <div className="col-span-2 xl:col-span-1">
+          <Stat label="Overall progress" value={loading ? '—' : `${overallProgress}%`} icon="chart-no-axes-combined" tint="violet" />
+        </div>
       </div>
 
       <div className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-extrabold text-slate-800">
-              Onboarding overview
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              Combined completion across all employees
-            </p>
+            <h2 className="font-extrabold text-slate-800">Onboarding overview</h2>
+            <p className="mt-1 text-xs text-slate-400">Combined completion across all employees</p>
           </div>
           <span className="text-2xl font-extrabold text-indigo-600">
             {loading ? '—' : `${overallProgress}%`}
           </span>
         </div>
         <div className="mt-4">
-          <ProgressBar
-            value={overallProgress}
-            done={overallProgress === 100}
-          />
+          <ProgressBar value={overallProgress} done={overallProgress === 100} />
         </div>
         <div className="mt-3 flex justify-between text-xs font-semibold text-slate-400">
           <span>{completedItems} completed</span>
@@ -1400,29 +1389,18 @@ export function Onboarding() {
 
       {loading ? (
         <div className="grid gap-4 xl:grid-cols-2">
-          <div className="card space-y-4">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton lines={4} />
-          </div>
-          <div className="card space-y-4">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton lines={4} />
-          </div>
+          <div className="card space-y-4"><Skeleton className="h-8 w-48" /><Skeleton lines={4} /></div>
+          <div className="card space-y-4"><Skeleton className="h-8 w-48" /><Skeleton lines={4} /></div>
         </div>
       ) : rows.length ? (
         <div className="grid gap-4 xl:grid-cols-2">
           {rows.map((onboarding) => {
             const total = onboarding.items.length;
             const done = onboarding.items.filter((item) => item.done).length;
-            const percentage = total
-              ? Math.round((done / total) * 100)
-              : 0;
+            const percentage = total ? Math.round((done / total) * 100) : 0;
 
             return (
-              <div
-                key={onboarding._id}
-                className="card card-hover overflow-hidden"
-              >
+              <div key={onboarding._id} className="card card-hover overflow-hidden">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar icon="user-round" size="large" />
@@ -1441,9 +1419,7 @@ export function Onboarding() {
                 <div className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
                   <div className="flex items-end justify-between gap-3">
                     <div>
-                      <div className="text-xs font-bold text-slate-400">
-                        Completion progress
-                      </div>
+                      <div className="text-xs font-bold text-slate-400">Completion progress</div>
                       <div className="mt-1 text-3xl font-extrabold tracking-tight text-indigo-600">
                         {percentage}%
                       </div>
@@ -1453,21 +1429,14 @@ export function Onboarding() {
                     </div>
                   </div>
                   <div className="mt-3">
-                    <ProgressBar
-                      value={percentage}
-                      done={percentage === 100}
-                    />
+                    <ProgressBar value={percentage} done={percentage === 100} />
                   </div>
                 </div>
 
                 <div className="mt-5">
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-700">
-                      Checklist
-                    </h3>
-                    <span className="text-xs font-semibold text-slate-400">
-                      {total} tasks
-                    </span>
+                    <h3 className="text-sm font-extrabold text-slate-700">Checklist</h3>
+                    <span className="text-xs font-semibold text-slate-400">{total} tasks</span>
                   </div>
 
                   <div className="space-y-2">
@@ -1488,28 +1457,16 @@ export function Onboarding() {
                           onChange={() => toggle(onboarding, item)}
                           className="h-4 w-4 shrink-0 accent-indigo-600"
                         />
-
                         <span className={`min-w-0 flex-1 text-sm font-semibold ${
-                          item.done
-                            ? 'text-slate-400 line-through'
-                            : 'text-slate-700'
+                          item.done ? 'text-slate-400 line-through' : 'text-slate-700'
                         }`}>
                           {item.title}
                         </span>
-
-                        {item.done ? (
-                          <Icon
-                            name="check-circle"
-                            size={17}
-                            className="shrink-0 text-emerald-500"
-                          />
-                        ) : (
-                          <Icon
-                            name="circle"
-                            size={17}
-                            className="shrink-0 text-slate-300"
-                          />
-                        )}
+                        <Icon
+                          name={item.done ? 'check-circle' : 'circle'}
+                          size={17}
+                          className={`shrink-0 ${item.done ? 'text-emerald-500' : 'text-slate-300'}`}
+                        />
                       </label>
                     ))}
                   </div>
@@ -1520,11 +1477,7 @@ export function Onboarding() {
         </div>
       ) : (
         <div className="card">
-          <EmptyState
-            icon="clipboard-check"
-            title="No onboarding records"
-            hint="New employee onboarding checklists will appear here."
-          />
+          <EmptyState icon="clipboard-check" title="No onboarding records" hint="New employee onboarding checklists will appear here." />
         </div>
       )}
     </Page>
@@ -1561,19 +1514,9 @@ export function Roles() {
       title="Roles & permissions"
       subtitle="Understand how access is distributed across your organization."
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Stat
-          label="System roles"
-          value={d.roles.length}
-          icon="shield-check"
-          tint="indigo"
-        />
-        <Stat
-          label="Available permissions"
-          value={d.allPermissions.length}
-          icon="lock-keyhole"
-          tint="violet"
-        />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="System roles" value={d.roles.length} icon="shield-check" tint="indigo" />
+        <Stat label="Available permissions" value={d.allPermissions.length} icon="lock-keyhole" tint="violet" />
       </div>
 
       <InfoPanel icon="info" title="How roles work">
@@ -1587,12 +1530,8 @@ export function Roles() {
           <div className="flex items-center gap-3">
             <Avatar icon="shield-check" />
             <div>
-              <h2 className="font-extrabold text-slate-800">
-                Permission matrix
-              </h2>
-              <p className="mt-1 text-xs text-slate-400">
-                Role-wise access to system capabilities.
-              </p>
+              <h2 className="font-extrabold text-slate-800">Permission matrix</h2>
+              <p className="mt-1 text-xs text-slate-400">Role-wise access to system capabilities.</p>
             </div>
           </div>
 
@@ -1611,12 +1550,8 @@ export function Roles() {
                 <th className="sticky left-0 z-20 border-r border-slate-100 bg-slate-50 px-4 py-4 text-left font-extrabold text-slate-600">
                   Permission
                 </th>
-
                 {d.roles.map((role) => (
-                  <th
-                    key={role}
-                    className="whitespace-nowrap px-4 py-4 font-extrabold text-indigo-600"
-                  >
+                  <th key={role} className="whitespace-nowrap px-4 py-4 font-extrabold text-indigo-600">
                     {roleLabel(role)}
                   </th>
                 ))}
@@ -1635,11 +1570,7 @@ export function Roles() {
                     index % 2 === 0 ? 'bg-white' : 'bg-slate-50'
                   }`}>
                     <span className="inline-flex items-center gap-2">
-                      <Icon
-                        name="lock-keyhole"
-                        size={13}
-                        className="text-slate-300"
-                      />
+                      <Icon name="lock-keyhole" size={13} className="text-slate-300" />
                       {permission}
                     </span>
                   </td>
@@ -1700,26 +1631,17 @@ function Node({ n, depth = 0 }) {
             onClick={() => setOpen(!open)}
             aria-label={open ? 'Collapse team' : 'Expand team'}
           >
-            <Icon
-              name={open ? 'chevron-down' : 'chevron-right'}
-              size={16}
-            />
+            <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} />
           </button>
         ) : (
           <span className="h-8 w-8 shrink-0" />
         )}
 
         <div className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200/70 bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md sm:p-4">
-          <Avatar
-            icon={depth === 0 ? 'building-2' : 'user-round'}
-            tint={depth === 0 ? 'indigo' : 'blue'}
-          />
+          <Avatar icon={depth === 0 ? 'building-2' : 'user-round'} tint={depth === 0 ? 'indigo' : 'blue'} />
 
           <div className="min-w-0 flex-1">
-            <div className="truncate font-extrabold text-slate-800">
-              {n.name}
-            </div>
-
+            <div className="truncate font-extrabold text-slate-800">{n.name}</div>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
               {n.designation && <span>{n.designation}</span>}
               {n.department && (
@@ -1743,11 +1665,7 @@ function Node({ n, depth = 0 }) {
       {open && hasChildren && (
         <div>
           {n.children.map((child) => (
-            <Node
-              key={child.id}
-              n={child}
-              depth={depth + 1}
-            />
+            <Node key={child.id} n={child} depth={depth + 1} />
           ))}
         </div>
       )}
@@ -1791,30 +1709,16 @@ export function OrgChart() {
       subtitle="Explore your company's reporting structure and team relationships."
       actions={
         tree !== null ? (
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={load}
-          >
+          <button type="button" className="btn-ghost w-full justify-center sm:w-auto" onClick={load}>
             <Icon name="refresh-cw" size={15} />
             Refresh view
           </button>
         ) : null
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Stat
-          label="Organization members"
-          value={tree ? total : '—'}
-          icon="users"
-          tint="indigo"
-        />
-        <Stat
-          label="Top-level reporting units"
-          value={tree?.length ?? '—'}
-          icon="network"
-          tint="violet"
-        />
+      <div className="grid grid-cols-2 gap-3">
+        <Stat label="Organization members" value={tree ? total : '—'} icon="users" tint="indigo" />
+        <Stat label="Top-level reporting units" value={tree?.length ?? '—'} icon="network" tint="violet" />
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-sm">
@@ -1824,9 +1728,7 @@ export function OrgChart() {
               <Icon name="network" size={21} />
             </div>
             <div>
-              <h2 className="font-extrabold text-slate-800">
-                Reporting structure
-              </h2>
+              <h2 className="font-extrabold text-slate-800">Reporting structure</h2>
               <p className="mt-1 text-xs text-slate-400">
                 Expand or collapse nodes to explore the hierarchy.
               </p>
@@ -1851,9 +1753,7 @@ export function OrgChart() {
             </div>
           ) : tree.length ? (
             <div className="min-w-0 overflow-x-auto py-2">
-              {tree.map((node) => (
-                <Node key={node.id} n={node} />
-              ))}
+              {tree.map((node) => <Node key={node.id} n={node} />)}
             </div>
           ) : (
             <EmptyState
