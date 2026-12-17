@@ -5410,3 +5410,62 @@ tbody tr:last-child td {
     font-size: 9px;
   }
 }
+
+/* =========================================
+   TenantOS — COMPACT MOBILE DASHBOARD
+   Keep desktop-like proportions on phones
+========================================= */
+
+@media (max-width: 640px) {
+
+  /* Dashboard chart cards */
+  .card:has(.recharts-responsive-container) {
+    padding: 14px !important;
+    border-radius: 18px !important;
+    min-width: 0;
+    height: auto !important;
+  }
+
+  /* Chart sizing */
+  .recharts-responsive-container {
+    width: 100% !important;
+    height: 250px !important;
+    min-height: 0 !important;
+  }
+
+  .recharts-wrapper {
+    max-width: 100%;
+  }
+
+  .recharts-surface {
+    max-width: 100%;
+  }
+
+  /* Compact chart headings */
+  .card:has(.recharts-responsive-container) h3 {
+    font-size: 15px !important;
+  }
+
+  .card:has(.recharts-responsive-container) p {
+    font-size: 12px;
+  }
+
+  /* Compact footer */
+  .footer-inner {
+    padding: 12px 10px !important;
+    gap: 9px !important;
+  }
+
+  .footer-logo {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  .footer-links {
+    gap: 12px !important;
+  }
+
+  .footer-links a {
+    font-size: 10px !important;
+  }
+}
