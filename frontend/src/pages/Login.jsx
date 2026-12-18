@@ -286,6 +286,7 @@ export default function Login() {
         </button>
       </form>
 
+
       <p className="mt-7 text-center text-sm text-slate-500">
         New company?{' '}
         <Link
