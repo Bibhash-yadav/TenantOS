@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import api, { errMsg } from '../api';
@@ -9,25 +9,33 @@ import Icon from '../components/Icon.jsx';
 const FEATURES = [
   {
     icon: 'users',
-    title: 'People, perfectly connected',
-    description: 'Bring Company Admins, HR, Team Leaders and employees together in one workspace.',
+    title: 'Role-based workspaces',
+    description:
+      'Company Admin, HR, Team Leaders and employees each get their own view.',
     number: '01',
   },
   {
     icon: 'check-square',
-    title: 'Work that moves forward',
-    description: 'Organise projects, assign responsibilities and track every task with clarity.',
+    title: 'Task hierarchy',
+    description:
+      'Assign, transfer and track work with a full history.',
     number: '02',
   },
   {
     icon: 'shield',
-    title: 'Security at every level',
-    description: 'Keep company information private, protected and accountable.',
+    title: 'Tenant-isolated & audited',
+    description:
+      'Every company is walled off; sensitive actions are logged.',
     number: '03',
   },
 ];
 
-const Shell = ({ title, subtitle, children, mode = 'login' }) => (
+const Shell = ({
+  title,
+  subtitle,
+  children,
+  mode = 'login',
+}) => (
   <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f5f6fa] px-4 py-7 sm:px-6 lg:px-8">
 
     {/* Background */}
@@ -77,7 +85,8 @@ const Shell = ({ title, subtitle, children, mode = 'login' }) => (
             </h1>
 
             <p className="mt-5 max-w-sm text-[15px] leading-7 text-slate-500">
-              A thoughtfully designed space to manage your people, projects and everyday operations.
+              A thoughtfully designed space to manage your people,
+              projects and everyday operations.
             </p>
           </div>
         </div>
@@ -89,14 +98,15 @@ const Shell = ({ title, subtitle, children, mode = 'login' }) => (
               key={feature.number}
               className="group flex items-center gap-4 rounded-2xl border border-white/90 bg-white/55 p-4 shadow-[0_5px_20px_rgba(30,50,100,0.035)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_12px_30px_rgba(30,50,100,0.07)]"
             >
-             <div className="feature-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]">
-  <Icon name={feature.icon} size={20} />
-</div>
+              <div className="feature-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]">
+                <Icon name={feature.icon} size={20} />
+              </div>
 
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm font-semibold text-[#202944]">
                   {feature.title}
                 </h3>
+
                 <p className="mt-1 text-xs leading-5 text-slate-500">
                   {feature.description}
                 </p>
@@ -112,7 +122,9 @@ const Shell = ({ title, subtitle, children, mode = 'login' }) => (
         {/* Footer */}
         <div className="relative mt-8 flex items-center justify-between text-[11px] text-slate-400">
           <span>Designed for better work.</span>
-          <span className="font-medium tracking-wide">TENANTOS © 2026</span>
+          <span className="font-medium tracking-wide">
+            TENANTOS © 2026
+          </span>
         </div>
       </section>
 
@@ -139,7 +151,10 @@ const Shell = ({ title, subtitle, children, mode = 'login' }) => (
 
           <div className="mb-8">
             <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-[16px] border border-indigo-100 bg-indigo-50/80 text-indigo-600 shadow-sm">
-              <Icon name={mode === 'login' ? 'lock' : 'building'} size={22} />
+              <Icon
+                name={mode === 'login' ? 'lock' : mode === 'verify' ? 'mail' : 'building'}
+                size={22}
+              />
             </div>
 
             <h2 className="text-[30px] font-semibold tracking-[-0.04em] text-[#17213d]">
@@ -166,6 +181,7 @@ const Shell = ({ title, subtitle, children, mode = 'login' }) => (
   </main>
 );
 
+/* Password visibility toggle */
 const PasswordToggle = ({ show, onToggle }) => (
   <button
     type="button"
@@ -178,12 +194,20 @@ const PasswordToggle = ({ show, onToggle }) => (
   </button>
 );
 
+/* =========================================================
+   LOGIN
+========================================================= */
+
 export default function Login() {
   const { login } = useAuth();
   const toast = useToast();
   const nav = useNavigate();
 
-  const [f, setF] = useState({ email: '', password: '' });
+  const [f, setF] = useState({
+    email: '',
+    password: '',
+  });
+
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
 
@@ -205,6 +229,7 @@ export default function Login() {
     <Shell
       title="Welcome back."
       subtitle="Sign in to continue to your workspace."
+      mode="login"
     >
       <form onSubmit={submit} className="space-y-5">
 
@@ -216,7 +241,9 @@ export default function Login() {
             autoComplete="username"
             required
             value={f.email}
-            onChange={(e) => setF({ ...f, email: e.target.value })}
+            onChange={(e) =>
+              setF({ ...f, email: e.target.value })
+            }
           />
         </Field>
 
@@ -229,7 +256,9 @@ export default function Login() {
               autoComplete="current-password"
               required
               value={f.password}
-              onChange={(e) => setF({ ...f, password: e.target.value })}
+              onChange={(e) =>
+                setF({ ...f, password: e.target.value })
+              }
             />
 
             <PasswordToggle
@@ -257,8 +286,6 @@ export default function Login() {
         </button>
       </form>
 
-    
-
       <p className="mt-7 text-center text-sm text-slate-500">
         New company?{' '}
         <Link
@@ -272,12 +299,17 @@ export default function Login() {
   );
 }
 
+/* =========================================================
+   REGISTER
+========================================================= */
+
 export function Register() {
   const toast = useToast();
   const nav = useNavigate();
 
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const [f, setF] = useState({
     companyName: '',
@@ -285,15 +317,92 @@ export function Register() {
     email: '',
     phone: '',
     password: '',
+    confirmPassword: '',
   });
 
+  const [step, setStep] = useState(1);
+  const [otp, setOtp] = useState('');
+  const [info, setInfo] = useState({});
+  const [wait, setWait] = useState(0);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+
+    const t = setTimeout(() => {
+      setWait((current) => current - 1);
+    }, 1000);
+
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const set = (k) => (e) =>
+    setF((prev) => ({
+      ...prev,
+      [k]: e.target.value,
+    }));
+
+  /* Register and send OTP */
   const submit = async (e) => {
+    e.preventDefault();
+
+    if (f.password !== f.confirmPassword) {
+      toast('Passwords do not match.', 'err');
+      return;
+    }
+
+    if (!/[A-Z]/.test(f.password) ||
+        !/[a-z]/.test(f.password) ||
+        !/[0-9]/.test(f.password) ||
+        f.password.length < 8) {
+      toast(
+        'Password must contain at least 8 characters, uppercase, lowercase and a digit.',
+        'err'
+      );
+      return;
+    }
+
+    setBusy(true);
+
+    try {
+      // Confirm password is frontend-only.
+      // Existing backend payload remains unchanged.
+      const { confirmPassword, ...payload } = f;
+
+      const { data } = await api.post(
+        '/auth/register-company',
+        payload
+      );
+
+      setInfo(data);
+      setStep(2);
+      setWait(30);
+
+      toast('Verification code sent to your email');
+    } catch (er) {
+      toast(errMsg(er), 'err');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* Verify OTP */
+  const verify = async (e) => {
     e.preventDefault();
     setBusy(true);
 
     try {
-      const { data } = await api.post('/auth/register-company', f);
-      toast(`Registered (${data.tenantCode}). Please sign in.`);
+      const { data } = await api.post(
+        '/auth/register-company/verify',
+        {
+          email: f.email,
+          otp,
+        }
+      );
+
+      toast(
+        `Registered (${data.tenantCode}). Please sign in.`
+      );
+
       nav('/login');
     } catch (er) {
       toast(errMsg(er), 'err');
@@ -302,13 +411,108 @@ export function Register() {
     }
   };
 
-  const set = (k) => (e) =>
-    setF({ ...f, [k]: e.target.value });
+  /* Resend OTP */
+  const resend = async () => {
+    if (wait > 0) return;
 
+    setBusy(true);
+
+    try {
+      await api.post(
+        '/auth/register-company/resend',
+        { email: f.email }
+      );
+
+      setWait(30);
+      setOtp('');
+
+      toast('A new code has been sent');
+    } catch (er) {
+      toast(errMsg(er), 'err');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /* OTP verification screen */
+  if (step === 2) {
+    return (
+      <Shell
+        title="Verify your email."
+        subtitle={`Enter the 6-digit code we sent to ${info.maskedEmail || f.email}`}
+        mode="verify"
+      >
+        <form onSubmit={verify} className="space-y-5">
+
+          <Field
+            label="Verification code"
+            hint={`Expires in ${info.expiresInMinutes || 10} minutes`}
+          >
+            <input
+              className="input text-center text-2xl font-semibold tracking-[0.5em]"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              required
+              autoFocus
+              value={otp}
+              onChange={(e) =>
+                setOtp(e.target.value.replace(/\D/g, ''))
+              }
+              placeholder="••••••"
+            />
+          </Field>
+
+          <button
+            className="btn-primary w-full !rounded-xl !py-3.5"
+            disabled={busy || otp.length !== 6}
+          >
+            {busy ? (
+              <>
+                <span className="spinner" />
+                Verifying…
+              </>
+            ) : (
+              <span className="inline-flex items-center justify-center gap-2">
+                Verify & create workspace
+                <Icon name="chevron" size={16} />
+              </span>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <button
+            type="button"
+            className="font-semibold text-indigo-600 transition-colors hover:text-indigo-800"
+            onClick={() => {
+              setStep(1);
+              setOtp('');
+            }}
+          >
+            ← Change details
+          </button>
+
+          <button
+            type="button"
+            className="font-semibold text-indigo-600 transition-colors hover:text-indigo-800 disabled:cursor-not-allowed disabled:text-slate-400"
+            disabled={wait > 0 || busy}
+            onClick={resend}
+          >
+            {wait > 0
+              ? `Resend code in ${wait}s`
+              : 'Resend code'}
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
+  /* Registration screen */
   return (
     <Shell
       title="Create your workspace."
-      subtitle="Everything your team needs, in one place."
+      subtitle="Start on the Free plan. Upgrade any time."
       mode="register"
     >
       <form onSubmit={submit} className="space-y-3.5">
@@ -333,7 +537,10 @@ export function Register() {
           />
         </Field>
 
-        <Field label="Work email">
+        <Field
+          label="Work email"
+          hint="We'll send a verification code to this address."
+        >
           <input
             className="input"
             type="email"
@@ -378,25 +585,64 @@ export function Register() {
           </div>
         </Field>
 
+        <Field label="Confirm password">
+          <div className="relative">
+            <input
+              className="input pr-20"
+              type={showConfirm ? 'text' : 'password'}
+              placeholder="Re-enter your password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={f.confirmPassword}
+              onChange={set('confirmPassword')}
+            />
+
+            <PasswordToggle
+              show={showConfirm}
+              onToggle={() => setShowConfirm(!showConfirm)}
+            />
+          </div>
+
+          {f.confirmPassword && (
+            <p
+              className={`mt-1.5 text-xs font-medium ${
+                f.password === f.confirmPassword
+                  ? 'text-emerald-600'
+                  : 'text-red-500'
+              }`}
+            >
+              {f.password === f.confirmPassword
+                ? '✓ Passwords match'
+                : 'Passwords do not match'}
+            </p>
+          )}
+        </Field>
+
         <button
           className="btn-primary w-full !mt-6 !rounded-xl !py-3.5 !shadow-[0_8px_20px_rgba(79,70,229,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_25px_rgba(79,70,229,0.25)]"
-          disabled={busy}
+          disabled={
+            busy ||
+            !f.password ||
+            !f.confirmPassword ||
+            f.password !== f.confirmPassword
+          }
         >
           {busy ? (
             <>
               <span className="spinner" />
-              Creating workspace…
+              Sending verification code…
             </>
           ) : (
             <span className="inline-flex items-center justify-center gap-2">
-              Create workspace
+              Continue
               <Icon name="chevron" size={16} />
             </span>
           )}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-7 text-center text-sm text-slate-500">
         Already have an account?{' '}
         <Link
           className="font-semibold text-indigo-600 transition-colors hover:text-indigo-800"

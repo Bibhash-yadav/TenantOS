@@ -42,6 +42,8 @@ router.get('/health', async (_req, res) => {
 });
 router.get('/plans/public', async (_req, res) => res.json(await M.Plan.find({ active: true }).sort('price')));
 router.post('/auth/register-company', authLimiter, validate(auth.schemas.register), auth.registerCompany);
+router.post('/auth/register-company/verify', authLimiter, validate(auth.schemas.verifyRegistration), auth.verifyRegistration);
+router.post('/auth/register-company/resend', authLimiter, validate(auth.schemas.resendRegistration), auth.resendRegistrationOtp);
 router.post('/auth/login', authLimiter, validate(auth.schemas.login), auth.login);
 router.post('/auth/refresh', authLimiter, auth.refresh);
 router.post('/auth/logout', auth.logout);

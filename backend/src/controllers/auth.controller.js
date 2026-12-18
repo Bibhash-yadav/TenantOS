@@ -4,13 +4,17 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { signAccess, newRefreshToken, hash } = require('../utils/tokens');
 const { als } = require('../context');
-const { Tenant, User, Session, Plan, Counter, Designation, Department, LeaveType } = require('../models');
+const { Tenant, User, Session, Plan, Counter, Designation, Department, LeaveType, PendingRegistration } = require('../models');
 const defaults = require('../utils/defaults');
 const audit = require('../utils/audit');
+const crypto = require('crypto');
+const { sendEmail, emailEnabled } = require('../utils/channels');
 
 const strongPw = z.string().min(8).regex(/[A-Z]/, 'Needs an uppercase letter').regex(/[a-z]/, 'Needs a lowercase letter').regex(/\d/, 'Needs a digit');
 exports.schemas = {
   register: z.object({ companyName: z.string().min(2).max(120), adminName: z.string().min(2).max(80), email: z.string().email(), password: strongPw, phone: z.string().max(20).optional() }),
+  verifyRegistration: z.object({ email: z.string().email(), otp: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') }),
+  resendRegistration: z.object({ email: z.string().email() }),
   login: z.object({ email: z.string().email(), password: z.string().min(1) }),
   changePw: z.object({ currentPassword: z.string().min(1), newPassword: strongPw }),
 };
@@ -29,9 +33,69 @@ async function profile(user) {
   return out;
 }
 
+// ---------- Company registration with email OTP (2-step verification) ----------
+// Only the public "register your company" flow uses this. Employees created by an admin are NOT affected.
+const OTP_TTL_MIN = Number(process.env.OTP_TTL_MINUTES) || 10;
+const OTP_MAX_ATTEMPTS = 5, OTP_MAX_RESENDS = 5, OTP_RESEND_GAP_SEC = 30;
+const otpHash = (email, otp) => hash(`${email}:${otp}:${process.env.JWT_SECRET}`);
+const maskEmail = (e) => e.replace(/^(.).*(@.*)$/, (_, a, b) => `${a}***${b}`);
+
+async function sendRegistrationOtp(pending) {
+  const otp = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  pending.otpHash = otpHash(pending.email, otp);
+  pending.otpExpiresAt = new Date(Date.now() + OTP_TTL_MIN * 60000);
+  pending.expiresAt = new Date(Date.now() + 24 * 3600000);
+  pending.attempts = 0; pending.lastSentAt = new Date();
+  await pending.save();
+  const text = `Hello ${pending.adminName},\n\nYour TenantOS verification code is ${otp}\nIt expires in ${OTP_TTL_MIN} minutes.\n\nIf you did not try to register ${pending.companyName}, you can ignore this email.`;
+  if (emailEnabled()) {
+    const ok = await sendEmail(pending.email, 'Your TenantOS verification code', text);
+    if (!ok) throw new ApiError(502, 'Could not send the verification email. Please try again.');
+  } else if (process.env.NODE_ENV === 'production') {
+    throw new ApiError(503, 'Email is not configured on the server (SMTP_*). Verification code cannot be sent.');
+  } else {
+    console.log(`[2FA-dev] SMTP not configured. Verification code for ${pending.email}: ${otp}`);   // development only
+  }
+}
+
+// Step 1: validate details, park them as a pending registration and email a 6-digit code. Nothing is created yet.
 exports.registerCompany = asyncHandler(async (req, res) => {
-  const { companyName, adminName, email, password, phone } = req.body;
-  if (await User.findOne({ email: email.toLowerCase() })) throw new ApiError(409, 'Email already registered');
+  const { companyName, adminName, password, phone } = req.body;
+  const email = req.body.email.toLowerCase();
+  if (await User.findOne({ email })) throw new ApiError(409, 'Email already registered');
+  let pending = await PendingRegistration.findOne({ email });
+  if (pending?.lastSentAt && Date.now() - pending.lastSentAt < OTP_RESEND_GAP_SEC * 1000) throw new ApiError(429, `Please wait ${OTP_RESEND_GAP_SEC} seconds before requesting another code`);
+  if (!pending) pending = new PendingRegistration({ email });
+  Object.assign(pending, { companyName, adminName, phone, passwordHash: await bcrypt.hash(password, 12) });
+  await sendRegistrationOtp(pending);
+  res.status(202).json({ verificationRequired: true, email, maskedEmail: maskEmail(email), expiresInMinutes: OTP_TTL_MIN, message: 'We sent a 6-digit code to your email.' });
+});
+
+exports.resendRegistrationOtp = asyncHandler(async (req, res) => {
+  const email = req.body.email.toLowerCase();
+  const pending = await PendingRegistration.findOne({ email });
+  if (!pending) throw new ApiError(404, 'No pending registration for this email. Please register again.');
+  if (pending.resends >= OTP_MAX_RESENDS) throw new ApiError(429, 'Too many codes requested. Please register again later.');
+  if (pending.lastSentAt && Date.now() - pending.lastSentAt < OTP_RESEND_GAP_SEC * 1000) throw new ApiError(429, `Please wait ${OTP_RESEND_GAP_SEC} seconds before requesting another code`);
+  pending.resends += 1;
+  await sendRegistrationOtp(pending);
+  res.json({ message: 'A new code has been sent.', expiresInMinutes: OTP_TTL_MIN });
+});
+
+// Step 2: check the code, then create the company + first admin exactly as before.
+exports.verifyRegistration = asyncHandler(async (req, res) => {
+  const email = req.body.email.toLowerCase();
+  const pending = await PendingRegistration.findOne({ email });
+  if (!pending) throw new ApiError(404, 'No pending registration for this email. Please register again.');
+  if (pending.attempts >= OTP_MAX_ATTEMPTS) { await pending.deleteOne(); throw new ApiError(429, 'Too many wrong codes. Please register again.'); }
+  if (!pending.otpExpiresAt || pending.otpExpiresAt < new Date()) throw new ApiError(410, 'This code has expired. Request a new one.');
+  const given = Buffer.from(otpHash(email, req.body.otp)), want = Buffer.from(pending.otpHash || '');
+  if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) {
+    pending.attempts += 1; await pending.save();
+    throw new ApiError(400, `Incorrect code. ${OTP_MAX_ATTEMPTS - pending.attempts} attempt(s) left.`);
+  }
+  if (await User.findOne({ email })) { await pending.deleteOne(); throw new ApiError(409, 'Email already registered'); }
+  const { companyName, adminName, phone, passwordHash } = pending;
   const free = await Plan.findOne({ name: 'Free' });
   const seq = await Counter.next('tenant');
   const tenant = await Tenant.create({
@@ -45,9 +109,10 @@ exports.registerCompany = asyncHandler(async (req, res) => {
     await Department.insertMany(defaults.departments);
     await LeaveType.insertMany(defaults.leaveTypes);
     const n = await Counter.next(`${tid}:employee`);
-    await User.create({ name: adminName, email, password: await bcrypt.hash(password, 12), role: 'company_admin', employeeId: `EMP-${String(n).padStart(4, '0')}`, joiningDate: new Date() });
+    await User.create({ name: adminName, email, password: passwordHash, role: 'company_admin', employeeId: `EMP-${String(n).padStart(4, '0')}`, joiningDate: new Date() });
   });
-  res.status(201).json({ message: 'Company registered. You can now log in.', tenantCode: tenant.tenantCode });
+  await pending.deleteOne();
+  res.status(201).json({ message: 'Email verified. Company registered. You can now log in.', tenantCode: tenant.tenantCode });
 });
 
 exports.login = asyncHandler(async (req, res) => {
