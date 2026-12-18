@@ -200,9 +200,10 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
                   rounded-xl px-3 py-2.5
                   text-[13px] font-semibold
                   transition-all duration-200
-                  ${isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-700'
+                  ${
+                    isActive
+                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-700'
                   }
                 `}
               >
@@ -221,9 +222,10 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
                         flex h-9 w-9 shrink-0
                         items-center justify-center
                         rounded-lg transition-colors
-                        ${isActive
-                          ? 'bg-white/15 text-white'
-                          : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600'
+                        ${
+                          isActive
+                            ? 'bg-white/15 text-white'
+                            : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600'
                         }
                       `}
                     >
@@ -239,9 +241,10 @@ function SidebarNav({ sections, pending, onNavigate, t }) {
                         className={`
                           rounded-full px-2 py-0.5
                           text-[10px] font-extrabold
-                          ${isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-rose-100 text-rose-600'
+                          ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-rose-100 text-rose-600'
                           }
                         `}
                       >
@@ -311,7 +314,7 @@ export default function Layout() {
       if (!localStorage.getItem('tos_lang') && user.language) {
         setLang(user.language);
       }
-    } catch { }
+    } catch {}
   }, [user._id]);
 
   /* Quick search keyboard shortcut */
@@ -382,7 +385,7 @@ export default function Layout() {
           setPending(response.data.pendingApprovals || 0);
         }
       })
-      .catch(() => { });
+      .catch(() => {});
 
     return () => {
       cancelled = true;
@@ -872,7 +875,7 @@ export default function Layout() {
 
             <LangSwitch
               onChange={(language) =>
-                api.put('/me/preferences', { language }).catch(() => { })
+                api.put('/me/preferences', { language }).catch(() => {})
               }
               className="hidden sm:block"
             />
@@ -911,31 +914,31 @@ export default function Layout() {
         <main
           id="app-main"
           className="
-    relative z-10
-    flex-1 min-h-0 min-w-0
-    overflow-x-hidden
-    overflow-y-auto
-    overscroll-y-contain
-    p-3
-    pb-[calc(15px+env(safe-area-inset-bottom,0px))]
-    sm:p-5
-    sm:pb-[15px]
-    lg:p-7
-    lg:pb-[15px]
-    xl:p-8
-    xl:pb-[15px]
-  "
+            relative z-10
+            flex-1 min-h-0 min-w-0
+            overflow-x-hidden
+            overflow-y-auto
+            overscroll-y-contain
+            p-3
+            pb-[calc(5rem+env(safe-area-inset-bottom,0px))]
+            sm:p-5
+            sm:pb-15
+            lg:p-7
+            lg:pb-15
+            xl:p-8
+            xl:pb-15
+          "
           style={{
             WebkitOverflowScrolling: 'touch',
-            scrollPaddingBottom: 'calc(15px + env(safe-area-inset-bottom, 0px))',
+            scrollPaddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))',
           }}
         >
           <div
             className="
-      mx-auto flex min-h-full
-      w-full max-w-[1800px]
-      min-w-0 flex-col
-    "
+              mx-auto flex min-h-full
+              w-full max-w-[1800px]
+              min-w-0 flex-col
+            "
           >
             {/* Page content */}
 
@@ -945,7 +948,10 @@ export default function Layout() {
 
             {/* Footer */}
 
-            <div className="mt-6 w-full min-w-0 shrink-0 sm:mt-8">
+            <div className="
+              mt-6 w-full min-w-0 shrink-0
+              sm:mt-8
+            ">
               <Footer />
             </div>
           </div>
