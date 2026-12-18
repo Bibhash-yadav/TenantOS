@@ -107,12 +107,14 @@ export function Profile() {
 
   const [pw, setPw] = useState({
     currentPassword: '',
-    newPassword: ''
+    newPassword: '',
+    confirmPassword: ''
   });
 
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [sessions, setSessions] = useState([]);
 
   const loadS = () => api.get('/auth/sessions').then((r) => setSessions(r.data));
@@ -137,10 +139,23 @@ export function Profile() {
 
     if (passwordLoading) return;
 
+    if (pw.newPassword !== pw.confirmPassword) {
+      toast('New password and confirm password do not match', 'err');
+      return;
+    }
+
+    if (pw.newPassword.length < 8) {
+      toast('Password must be at least 8 characters', 'err');
+      return;
+    }
+
     setPasswordLoading(true);
 
     try {
-      await api.post('/auth/change-password', pw);
+      await api.post('/auth/change-password', {
+        currentPassword: pw.currentPassword,
+        newPassword: pw.newPassword
+      });
 
       toast('Password changed — please sign in again');
 
@@ -365,6 +380,56 @@ export function Profile() {
                   <Icon name={showNewPassword ? 'eye-off' : 'eye'} size={18} />
                 </button>
               </div>
+            </Field>
+            <Field label="Confirm new password" hint="Re-enter your new password">
+              <div className="relative">
+                <input
+                  className={`input pr-12 ${pw.confirmPassword
+                      ? pw.newPassword === pw.confirmPassword
+                        ? 'border-emerald-400 focus:border-emerald-500'
+                        : 'border-rose-400 focus:border-rose-500'
+                      : ''
+                    }`}
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={pw.confirmPassword}
+                  onChange={(e) =>
+                    setPw({ ...pw, confirmPassword: e.target.value })
+                  }
+                  placeholder="Confirm your new password"
+                  disabled={passwordLoading}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  disabled={passwordLoading}
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Hide confirm password'
+                      : 'Show confirm password'
+                  }
+                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                >
+                  <Icon
+                    name={showConfirmPassword ? 'eye-off' : 'eye'}
+                    size={18}
+                  />
+                </button>
+              </div>
+
+              {pw.confirmPassword && (
+                <p className={`mt-1.5 text-xs font-medium ${pw.newPassword === pw.confirmPassword
+                    ? 'text-emerald-600'
+                    : 'text-rose-600'
+                  }`}>
+                  {pw.newPassword === pw.confirmPassword
+                    ? '✓ Passwords match'
+                    : '✕ Passwords do not match'}
+                </p>
+              )}
             </Field>
 
             <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-800">
@@ -660,15 +725,13 @@ export function Notifications() {
         {rows.map((n) => (
           <div
             key={n._id}
-            className={`group flex items-start gap-3 rounded-3xl border p-4 transition ${
-              n.read
+            className={`group flex items-start gap-3 rounded-3xl border p-4 transition ${n.read
                 ? 'border-white/70 bg-white/65 opacity-70'
                 : 'border-indigo-100 bg-white/90 shadow-[0_6px_24px_rgba(79,70,229,0.08)]'
-            }`}
+              }`}
           >
-            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-              n.read ? 'bg-slate-100 text-slate-400' : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20'
-            }`}>
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${n.read ? 'bg-slate-100 text-slate-400' : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20'
+              }`}>
               <Icon name="bell" size={19} />
             </div>
 
@@ -1247,9 +1310,8 @@ export function Subscription() {
           return (
             <GlassCard
               key={p._id}
-              className={`relative flex flex-col overflow-hidden p-5 transition hover:-translate-y-1 hover:shadow-xl ${
-                isCur ? 'border-indigo-300 ring-2 ring-indigo-500/30' : ''
-              }`}
+              className={`relative flex flex-col overflow-hidden p-5 transition hover:-translate-y-1 hover:shadow-xl ${isCur ? 'border-indigo-300 ring-2 ring-indigo-500/30' : ''
+                }`}
             >
               {isCur && (
                 <div className="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white">
