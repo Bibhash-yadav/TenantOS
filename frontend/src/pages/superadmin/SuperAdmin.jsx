@@ -74,7 +74,7 @@ export function SuperDashboard() {
   if (!s) {
     return (
       <Page title="Platform overview" subtitle="Your platform at a glance.">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[1, 2, 3, 4].map((x) => (
             <div key={x} className={`${panelClass} h-32 animate-pulse bg-white/60`} />
           ))}
@@ -136,7 +136,7 @@ export function SuperDashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {stats.map((item) => (
           <Stat
             key={item.label}
@@ -318,7 +318,7 @@ export function Companies() {
         </button>
       }
     >
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className={panelClass}>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total companies</p>
           <p className="mt-2 text-2xl font-bold text-slate-800">{rows?.length ?? '—'}</p>
