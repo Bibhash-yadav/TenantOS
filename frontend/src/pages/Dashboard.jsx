@@ -426,7 +426,6 @@ export default function Dashboard() {
                 >
                   <Icon name="clipboard-list" size={17} />
                   View tasks
-                  <Icon name="arrow-up-right" size={15} />
                 </Link>
               )}
 

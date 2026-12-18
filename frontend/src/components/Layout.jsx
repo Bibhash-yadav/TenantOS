@@ -920,17 +920,17 @@ export default function Layout() {
             overflow-y-auto
             overscroll-y-contain
             p-3
-            pb-[calc(7rem+env(safe-area-inset-bottom,0px))]
+            pb-[calc(2rem+env(safe-area-inset-bottom,0px))]
             sm:p-5
-            sm:pb-28
+            sm:pb-8
             lg:p-7
-            lg:pb-28
+            lg:pb-8
             xl:p-8
-            xl:pb-28
+            xl:pb-8
           "
           style={{
             WebkitOverflowScrolling: 'touch',
-            scrollPaddingBottom: 'calc(7rem + env(safe-area-inset-bottom, 0px))',
+            scrollPaddingBottom: 'calc(2rem + env(safe-area-inset-bottom, 0px))',
           }}
         >
           <div
@@ -956,6 +956,7 @@ export default function Layout() {
             </div>
           </div>
         </main>
+
 
         {/* COMMAND PALETTE */}
 
