@@ -1,21 +1,40 @@
-
 import { useEffect, useState } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  CartesianGrid
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
 } from 'recharts';
+
 import api, { errMsg } from '../api';
 import { useAuth } from '../auth.jsx';
+import { usePlatform } from '../platform.jsx';
+
 import {
-  Page, Stat, Table, Badge, Modal, Field, Spinner,
-  useToast, useConfirm, fmtDate, fmtDateTime, money, toInputDate
+  Page,
+  Stat,
+  Table,
+  Badge,
+  Modal,
+  Field,
+  Spinner,
+  useToast,
+  useConfirm,
+  fmtDate,
+  fmtDateTime,
+  money,
+  toInputDate,
 } from '../components/ui.jsx';
+
 import Icon from '../components/Icon.jsx';
 import { roleLabel } from '../lib/policy.js';
 
-/* ─────────────────────────────────────────────
-   SHARED PREMIUM UI
-───────────────────────────────────────────── */
+/* =========================================================
+   Shared Premium UI
+========================================================= */
 
 function SectionTitle({ icon, title, subtitle, action }) {
   return (
@@ -24,11 +43,20 @@ function SectionTitle({ icon, title, subtitle, action }) {
         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
           <Icon name={icon} size={19} />
         </div>
+
         <div>
-          <h3 className="font-bold tracking-tight text-slate-800">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+          <h3 className="font-bold tracking-tight text-slate-800">
+            {title}
+          </h3>
+
+          {subtitle && (
+            <p className="mt-0.5 text-xs text-slate-500">
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
+
       {action}
     </div>
   );
@@ -36,7 +64,9 @@ function SectionTitle({ icon, title, subtitle, action }) {
 
 function GlassCard({ children, className = '' }) {
   return (
-    <div className={`card rounded-3xl border border-white/70 bg-white/75 shadow-[0_8px_32px_rgba(31,41,90,0.06)] backdrop-blur-xl transition-all duration-300 ${className}`}>
+    <div
+      className={`card rounded-3xl border border-white/70 bg-white/75 shadow-[0_8px_32px_rgba(31,41,90,0.06)] backdrop-blur-xl transition-all duration-300 ${className}`}
+    >
       {children}
     </div>
   );
@@ -49,6 +79,7 @@ function InfoRow({ label, value, icon }) {
         {icon && <Icon name={icon} size={15} />}
         <span>{label}</span>
       </div>
+
       <span className="max-w-[60%] truncate text-right text-sm font-semibold text-slate-800">
         {value || '—'}
       </span>
@@ -56,42 +87,68 @@ function InfoRow({ label, value, icon }) {
   );
 }
 
-function EmptyMessage({ icon = 'inbox', title, subtitle }) {
+function EmptyMessage({
+  icon = 'inbox',
+  title,
+  subtitle,
+}) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-5 py-10 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500">
         <Icon name={icon} size={22} />
       </div>
-      <p className="text-sm font-semibold text-slate-700">{title}</p>
-      {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
+
+      <p className="text-sm font-semibold text-slate-700">
+        {title}
+      </p>
+
+      {subtitle && (
+        <p className="mt-1 text-xs text-slate-400">
+          {subtitle}
+        </p>
+      )}
     </div>
   );
 }
 
-function PageHero({ icon, title, description, children }) {
+function PageHero({
+  icon,
+  title,
+  description,
+  children,
+}) {
   return (
     <div className="relative mb-6 overflow-hidden rounded-[28px] bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 p-5 text-white shadow-xl shadow-indigo-900/10 sm:p-7">
       <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+
       <div className="pointer-events-none absolute -bottom-24 right-1/3 h-48 w-48 rounded-full bg-violet-300/20 blur-3xl" />
+
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-inner backdrop-blur-md">
             <Icon name={icon} size={26} />
           </div>
+
           <div>
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
-            <p className="mt-1 max-w-xl text-sm text-indigo-100">{description}</p>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+              {title}
+            </h2>
+
+            <p className="mt-1 max-w-xl text-sm text-indigo-100">
+              {description}
+            </p>
           </div>
         </div>
+
         {children}
       </div>
     </div>
   );
 }
 
-/* ─────────────────────────────────────────────
-   PROFILE
-───────────────────────────────────────────── */
+/* =========================================================
+   Profile
+========================================================= */
 
 export function Profile() {
   const { user, reload, logout } = useAuth();
@@ -102,13 +159,13 @@ export function Profile() {
     address: user.address || '',
     gender: user.gender || '',
     dob: toInputDate(user.dob),
-    emergencyContact: user.emergencyContact || {}
+    emergencyContact: user.emergencyContact || {},
   });
 
   const [pw, setPw] = useState({
     currentPassword: '',
     newPassword: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
 
   const [passwordLoading, setPasswordLoading] = useState(false);
@@ -117,7 +174,11 @@ export function Profile() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [sessions, setSessions] = useState([]);
 
-  const loadS = () => api.get('/auth/sessions').then((r) => setSessions(r.data));
+  const loadS = () =>
+    api
+      .get('/auth/sessions')
+      .then((r) => setSessions(r.data))
+      .catch((e) => toast(errMsg(e), 'err'));
 
   useEffect(() => {
     loadS();
@@ -125,6 +186,7 @@ export function Profile() {
 
   const save = async (e) => {
     e.preventDefault();
+
     try {
       await api.put('/employees/me', f);
       toast('Profile updated');
@@ -140,13 +202,17 @@ export function Profile() {
     if (passwordLoading) return;
 
     if (pw.newPassword !== pw.confirmPassword) {
-      toast('New password and confirm password do not match', 'err');
-      return;
+      return toast(
+        'New password and confirm password do not match',
+        'err'
+      );
     }
 
     if (pw.newPassword.length < 8) {
-      toast('Password must be at least 8 characters', 'err');
-      return;
+      return toast(
+        'Password must be at least 8 characters',
+        'err'
+      );
     }
 
     setPasswordLoading(true);
@@ -154,11 +220,10 @@ export function Profile() {
     try {
       await api.post('/auth/change-password', {
         currentPassword: pw.currentPassword,
-        newPassword: pw.newPassword
+        newPassword: pw.newPassword,
       });
 
       toast('Password changed — please sign in again');
-
       await logout();
       window.location.href = '/login';
     } catch (er) {
@@ -169,12 +234,17 @@ export function Profile() {
   };
 
   const ec = (k) => (e) =>
-    setF({
-      ...f,
-      emergencyContact: { ...f.emergencyContact, [k]: e.target.value }
-    });
+    setF((v) => ({
+      ...v,
+      emergencyContact: {
+        ...v.emergencyContact,
+        [k]: e.target.value,
+      },
+    }));
 
-  const teams = (user.teams || []).map((t) => t.name).join(', ') || user.team?.name;
+  const teams =
+    (user.teams || []).map((t) => t.name).join(', ') ||
+    user.team?.name;
 
   const leaders = [
     ...new Set(
@@ -182,19 +252,70 @@ export function Profile() {
         .filter(Boolean)
         .map((t) => t.leader?.name)
         .filter(Boolean)
-    )
+    ),
   ].join(', ');
 
+  const passwordField = (
+    label,
+    key,
+    visible,
+    toggle,
+    autoComplete,
+    hint
+  ) => (
+    <Field label={label} hint={hint}>
+      <div className="relative">
+        <input
+          className="input pr-12"
+          type={visible ? 'text' : 'password'}
+          required
+          minLength={key === 'currentPassword' ? undefined : 8}
+          autoComplete={autoComplete}
+          value={pw[key]}
+          onChange={(e) =>
+            setPw({
+              ...pw,
+              [key]: e.target.value,
+            })
+          }
+          disabled={passwordLoading}
+          placeholder={label}
+        />
+
+        <button
+          type="button"
+          onClick={() => toggle((v) => !v)}
+          disabled={passwordLoading}
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
+        >
+          <Icon
+            name={visible ? 'eye-off' : 'eye'}
+            size={18}
+          />
+        </button>
+      </div>
+    </Field>
+  );
+
   return (
-    <Page title="My profile" subtitle="Manage your personal information and account security.">
+    <Page
+      title="My profile"
+      subtitle="Manage your personal information and account security."
+    >
       <PageHero
         icon="user-round"
         title="Your workspace identity"
         description="Keep your employee information and account details up to date."
       >
         <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
-          <div className="text-xs text-indigo-100">Account role</div>
-          <div className="mt-1 font-bold">{roleLabel(user.role)}</div>
+          <div className="text-xs text-indigo-100">
+            Account role
+          </div>
+
+          <div className="mt-1 font-bold">
+            {roleLabel(user.role)}
+          </div>
         </div>
       </PageHero>
 
@@ -202,13 +323,20 @@ export function Profile() {
         <GlassCard className="overflow-hidden p-0">
           <div className="bg-gradient-to-r from-indigo-50 to-violet-50 p-5">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl font-bold text-white shadow-lg shadow-indigo-500/20">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl font-bold text-white">
                 {(user.name || 'U').charAt(0).toUpperCase()}
               </div>
+
               <div className="min-w-0">
-                <h3 className="truncate text-xl font-bold text-slate-800">{user.name}</h3>
-                <p className="mt-1 truncate text-sm text-slate-500">{user.email}</p>
-                <span className="mt-2 inline-flex rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-indigo-600 shadow-sm">
+                <h3 className="truncate text-xl font-bold text-slate-800">
+                  {user.name}
+                </h3>
+
+                <p className="mt-1 truncate text-sm text-slate-500">
+                  {user.email}
+                </p>
+
+                <span className="mt-2 inline-flex rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-indigo-600">
                   {roleLabel(user.role)}
                 </span>
               </div>
@@ -221,12 +349,16 @@ export function Profile() {
               title="Employment details"
               subtitle="Information managed by your organization"
             />
+
             <InfoRow label="Employee ID" value={user.employeeId} />
             <InfoRow label="Designation" value={user.designation?.name} />
             <InfoRow label="Department" value={user.department?.name} />
             <InfoRow label="Teams" value={teams} />
             <InfoRow label="Team Leader(s)" value={leaders} />
-            <InfoRow label="Reporting manager" value={user.reportingManager?.name} />
+            <InfoRow
+              label="Reporting manager"
+              value={user.reportingManager?.name}
+            />
             <InfoRow label="Joined" value={fmtDate(user.joiningDate)} />
           </div>
         </GlassCard>
@@ -243,7 +375,12 @@ export function Profile() {
               <input
                 className="input"
                 value={f.phone}
-                onChange={(e) => setF({ ...f, phone: e.target.value })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    phone: e.target.value,
+                  })
+                }
                 placeholder="Enter phone number"
               />
             </Field>
@@ -252,7 +389,12 @@ export function Profile() {
               <input
                 className="input"
                 value={f.address}
-                onChange={(e) => setF({ ...f, address: e.target.value })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    address: e.target.value,
+                  })
+                }
                 placeholder="Enter your address"
               />
             </Field>
@@ -263,7 +405,12 @@ export function Profile() {
                   className="input"
                   type="date"
                   value={f.dob}
-                  onChange={(e) => setF({ ...f, dob: e.target.value })}
+                  onChange={(e) =>
+                    setF({
+                      ...f,
+                      dob: e.target.value,
+                    })
+                  }
                 />
               </Field>
 
@@ -271,7 +418,12 @@ export function Profile() {
                 <select
                   className="input"
                   value={f.gender}
-                  onChange={(e) => setF({ ...f, gender: e.target.value })}
+                  onChange={(e) =>
+                    setF({
+                      ...f,
+                      gender: e.target.value,
+                    })
+                  }
                 >
                   <option value="">Select gender</option>
                   <option>male</option>
@@ -283,7 +435,7 @@ export function Profile() {
 
             <div className="border-t border-slate-100 pt-4">
               <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700">
-                <Icon name="shield-alert" size={17} className="text-indigo-500" />
+                <Icon name="shield-alert" size={17} />
                 Emergency contact
               </div>
 
@@ -296,6 +448,7 @@ export function Profile() {
                     placeholder="Name"
                   />
                 </Field>
+
                 <Field label="Phone">
                   <input
                     className="input"
@@ -304,6 +457,7 @@ export function Profile() {
                     placeholder="Phone"
                   />
                 </Field>
+
                 <Field label="Relation">
                   <input
                     className="input"
@@ -316,7 +470,8 @@ export function Profile() {
             </div>
 
             <button className="btn-primary w-full sm:w-auto">
-              <Icon name="save" size={16} /> Save changes
+              <Icon name="save" size={16} />
+              Save changes
             </button>
           </form>
         </GlassCard>
@@ -329,124 +484,62 @@ export function Profile() {
           />
 
           <form onSubmit={change} className="space-y-4">
-            <Field label="Current password">
-              <div className="relative">
-                <input
-                  className="input pr-12"
-                  type={showCurrentPassword ? 'text' : 'password'}
-                  required
-                  autoComplete="current-password"
-                  value={pw.currentPassword}
-                  onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })}
-                  placeholder="Enter current password"
-                  disabled={passwordLoading}
-                />
+            {passwordField(
+              'Current password',
+              'currentPassword',
+              showCurrentPassword,
+              setShowCurrentPassword,
+              'current-password'
+            )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowCurrentPassword((v) => !v)}
-                  disabled={passwordLoading}
-                  aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
-                  title={showCurrentPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-50"
-                >
-                  <Icon name={showCurrentPassword ? 'eye-off' : 'eye'} size={18} />
-                </button>
-              </div>
-            </Field>
+            {passwordField(
+              'New password',
+              'newPassword',
+              showNewPassword,
+              setShowNewPassword,
+              'new-password',
+              'Minimum 8 characters, uppercase + lowercase + digit'
+            )}
 
-            <Field label="New password" hint="Minimum 8 characters, uppercase + lowercase + digit">
-              <div className="relative">
-                <input
-                  className="input pr-12"
-                  type={showNewPassword ? 'text' : 'password'}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={pw.newPassword}
-                  onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
-                  placeholder="Create a new password"
-                  disabled={passwordLoading}
-                />
+            {passwordField(
+              'Confirm new password',
+              'confirmPassword',
+              showConfirmPassword,
+              setShowConfirmPassword,
+              'new-password',
+              'Re-enter your new password'
+            )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowNewPassword((v) => !v)}
-                  disabled={passwordLoading}
-                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
-                  title={showNewPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-50"
-                >
-                  <Icon name={showNewPassword ? 'eye-off' : 'eye'} size={18} />
-                </button>
-              </div>
-            </Field>
-            <Field label="Confirm new password" hint="Re-enter your new password">
-              <div className="relative">
-                <input
-                  className={`input pr-12 ${pw.confirmPassword
-                      ? pw.newPassword === pw.confirmPassword
-                        ? 'border-emerald-400 focus:border-emerald-500'
-                        : 'border-rose-400 focus:border-rose-500'
-                      : ''
-                    }`}
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={pw.confirmPassword}
-                  onChange={(e) =>
-                    setPw({ ...pw, confirmPassword: e.target.value })
-                  }
-                  placeholder="Confirm your new password"
-                  disabled={passwordLoading}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword((v) => !v)}
-                  disabled={passwordLoading}
-                  aria-label={
-                    showConfirmPassword
-                      ? 'Hide confirm password'
-                      : 'Show confirm password'
-                  }
-                  className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-lg p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
-                >
-                  <Icon
-                    name={showConfirmPassword ? 'eye-off' : 'eye'}
-                    size={18}
-                  />
-                </button>
-              </div>
-
-              {pw.confirmPassword && (
-                <p className={`mt-1.5 text-xs font-medium ${pw.newPassword === pw.confirmPassword
+            {pw.confirmPassword && (
+              <p
+                className={`text-xs font-medium ${
+                  pw.newPassword === pw.confirmPassword
                     ? 'text-emerald-600'
                     : 'text-rose-600'
-                  }`}>
-                  {pw.newPassword === pw.confirmPassword
-                    ? '✓ Passwords match'
-                    : '✕ Passwords do not match'}
-                </p>
-              )}
-            </Field>
+                }`}
+              >
+                {pw.newPassword === pw.confirmPassword
+                  ? '✓ Passwords match'
+                  : '✕ Passwords do not match'}
+              </p>
+            )}
 
-            <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-800">
-              <Icon name="info" size={14} className="mr-1 inline" />
-              You will be signed out after changing your password. Sign in again using your new password.
+            <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-xs text-amber-800">
+              <Icon
+                name="info"
+                size={14}
+                className="mr-1 inline"
+              />
+              You will be signed out after changing your password.
             </div>
 
             <button
               type="submit"
               disabled={passwordLoading}
-              className="btn-primary w-full justify-center sm:w-auto disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn-primary w-full justify-center sm:w-auto disabled:opacity-70"
             >
               {passwordLoading ? (
-                <>
-                  <Icon name="loader-circle" size={16} className="animate-spin" />
-                  Updating password…
-                </>
+                'Updating password…'
               ) : (
                 <>
                   <Icon name="key-round" size={16} />
@@ -466,8 +559,13 @@ export function Profile() {
               <button
                 className="btn-ghost text-xs text-rose-600"
                 onClick={async () => {
-                  await api.post('/auth/logout-all');
-                  window.location.href = '/login';
+                  try {
+                    await api.post('/auth/logout-all');
+                    await logout();
+                    window.location.href = '/login';
+                  } catch (e) {
+                    toast(errMsg(e), 'err');
+                  }
                 }}
               >
                 Sign out everywhere
@@ -481,28 +579,37 @@ export function Profile() {
                 key={s._id}
                 className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3"
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
-                    <Icon name="monitor" size={17} />
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-semibold text-slate-700">
+                    {s.userAgent}
                   </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-slate-700">{s.userAgent}</div>
-                    <div className="mt-1 text-xs text-slate-400">{s.ip}</div>
+
+                  <div className="mt-1 text-xs text-slate-400">
+                    {s.ip}
                   </div>
                 </div>
+
                 <button
-                  className="rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                  className="rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
                   onClick={async () => {
-                    await api.delete(`/auth/sessions/${s._id}`);
-                    loadS();
+                    try {
+                      await api.delete(`/auth/sessions/${s._id}`);
+                      loadS();
+                    } catch (e) {
+                      toast(errMsg(e), 'err');
+                    }
                   }}
                 >
                   Revoke
                 </button>
               </div>
             ))}
+
             {!sessions.length && (
-              <EmptyMessage icon="monitor" title="No active sessions found" />
+              <EmptyMessage
+                icon="monitor"
+                title="No active sessions found"
+              />
             )}
           </div>
         </GlassCard>
@@ -511,28 +618,38 @@ export function Profile() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   ANNOUNCEMENTS
-───────────────────────────────────────────── */
+/* =========================================================
+   Announcements
+========================================================= */
 
 export function Announcements() {
   const { can } = useAuth();
   const toast = useToast();
+
   const [rows, setRows] = useState([]);
   const [f, setF] = useState(null);
   const [depts, setDepts] = useState([]);
 
-  const load = () => api.get('/announcements').then((r) => setRows(r.data));
+  const load = () =>
+    api
+      .get('/announcements')
+      .then((r) => setRows(r.data))
+      .catch((e) => toast(errMsg(e), 'err'));
 
   useEffect(() => {
     load();
+
     if (can('announcements.manage')) {
-      api.get('/departments', { params: { limit: 200 } }).then((r) => setDepts(r.data.data));
+      api
+        .get('/departments', { params: { limit: 200 } })
+        .then((r) => setDepts(r.data.data))
+        .catch((e) => toast(errMsg(e), 'err'));
     }
   }, []);
 
   const post = async (e) => {
     e.preventDefault();
+
     try {
       await api.post('/announcements', f);
       setF(null);
@@ -551,9 +668,17 @@ export function Announcements() {
         can('announcements.manage') && (
           <button
             className="btn-primary"
-            onClick={() => setF({ title: '', body: '', department: '', pinned: false })}
+            onClick={() =>
+              setF({
+                title: '',
+                body: '',
+                department: '',
+                pinned: false,
+              })
+            }
           >
-            <Icon name="plus" size={16} /> New announcement
+            <Icon name="plus" size={16} />
+            New announcement
           </button>
         )
       }
@@ -563,40 +688,64 @@ export function Announcements() {
         title="Company announcements"
         description="Stay informed about important updates and messages from your organization."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
-          <div className="text-2xl font-bold">{rows.length}</div>
-          <div className="text-xs text-indigo-100">Announcements</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center">
+          <div className="text-2xl font-bold">
+            {rows.length}
+          </div>
+
+          <div className="text-xs text-indigo-100">
+            Announcements
+          </div>
         </div>
       </PageHero>
 
       <div className="space-y-4">
         {rows.map((a) => (
-          <GlassCard key={a._id} className="group p-5 transition hover:-translate-y-0.5 hover:shadow-xl">
+          <GlassCard
+            key={a._id}
+            className="group p-5 transition hover:-translate-y-0.5 hover:shadow-xl"
+          >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 to-violet-100 text-indigo-600">
-                  <Icon name={a.pinned ? 'pin' : 'megaphone'} size={19} />
+                  <Icon
+                    name={a.pinned ? 'pin' : 'megaphone'}
+                    size={19}
+                  />
                 </div>
+
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-bold text-slate-800">{a.title}</h3>
-                    {a.pinned && <Badge value="pinned" label="Pinned" />}
+                    <h3 className="font-bold text-slate-800">
+                      {a.title}
+                    </h3>
+
+                    {a.pinned && (
+                      <Badge value="pinned" label="Pinned" />
+                    )}
                   </div>
+
                   <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
                     <span>{fmtDate(a.createdAt)}</span>
                     <span>By {a.createdBy?.name}</span>
-                    {a.department && <span>{a.department.name}</span>}
+                    {a.department && (
+                      <span>{a.department.name}</span>
+                    )}
                   </div>
                 </div>
               </div>
 
               {can('announcements.manage') && (
                 <button
-                  className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                   title="Delete announcement"
                   onClick={async () => {
-                    await api.delete(`/announcements/${a._id}`);
-                    load();
+                    try {
+                      await api.delete(`/announcements/${a._id}`);
+                      load();
+                    } catch (e) {
+                      toast(errMsg(e), 'err');
+                    }
                   }}
                 >
                   <Icon name="trash-2" size={17} />
@@ -604,7 +753,7 @@ export function Announcements() {
               )}
             </div>
 
-            <div className="ml-0 mt-4 whitespace-pre-wrap rounded-2xl bg-slate-50/80 p-4 text-sm leading-7 text-slate-600 sm:ml-14">
+            <div className="mt-4 whitespace-pre-wrap rounded-2xl bg-slate-50/80 p-4 text-sm leading-7 text-slate-600 sm:ml-14">
               {a.body}
             </div>
           </GlassCard>
@@ -620,15 +769,22 @@ export function Announcements() {
       </div>
 
       {f && (
-        <Modal title="Create announcement" onClose={() => setF(null)}>
+        <Modal
+          title="Create announcement"
+          onClose={() => setF(null)}
+        >
           <form onSubmit={post} className="space-y-4">
             <Field label="Announcement title">
               <input
                 className="input"
                 required
                 value={f.title}
-                onChange={(e) => setF({ ...f, title: e.target.value })}
-                placeholder="Enter a clear title"
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    title: e.target.value,
+                  })
+                }
               />
             </Field>
 
@@ -637,8 +793,12 @@ export function Announcements() {
                 className="input"
                 rows={5}
                 value={f.body}
-                onChange={(e) => setF({ ...f, body: e.target.value })}
-                placeholder="Write your announcement..."
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    body: e.target.value,
+                  })
+                }
               />
             </Field>
 
@@ -646,11 +806,19 @@ export function Announcements() {
               <select
                 className="input"
                 value={f.department}
-                onChange={(e) => setF({ ...f, department: e.target.value })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    department: e.target.value,
+                  })
+                }
               >
                 <option value="">Whole company</option>
+
                 {depts.map((d) => (
-                  <option key={d._id} value={d._id}>{d.name}</option>
+                  <option key={d._id} value={d._id}>
+                    {d.name}
+                  </option>
                 ))}
               </select>
             </Field>
@@ -659,17 +827,26 @@ export function Announcements() {
               <input
                 type="checkbox"
                 checked={f.pinned}
-                onChange={(e) => setF({ ...f, pinned: e.target.checked })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    pinned: e.target.checked,
+                  })
+                }
                 className="h-4 w-4 accent-indigo-600"
               />
+
               <span>
-                <b className="text-slate-700">Pin this announcement</b>
-                <span className="mt-0.5 block text-xs text-slate-500">Keep this notice highlighted.</span>
+                <b>Pin this announcement</b>
+                <span className="mt-0.5 block text-xs text-slate-500">
+                  Keep this notice highlighted.
+                </span>
               </span>
             </label>
 
             <button className="btn-primary w-full">
-              <Icon name="send" size={16} /> Publish announcement
+              <Icon name="send" size={16} />
+              Publish announcement
             </button>
           </form>
         </Modal>
@@ -678,24 +855,36 @@ export function Announcements() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   NOTIFICATIONS
-───────────────────────────────────────────── */
+/* =========================================================
+   Notifications
+========================================================= */
 
 export function Notifications() {
   const { setUnread } = useAuth();
+  const toast = useToast();
+
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
-    api.get('/notifications').then((r) => {
-      setRows(r.data.data);
-    });
+    api
+      .get('/notifications')
+      .then((r) => setRows(r.data.data))
+      .catch((e) => toast(errMsg(e), 'err'));
   }, []);
 
   const readAll = async () => {
-    await api.post('/notifications/read');
-    setUnread(0);
-    setRows(rows.map((n) => ({ ...n, read: true })));
+    try {
+      await api.post('/notifications/read');
+      setUnread(0);
+      setRows((old) =>
+        old.map((n) => ({
+          ...n,
+          read: true,
+        }))
+      );
+    } catch (e) {
+      toast(errMsg(e), 'err');
+    }
   };
 
   const unreadCount = rows.filter((n) => !n.read).length;
@@ -706,7 +895,8 @@ export function Notifications() {
       subtitle="Stay updated on tasks, activities and important workspace events."
       actions={
         <button className="btn-ghost" onClick={readAll}>
-          <Icon name="check-check" size={16} /> Mark all read
+          <Icon name="check-check" size={16} />
+          Mark all read
         </button>
       }
     >
@@ -715,9 +905,14 @@ export function Notifications() {
         title="Your notifications"
         description="All your latest updates in one place."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
-          <div className="text-2xl font-bold">{unreadCount}</div>
-          <div className="text-xs text-indigo-100">Unread</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center">
+          <div className="text-2xl font-bold">
+            {unreadCount}
+          </div>
+
+          <div className="text-xs text-indigo-100">
+            Unread
+          </div>
         </div>
       </PageHero>
 
@@ -725,29 +920,44 @@ export function Notifications() {
         {rows.map((n) => (
           <div
             key={n._id}
-            className={`group flex items-start gap-3 rounded-3xl border p-4 transition ${n.read
+            className={`flex items-start gap-3 rounded-3xl border p-4 transition ${
+              n.read
                 ? 'border-white/70 bg-white/65 opacity-70'
                 : 'border-indigo-100 bg-white/90 shadow-[0_6px_24px_rgba(79,70,229,0.08)]'
-              }`}
+            }`}
           >
-            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${n.read ? 'bg-slate-100 text-slate-400' : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20'
-              }`}>
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                n.read
+                  ? 'bg-slate-100 text-slate-400'
+                  : 'bg-gradient-to-br from-indigo-500 to-violet-600 text-white'
+              }`}
+            >
               <Icon name="bell" size={19} />
             </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-slate-800">{n.title}</h3>
-                {!n.read && <span className="h-2 w-2 rounded-full bg-indigo-500" />}
+                <h3 className="text-sm font-bold text-slate-800">
+                  {n.title}
+                </h3>
+
+                {!n.read && (
+                  <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                )}
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">{n.message}</p>
+
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                {n.message}
+              </p>
+
               <p className="mt-2 text-xs text-slate-400">
                 {new Date(n.createdAt).toLocaleString()}
               </p>
             </div>
 
             {!n.read && (
-              <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-indigo-600">
+              <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase text-indigo-600">
                 New
               </span>
             )}
@@ -766,17 +976,27 @@ export function Notifications() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   REPORTS & ANALYTICS
-───────────────────────────────────────────── */
+/* =========================================================
+   Reports & Analytics
+========================================================= */
 
 export function Reports() {
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(
+    new Date().toISOString().slice(0, 7)
+  );
+
   const [r, setR] = useState(null);
+  const toast = useToast();
 
   useEffect(() => {
     setR(null);
-    api.get('/reports/company', { params: { month } }).then((x) => setR(x.data));
+
+    api
+      .get('/reports/company', {
+        params: { month },
+      })
+      .then((x) => setR(x.data))
+      .catch((e) => toast(errMsg(e), 'err'));
   }, [month]);
 
   if (!r) {
@@ -799,23 +1019,33 @@ export function Reports() {
     ['Attendance today', obj(r.attendanceToday), 'clock'],
     ['Leave requests', obj(r.leaves), 'calendar-days'],
     ['Projects', obj(r.projects), 'folder-kanban'],
-    ['Job openings', obj(r.recruitment.jobs), 'briefcase-business'],
-    ['Candidates', obj(r.recruitment.candidates), 'users'],
+    ['Job openings', obj(r.recruitment?.jobs), 'briefcase-business'],
+    ['Candidates', obj(r.recruitment?.candidates), 'users'],
     ['Resignations', obj(r.resignations), 'user-minus'],
     [
       'Payroll',
-      r.payroll.map((p) => `${p.status}: ${p.count} slips, net ${money(p.net)}`).join(' · ') || '—',
-      'wallet'
-    ]
+      (r.payroll || [])
+        .map(
+          (p) =>
+            `${p.status}: ${p.count} slips, net ${money(p.net)}`
+        )
+        .join(' · ') || '—',
+      'wallet',
+    ],
   ];
 
   return (
     <Page
       title="Reports & analytics"
-      subtitle="Understand your organization's performance through real-time business insights."
+      subtitle="Understand your organization's performance through business insights."
       actions={
         <div className="flex items-center gap-2 rounded-2xl border border-white/70 bg-white/80 p-2 shadow-sm">
-          <Icon name="calendar" size={17} className="text-indigo-500" />
+          <Icon
+            name="calendar"
+            size={17}
+            className="text-indigo-500"
+          />
+
           <input
             type="month"
             className="input w-36 border-0 bg-transparent p-1 shadow-none"
@@ -830,26 +1060,42 @@ export function Reports() {
         title="Business intelligence"
         description="A snapshot of workforce, attendance, recruitment and operational performance."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
-          <div className="text-xs text-indigo-100">Reporting period</div>
-          <div className="mt-1 font-bold">{month}</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3">
+          <div className="text-xs text-indigo-100">
+            Reporting period
+          </div>
+
+          <div className="mt-1 font-bold">
+            {month}
+          </div>
         </div>
       </PageHero>
 
-      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="Total employees"
           icon="users"
           value={r.totalEmployees}
           sub={obj(r.employeesByStatus)}
         />
-        <Stat label="New joiners" icon="user-plus" value={r.newJoiners} />
-        <Stat label="On leave today" icon="calendar-clock" value={r.employeesOnLeaveToday} />
+
+        <Stat
+          label="New joiners"
+          icon="user-plus"
+          value={r.newJoiners}
+        />
+
+        <Stat
+          label="On leave today"
+          icon="calendar-clock"
+          value={r.employeesOnLeaveToday}
+        />
+
         <Stat
           label="Avg performance"
           icon="star"
-          value={r.performance.averageRating ?? '—'}
-          sub={`${r.performance.reviews} reviews`}
+          value={r.performance?.averageRating ?? '—'}
+          sub={`${r.performance?.reviews || 0} reviews`}
         />
       </div>
 
@@ -860,19 +1106,43 @@ export function Reports() {
             title="Department-wise employees"
             subtitle="Employee distribution across departments"
           />
+
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={r.departmentWise} margin={{ top: 10, right: 10, left: -15, bottom: 35 }}>
+              <BarChart
+                data={r.departmentWise || []}
+                margin={{
+                  top: 10,
+                  right: 10,
+                  left: -15,
+                  bottom: 35,
+                }}
+              >
                 <defs>
-                  <linearGradient id="departmentGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient
+                    id="departmentGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
                     <stop offset="0%" stopColor="#818cf8" />
                     <stop offset="100%" stopColor="#4f46e5" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#e9eaf3" />
+
+                <CartesianGrid
+                  strokeDasharray="3 5"
+                  vertical={false}
+                  stroke="#e9eaf3"
+                />
+
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 10, fill: '#64748b' }}
+                  tick={{
+                    fontSize: 10,
+                    fill: '#64748b',
+                  }}
                   interval={0}
                   angle={-25}
                   height={60}
@@ -880,21 +1150,30 @@ export function Reports() {
                   axisLine={false}
                   tickLine={false}
                 />
+
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11, fill: '#94a3b8' }}
+                  tick={{
+                    fontSize: 11,
+                    fill: '#94a3b8',
+                  }}
                   axisLine={false}
                   tickLine={false}
                 />
+
                 <Tooltip
-                  cursor={{ fill: '#eef2ff' }}
                   contentStyle={{
                     borderRadius: 14,
                     border: '1px solid #e0e7ff',
-                    boxShadow: '0 8px 25px rgba(30,41,90,.08)'
                   }}
                 />
-                <Bar dataKey="count" fill="url(#departmentGradient)" radius={[7, 7, 0, 0]} maxBarSize={42} />
+
+                <Bar
+                  dataKey="count"
+                  fill="url(#departmentGradient)"
+                  radius={[7, 7, 0, 0]}
+                  maxBarSize={42}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -906,40 +1185,75 @@ export function Reports() {
             title="Tasks by status"
             subtitle="Current task distribution across the organization"
           />
+
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={Object.entries(r.tasks).map(([name, value]) => ({ name: name.replace('_', ' '), value }))}
-                margin={{ top: 10, right: 10, left: -15, bottom: 5 }}
+                data={Object.entries(r.tasks || {}).map(
+                  ([name, value]) => ({
+                    name: name.replace('_', ' '),
+                    value,
+                  })
+                )}
+                margin={{
+                  top: 10,
+                  right: 10,
+                  left: -15,
+                  bottom: 5,
+                }}
               >
                 <defs>
-                  <linearGradient id="taskGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient
+                    id="taskGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
                     <stop offset="0%" stopColor="#34d399" />
                     <stop offset="100%" stopColor="#059669" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#e9eaf3" />
+
+                <CartesianGrid
+                  strokeDasharray="3 5"
+                  vertical={false}
+                  stroke="#e9eaf3"
+                />
+
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 10, fill: '#64748b' }}
+                  tick={{
+                    fontSize: 10,
+                    fill: '#64748b',
+                  }}
                   axisLine={false}
                   tickLine={false}
                 />
+
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11, fill: '#94a3b8' }}
+                  tick={{
+                    fontSize: 11,
+                    fill: '#94a3b8',
+                  }}
                   axisLine={false}
                   tickLine={false}
                 />
+
                 <Tooltip
-                  cursor={{ fill: '#ecfdf5' }}
                   contentStyle={{
                     borderRadius: 14,
                     border: '1px solid #d1fae5',
-                    boxShadow: '0 8px 25px rgba(30,41,90,.08)'
                   }}
                 />
-                <Bar dataKey="value" fill="url(#taskGradient)" radius={[7, 7, 0, 0]} maxBarSize={42} />
+
+                <Bar
+                  dataKey="value"
+                  fill="url(#taskGradient)"
+                  radius={[7, 7, 0, 0]}
+                  maxBarSize={42}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -954,13 +1268,22 @@ export function Reports() {
 
       <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
         {reportItems.map(([k, v, icon]) => (
-          <GlassCard key={k} className="flex min-h-28 items-start gap-3 p-4">
+          <GlassCard
+            key={k}
+            className="flex min-h-28 items-start gap-3 p-4"
+          >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-violet-100 text-indigo-600">
               <Icon name={icon} size={19} />
             </div>
+
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">{k}</div>
-              <div className="mt-2 break-words text-sm font-semibold leading-relaxed text-slate-700">{v}</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                {k}
+              </div>
+
+              <div className="mt-2 break-words text-sm font-semibold leading-relaxed text-slate-700">
+                {v}
+              </div>
             </div>
           </GlassCard>
         ))}
@@ -969,17 +1292,21 @@ export function Reports() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   COMPANY SETTINGS
-───────────────────────────────────────────── */
+/* =========================================================
+   Company Settings
+========================================================= */
 
 export function CompanySettings() {
   const { reload } = useAuth();
   const toast = useToast();
+
   const [c, setC] = useState(null);
 
   useEffect(() => {
-    api.get('/company').then((r) => setC(r.data));
+    api
+      .get('/company')
+      .then((r) => setC(r.data))
+      .catch((e) => toast(errMsg(e), 'err'));
   }, []);
 
   if (!c) {
@@ -992,19 +1319,24 @@ export function CompanySettings() {
     );
   }
 
-  const set = (k) => (e) => setC({ ...c, [k]: e.target.value });
+  const set = (k) => (e) =>
+    setC({
+      ...c,
+      [k]: e.target.value,
+    });
 
   const ss = (k, num) => (e) =>
     setC({
       ...c,
       settings: {
         ...c.settings,
-        [k]: num ? +e.target.value : e.target.value
-      }
+        [k]: num ? +e.target.value : e.target.value,
+      },
     });
 
   const save = async (e) => {
     e.preventDefault();
+
     try {
       await api.put('/company', c);
       toast('Saved');
@@ -1024,13 +1356,21 @@ export function CompanySettings() {
         title="Organization settings"
         description="Manage company details, attendance policies and workforce permissions."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
-          <div className="text-xs text-indigo-100">Tenant code</div>
-          <div className="mt-1 font-bold">{c.tenantCode}</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3">
+          <div className="text-xs text-indigo-100">
+            Tenant code
+          </div>
+
+          <div className="mt-1 font-bold">
+            {c.tenantCode}
+          </div>
         </div>
       </PageHero>
 
-      <form onSubmit={save} className="grid gap-5 xl:grid-cols-2">
+      <form
+        onSubmit={save}
+        className="grid gap-5 xl:grid-cols-2"
+      >
         <GlassCard className="p-5 sm:p-6">
           <SectionTitle
             icon="building-2"
@@ -1040,19 +1380,18 @@ export function CompanySettings() {
 
           <div className="space-y-4">
             {[
-              ['name', 'Company name', 'Enter company name'],
-              ['email', 'Email', 'Company email address'],
-              ['phone', 'Phone', 'Contact number'],
-              ['address', 'Address', 'Company address'],
-              ['website', 'Website', 'https://example.com'],
-              ['industry', 'Industry', 'Business industry']
-            ].map(([k, l, placeholder]) => (
+              ['name', 'Company name'],
+              ['email', 'Email'],
+              ['phone', 'Phone'],
+              ['address', 'Address'],
+              ['website', 'Website'],
+              ['industry', 'Industry'],
+            ].map(([k, l]) => (
               <Field key={k} label={l}>
                 <input
                   className="input"
                   value={c[k] || ''}
                   onChange={set(k)}
-                  placeholder={placeholder}
                 />
               </Field>
             ))}
@@ -1071,7 +1410,7 @@ export function CompanySettings() {
               <input
                 className="input"
                 type="time"
-                value={c.settings.workStart}
+                value={c.settings?.workStart || ''}
                 onChange={ss('workStart')}
               />
             </Field>
@@ -1081,7 +1420,7 @@ export function CompanySettings() {
                 className="input"
                 type="number"
                 min="0"
-                value={c.settings.lateAfterMinutes}
+                value={c.settings?.lateAfterMinutes ?? 0}
                 onChange={ss('lateAfterMinutes', true)}
               />
             </Field>
@@ -1091,7 +1430,7 @@ export function CompanySettings() {
                 className="input"
                 type="number"
                 min="0"
-                value={c.settings.halfDayMinutes}
+                value={c.settings?.halfDayMinutes ?? 0}
                 onChange={ss('halfDayMinutes', true)}
               />
             </Field>
@@ -1099,7 +1438,7 @@ export function CompanySettings() {
             <Field label="Currency">
               <input
                 className="input"
-                value={c.settings.currency}
+                value={c.settings?.currency || ''}
                 onChange={ss('currency')}
               />
             </Field>
@@ -1110,21 +1449,23 @@ export function CompanySettings() {
               <input
                 type="checkbox"
                 className="mt-1 h-4 w-4 accent-indigo-600"
-                checked={!!c.settings.allowTeamLeaderPasswordReset}
+                checked={!!c.settings?.allowTeamLeaderPasswordReset}
                 onChange={(e) =>
                   setC({
                     ...c,
                     settings: {
                       ...c.settings,
-                      allowTeamLeaderPasswordReset: e.target.checked
-                    }
+                      allowTeamLeaderPasswordReset: e.target.checked,
+                    },
                   })
                 }
               />
+
               <span>
                 <b className="text-sm text-slate-800">
                   Allow Team Leaders to reset employee passwords
                 </b>
+
                 <span className="mt-1 block text-xs leading-relaxed text-slate-500">
                   Team Leaders can reset only the passwords of employees in their own teams. Off by default.
                 </span>
@@ -1132,13 +1473,18 @@ export function CompanySettings() {
             </label>
           </div>
 
-          <div className="mb-4 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
-            <Icon name="info" size={14} className="mr-1 inline text-indigo-500" />
+          <div className="mb-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+            <Icon
+              name="info"
+              size={14}
+              className="mr-1 inline text-indigo-500"
+            />
             Leave types and balances are managed under Leave policies via the API (/leave/types).
           </div>
 
           <button className="btn-primary w-full sm:w-auto">
-            <Icon name="save" size={16} /> Save company settings
+            <Icon name="save" size={16} />
+            Save company settings
           </button>
         </GlassCard>
       </form>
@@ -1146,9 +1492,140 @@ export function CompanySettings() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   SUBSCRIPTION
-───────────────────────────────────────────── */
+/* =========================================================
+   Payment Details Shared by Subscription and Request Modal
+========================================================= */
+
+function PayDetails({
+  d,
+  instructions,
+  compact = false,
+}) {
+  const toast = useToast();
+  const { supportEmail } = usePlatform();
+
+  d = d || {};
+
+  const rows = [
+    ['UPI ID', d.upiId],
+    ['Account name', d.accountName],
+    ['Bank', d.bankName],
+    ['Account number', d.accountNumber],
+    ['IFSC', d.ifsc],
+  ].filter(([, value]) => value);
+
+  const copy = async (value) => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable');
+      }
+
+      await navigator.clipboard.writeText(String(value));
+      toast('Copied to clipboard');
+    } catch {
+      toast(
+        'Unable to copy. Please select and copy manually.',
+        'err'
+      );
+    }
+  };
+
+  if (!rows.length && !d.qr && !instructions) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900">
+        Payment details have not been added by the platform team yet.
+        Please contact support
+        {supportEmail ? (
+          <>
+            {' '}
+            at{' '}
+            <a
+              className="font-semibold underline"
+              href={`mailto:${supportEmail}`}
+            >
+              {supportEmail}
+            </a>
+          </>
+        ) : (
+          ''
+        )}
+        {' '}to get the bank or UPI details.
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`rounded-2xl border border-indigo-100 bg-indigo-50/80 p-4 text-sm ${
+        compact ? 'mb-4' : 'mb-6'
+      }`}
+    >
+      <div className="mb-2 flex items-center gap-2 font-bold text-indigo-950">
+        <Icon name="wallet" size={17} />
+        Payment instructions
+      </div>
+
+      <div className="flex flex-wrap items-start gap-4">
+        {d.qr && (
+          <div className="text-center">
+            <img
+              src={d.qr}
+              alt="Payment QR code"
+              className="h-40 w-40 rounded-xl border border-white bg-white object-contain p-1"
+            />
+
+            <div className="mt-1 text-xs text-slate-500">
+              Scan to pay
+            </div>
+          </div>
+        )}
+
+        {!!rows.length && (
+          <dl className="min-w-0 flex-1 space-y-2">
+            {rows.map(([label, value]) => (
+              <div
+                key={label}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100/80 pb-2 last:border-0"
+              >
+                <dt className="text-slate-500">
+                  {label}
+                </dt>
+
+                <dd className="flex min-w-0 items-center gap-2 font-semibold text-slate-800">
+                  <span className="break-all">
+                    {value}
+                  </span>
+
+                  <button
+                    type="button"
+                    className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-indigo-600 hover:bg-white"
+                    onClick={() => copy(value)}
+                  >
+                    Copy
+                  </button>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+
+      {instructions && (
+        <p className="mt-3 whitespace-pre-wrap leading-relaxed text-slate-700">
+          {instructions}
+        </p>
+      )}
+
+      <p className="mt-3 text-xs text-slate-500">
+        After paying, select a paid plan, enter the transaction ID and upload your payment proof.
+      </p>
+    </div>
+  );
+}
+
+/* =========================================================
+   Subscription
+========================================================= */
 
 export function Subscription() {
   const toast = useToast();
@@ -1161,13 +1638,18 @@ export function Subscription() {
   const [req, setReq] = useState(null);
 
   const load = () => {
-    api.get('/subscription')
+    api
+      .get('/subscription')
       .then((r) => setCur(r.data))
       .catch((e) => toast(errMsg(e), 'err'));
 
-    api.get('/subscription/plans').then((r) => setPlans(r.data));
+    api
+      .get('/subscription/plans')
+      .then((r) => setPlans(r.data))
+      .catch((e) => toast(errMsg(e), 'err'));
 
-    api.get('/subscription/invoices')
+    api
+      .get('/subscription/invoices')
       .then((r) => setInv(r.data))
       .catch(() => setInv([]));
   };
@@ -1187,21 +1669,32 @@ export function Subscription() {
   }
 
   const pending = cur.pendingRequest;
-  const rejected = !pending && cur.lastRequest?.status === 'rejected'
-    ? cur.lastRequest
-    : null;
+
+  const rejected =
+    !pending && cur.lastRequest?.status === 'rejected'
+      ? cur.lastRequest
+      : null;
 
   const choose = async (p) => {
-    if (p.price > 0) return setReq(p);
+    if (p.price > 0) {
+      return setReq(p);
+    }
 
-    if (!(await confirm({
-      title: `Switch to ${p.name}?`,
-      message: 'This free plan takes effect immediately.',
-      confirmText: 'Switch plan'
-    }))) return;
+    if (
+      !(await confirm({
+        title: `Switch to ${p.name}?`,
+        message: 'This free plan takes effect immediately.',
+        confirmText: 'Switch plan',
+      }))
+    ) {
+      return;
+    }
 
     try {
-      await api.post('/subscription/change', { planId: p._id });
+      await api.post('/subscription/change', {
+        planId: p._id,
+      });
+
       toast('Plan updated');
       load();
       reload();
@@ -1211,15 +1704,22 @@ export function Subscription() {
   };
 
   const cancel = async () => {
-    if (!(await confirm({
-      title: 'Cancel this request?',
-      message: 'Your plan stays unchanged.',
-      danger: true,
-      confirmText: 'Cancel request'
-    }))) return;
+    if (
+      !(await confirm({
+        title: 'Cancel this request?',
+        message: 'Your plan stays unchanged.',
+        danger: true,
+        confirmText: 'Cancel request',
+      }))
+    ) {
+      return;
+    }
 
     try {
-      await api.delete(`/subscription/requests/${pending._id}`);
+      await api.delete(
+        `/subscription/requests/${pending._id}`
+      );
+
       toast('Request cancelled');
       load();
     } catch (e) {
@@ -1237,9 +1737,14 @@ export function Subscription() {
         title="Plans & subscription"
         description="Choose the right plan for your growing organization."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
-          <div className="text-xs text-indigo-100">Current plan</div>
-          <div className="mt-1 font-bold">{cur.plan?.name}</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3">
+          <div className="text-xs text-indigo-100">
+            Current plan
+          </div>
+
+          <div className="mt-1 font-bold">
+            {cur.plan?.name}
+          </div>
         </div>
       </PageHero>
 
@@ -1248,14 +1753,23 @@ export function Subscription() {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
             <Icon name="clock" size={22} />
           </div>
+
           <div className="min-w-0 flex-1">
-            <div className="font-bold text-amber-900">Pending approval · {pending.planName}</div>
-            <div className="mt-1 text-xs leading-relaxed text-amber-800">
-              Request {pending.requestNo} · txn {pending.transactionId} · submitted {fmtDateTime(pending.createdAt)}.
-              Your plan has not changed yet.
+            <div className="font-bold text-amber-900">
+              Pending approval · {pending.planName}
+            </div>
+
+            <div className="mt-1 text-xs text-amber-800">
+              Request {pending.requestNo} · txn {pending.transactionId} · submitted {fmtDateTime(pending.createdAt)}. Your plan has not changed yet.
             </div>
           </div>
-          <button className="btn-ghost btn-sm" onClick={cancel}>Cancel request</button>
+
+          <button
+            className="btn-ghost btn-sm"
+            onClick={cancel}
+          >
+            Cancel request
+          </button>
         </div>
       )}
 
@@ -1265,11 +1779,16 @@ export function Subscription() {
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
               <Icon name="alert-triangle" size={21} />
             </div>
-            <div className="min-w-0">
-              <div className="font-bold text-rose-900">Payment request rejected · {rejected.planName}</div>
+
+            <div>
+              <div className="font-bold text-rose-900">
+                Payment request rejected · {rejected.planName}
+              </div>
+
               <div className="mt-1 text-sm text-rose-800">
                 Reason: {rejected.rejectionReason || 'No reason given'}
               </div>
+
               <div className="mt-1 text-xs text-rose-600">
                 Your subscription was not activated. You can submit a new request.
               </div>
@@ -1283,19 +1802,36 @@ export function Subscription() {
           label="Current plan"
           icon="award"
           value={cur.plan?.name}
-          sub={cur.expired ? 'EXPIRED' : cur.daysLeft > 3000 ? 'No expiry' : `${cur.daysLeft} days left`}
+          sub={
+            cur.expired
+              ? 'EXPIRED'
+              : cur.daysLeft > 3000
+                ? 'No expiry'
+                : `${cur.daysLeft} days left`
+          }
         />
+
         <Stat
           label="Employees"
           icon="users"
-          value={`${cur.usage.employees} / ${cur.usage.maxEmployees}`}
+          value={`${cur.usage?.employees ?? 0} / ${cur.usage?.maxEmployees ?? 0}`}
         />
+
         <Stat
           label="Expires"
           icon="calendar"
-          value={cur.daysLeft > 3000 || cur.daysLeft == null ? '—' : fmtDate(cur.expiresAt)}
+          value={
+            cur.daysLeft > 3000 || cur.daysLeft == null
+              ? '—'
+              : fmtDate(cur.expiresAt)
+          }
         />
       </div>
+
+      <PayDetails
+        d={cur.paymentDetails}
+        instructions={cur.paymentInstructions}
+      />
 
       <SectionTitle
         icon="layers"
@@ -1310,8 +1846,11 @@ export function Subscription() {
           return (
             <GlassCard
               key={p._id}
-              className={`relative flex flex-col overflow-hidden p-5 transition hover:-translate-y-1 hover:shadow-xl ${isCur ? 'border-indigo-300 ring-2 ring-indigo-500/30' : ''
-                }`}
+              className={`relative flex flex-col overflow-hidden p-5 transition hover:-translate-y-1 hover:shadow-xl ${
+                isCur
+                  ? 'border-indigo-300 ring-2 ring-indigo-500/30'
+                  : ''
+              }`}
             >
               {isCur && (
                 <div className="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -1323,28 +1862,36 @@ export function Subscription() {
                 <Icon name="package" size={22} />
               </div>
 
-              <h3 className="text-xl font-bold text-slate-800">{p.name}</h3>
+              <h3 className="text-xl font-bold text-slate-800">
+                {p.name}
+              </h3>
 
-              <div className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+              <div className="mt-3 text-3xl font-extrabold text-slate-900">
                 {p.price ? money(p.price) : '₹0'}
+
                 <span className="ml-1 text-xs font-medium text-slate-400">
-                  {p.price ? `/ ${p.durationDays} days` : 'Free'}
+                  {p.price
+                    ? `/ ${p.durationDays} days`
+                    : 'Free'}
                 </span>
               </div>
 
-              <div className="my-4 rounded-2xl bg-slate-50 p-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                  <Icon name="users" size={16} className="text-indigo-500" />
-                  Up to {p.maxEmployees} employees
-                </div>
+              <div className="my-4 rounded-2xl bg-slate-50 p-3 text-sm font-semibold text-slate-700">
+                <Icon
+                  name="users"
+                  size={16}
+                  className="mr-2 inline text-indigo-500"
+                />
+                Up to {p.maxEmployees} employees
               </div>
 
               <div className="mb-5 flex-1">
                 <div className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
                   Included modules
                 </div>
+
                 <div className="flex flex-wrap gap-2">
-                  {p.modules.map((m) => (
+                  {(p.modules || []).map((m) => (
                     <span
                       key={m}
                       className="rounded-full border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-medium capitalize text-indigo-700"
@@ -1356,12 +1903,21 @@ export function Subscription() {
               </div>
 
               <button
-                className={`mt-auto w-full ${isCur && !cur.expired ? 'btn-ghost' : 'btn-primary'}`}
-                disabled={(isCur && !cur.expired) || (!!pending && p.price > 0)}
+                className={`mt-auto w-full ${
+                  isCur && !cur.expired
+                    ? 'btn-ghost'
+                    : 'btn-primary'
+                }`}
+                disabled={
+                  (isCur && !cur.expired) ||
+                  (!!pending && p.price > 0)
+                }
                 onClick={() => choose(p)}
               >
                 {isCur
-                  ? (cur.expired ? 'Renew plan' : 'Current plan')
+                  ? cur.expired
+                    ? 'Renew plan'
+                    : 'Current plan'
                   : p.price
                     ? 'Request this plan'
                     : 'Switch plan'}
@@ -1381,19 +1937,45 @@ export function Subscription() {
         <Table
           rows={inv}
           columns={[
-            { label: 'Request', render: (r) => r.requestNo || r.invoiceNo },
-            { label: 'Plan', key: 'planName' },
-            { label: 'Amount', render: (r) => money(r.amount) },
-            { label: 'Txn ID', key: 'transactionId' },
+            {
+              label: 'Request',
+              render: (r) => r.requestNo || r.invoiceNo,
+            },
+            {
+              label: 'Plan',
+              key: 'planName',
+            },
+            {
+              label: 'Amount',
+              render: (r) => money(r.amount),
+            },
+            {
+              label: 'Txn ID',
+              key: 'transactionId',
+            },
             {
               label: 'Period',
-              render: (r) => (r.periodStart ? `${fmtDate(r.periodStart)} – ${fmtDate(r.periodEnd)}` : '—')
+              render: (r) =>
+                r.periodStart
+                  ? `${fmtDate(r.periodStart)} – ${fmtDate(r.periodEnd)}`
+                  : '—',
             },
             {
               label: 'Status',
-              render: (r) => <Badge value={r.status === 'paid' ? 'approved' : r.status} />
+              render: (r) => (
+                <Badge
+                  value={
+                    r.status === 'paid'
+                      ? 'approved'
+                      : r.status
+                  }
+                />
+              ),
             },
-            { label: 'Note', render: (r) => r.rejectionReason || '' }
+            {
+              label: 'Note',
+              render: (r) => r.rejectionReason || '',
+            },
           ]}
         />
       </GlassCard>
@@ -1402,6 +1984,7 @@ export function Subscription() {
         <RequestModal
           plan={req}
           instructions={cur.paymentInstructions}
+          details={cur.paymentDetails}
           onClose={() => setReq(null)}
           onDone={() => {
             setReq(null);
@@ -1413,24 +1996,30 @@ export function Subscription() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   SUBSCRIPTION REQUEST MODAL
-───────────────────────────────────────────── */
+/* =========================================================
+   Request Modal
+========================================================= */
 
-function RequestModal({ plan, instructions, onClose, onDone }) {
+function RequestModal({
+  plan,
+  instructions,
+  details,
+  onClose,
+  onDone,
+}) {
   const toast = useToast();
 
   const [f, setF] = useState({
     transactionId: '',
     method: 'bank_transfer',
-    notes: ''
+    notes: '',
   });
 
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const pick = (e) => {
-    const x = e.target.files[0];
+    const x = e.target.files?.[0];
 
     if (x && x.size > 5 * 1048576) {
       toast('File must be under 5 MB', 'err');
@@ -1444,17 +2033,25 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
   const submit = async (e) => {
     e.preventDefault();
 
-    if (!file) return toast('Upload your payment proof', 'err');
+    if (!file) {
+      return toast('Upload your payment proof', 'err');
+    }
 
     setBusy(true);
 
     try {
       const fd = new FormData();
+
       fd.append('planId', plan._id);
-      Object.entries(f).forEach(([k, v]) => v && fd.append(k, v));
+
+      Object.entries(f).forEach(([k, v]) => {
+        if (v) fd.append(k, v);
+      });
+
       fd.append('proof', file);
 
       await api.post('/subscription/request', fd);
+
       toast('Request submitted for approval');
       onDone();
     } catch (er) {
@@ -1465,21 +2062,29 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
   };
 
   return (
-    <Modal title={`Request ${plan.name} plan`} onClose={onClose}>
-      <div className="mb-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 p-4 text-white shadow-lg shadow-indigo-500/20">
-        <div className="text-xs text-indigo-100">Amount to pay</div>
-        <div className="mt-1 text-3xl font-extrabold">{money(plan.price)}</div>
-        <div className="mt-2 text-xs text-indigo-100">{plan.durationDays} days subscription</div>
+    <Modal
+      title={`Request ${plan.name} plan`}
+      onClose={onClose}
+    >
+      <div className="mb-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 p-4 text-white">
+        <div className="text-xs text-indigo-100">
+          Amount to pay
+        </div>
+
+        <div className="mt-1 text-3xl font-extrabold">
+          {money(plan.price)}
+        </div>
+
+        <div className="mt-2 text-xs text-indigo-100">
+          {plan.durationDays} days subscription
+        </div>
       </div>
 
-      {instructions && (
-        <div className="mb-4 rounded-2xl border border-indigo-100 bg-indigo-50/80 p-4 text-sm text-indigo-900">
-          <div className="mb-2 flex items-center gap-2 font-bold">
-            <Icon name="info" size={17} /> How to pay
-          </div>
-          <div className="whitespace-pre-wrap leading-relaxed">{instructions}</div>
-        </div>
-      )}
+      <PayDetails
+        d={details}
+        instructions={instructions}
+        compact
+      />
 
       <form onSubmit={submit} className="space-y-4">
         <Field label="Transaction / reference ID">
@@ -1489,7 +2094,12 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
             minLength={4}
             maxLength={64}
             value={f.transactionId}
-            onChange={(e) => setF({ ...f, transactionId: e.target.value })}
+            onChange={(e) =>
+              setF({
+                ...f,
+                transactionId: e.target.value,
+              })
+            }
             placeholder="Enter transaction reference"
           />
         </Field>
@@ -1498,7 +2108,12 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
           <select
             className="input"
             value={f.method}
-            onChange={(e) => setF({ ...f, method: e.target.value })}
+            onChange={(e) =>
+              setF({
+                ...f,
+                method: e.target.value,
+              })
+            }
           >
             <option value="bank_transfer">Bank transfer</option>
             <option value="upi">UPI</option>
@@ -1508,7 +2123,10 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
           </select>
         </Field>
 
-        <Field label="Payment proof" hint="Screenshot or receipt: PNG, JPG or PDF, max 5 MB">
+        <Field
+          label="Payment proof"
+          hint="Screenshot or receipt: PNG, JPG or PDF, max 5 MB"
+        >
           <input
             type="file"
             required
@@ -1516,9 +2134,11 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
             onChange={pick}
             className="block w-full rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 p-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-2 file:font-semibold file:text-indigo-700"
           />
+
           {file && (
             <div className="mt-2 flex items-center gap-2 text-xs text-emerald-600">
-              <Icon name="file-check" size={15} /> {file.name}
+              <Icon name="file-check" size={15} />
+              {file.name}
             </div>
           )}
         </Field>
@@ -1529,19 +2149,38 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
             rows={3}
             maxLength={500}
             value={f.notes}
-            onChange={(e) => setF({ ...f, notes: e.target.value })}
+            onChange={(e) =>
+              setF({
+                ...f,
+                notes: e.target.value,
+              })
+            }
             placeholder="Add any additional payment details..."
           />
         </Field>
 
-        <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-800">
-          <Icon name="shield-check" size={15} className="mr-1 inline" />
+        <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3 text-xs text-amber-800">
+          <Icon
+            name="shield-check"
+            size={15}
+            className="mr-1 inline"
+          />
           Submitting creates a pending request. Your plan is activated only after the Super Admin verifies the payment.
         </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn-primary" disabled={busy}>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            className="btn-primary"
+            disabled={busy}
+          >
             {busy ? 'Submitting...' : 'Submit request'}
           </button>
         </div>
@@ -1550,11 +2189,12 @@ function RequestModal({ plan, instructions, onClose, onDone }) {
   );
 }
 
-/* ─────────────────────────────────────────────
-   SUPPORT
-───────────────────────────────────────────── */
+/* =========================================================
+   Support
+========================================================= */
 
 export function Support() {
+  const { supportEmail } = usePlatform();
   const toast = useToast();
 
   const [rows, setRows] = useState([]);
@@ -1562,7 +2202,11 @@ export function Support() {
   const [sel, setSel] = useState(null);
   const [text, setText] = useState('');
 
-  const load = () => api.get('/tickets').then((r) => setRows(r.data));
+  const load = () =>
+    api
+      .get('/tickets')
+      .then((r) => setRows(r.data))
+      .catch((e) => toast(errMsg(e), 'err'));
 
   useEffect(() => {
     load();
@@ -1582,22 +2226,53 @@ export function Support() {
   };
 
   const reply = async () => {
-    const { data } = await api.post(`/tickets/${sel._id}/reply`, { text });
-    setSel(data);
-    setText('');
-    load();
+    if (!text.trim()) return;
+
+    try {
+      const { data } = await api.post(
+        `/tickets/${sel._id}/reply`,
+        { text }
+      );
+
+      setSel(data);
+      setText('');
+      load();
+    } catch (e) {
+      toast(errMsg(e), 'err');
+    }
   };
 
   return (
     <Page
       title="Support"
-      subtitle="Get help with your workspace and track your support requests."
+      subtitle={
+        supportEmail ? (
+          <>
+            You can also email{' '}
+            <a
+              className="font-medium text-indigo-600 hover:underline"
+              href={`mailto:${supportEmail}`}
+            >
+              {supportEmail}
+            </a>
+          </>
+        ) : (
+          'Get help with your workspace and track your support requests.'
+        )
+      }
       actions={
         <button
           className="btn-primary"
-          onClick={() => setF({ subject: '', description: '', priority: 'medium' })}
+          onClick={() =>
+            setF({
+              subject: '',
+              description: '',
+              priority: 'medium',
+            })
+          }
         >
-          <Icon name="plus" size={16} /> New ticket
+          <Icon name="plus" size={16} />
+          New ticket
         </button>
       }
     >
@@ -1606,9 +2281,14 @@ export function Support() {
         title="How can we help?"
         description="Create a support ticket and our team will help you resolve your issue."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
-          <div className="text-2xl font-bold">{rows.length}</div>
-          <div className="text-xs text-indigo-100">Your tickets</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-center">
+          <div className="text-2xl font-bold">
+            {rows.length}
+          </div>
+
+          <div className="text-xs text-indigo-100">
+            Your tickets
+          </div>
         </div>
       </PageHero>
 
@@ -1623,11 +2303,26 @@ export function Support() {
           rows={rows}
           onRowClick={setSel}
           columns={[
-            { label: 'Subject', key: 'subject' },
-            { label: 'Priority', render: (r) => <Badge value={r.priority} /> },
-            { label: 'Status', render: (r) => <Badge value={r.status} /> },
-            { label: 'Replies', render: (r) => r.replies.length },
-            { label: 'Created', render: (r) => fmtDate(r.createdAt) }
+            {
+              label: 'Subject',
+              key: 'subject',
+            },
+            {
+              label: 'Priority',
+              render: (r) => <Badge value={r.priority} />,
+            },
+            {
+              label: 'Status',
+              render: (r) => <Badge value={r.status} />,
+            },
+            {
+              label: 'Replies',
+              render: (r) => r.replies?.length || 0,
+            },
+            {
+              label: 'Created',
+              render: (r) => fmtDate(r.createdAt),
+            },
           ]}
         />
       </GlassCard>
@@ -1643,14 +2338,22 @@ export function Support() {
       )}
 
       {f && (
-        <Modal title="Create support ticket" onClose={() => setF(null)}>
+        <Modal
+          title="Create support ticket"
+          onClose={() => setF(null)}
+        >
           <form onSubmit={create} className="space-y-4">
             <Field label="Subject">
               <input
                 className="input"
                 required
                 value={f.subject}
-                onChange={(e) => setF({ ...f, subject: e.target.value })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    subject: e.target.value,
+                  })
+                }
                 placeholder="Briefly describe your issue"
               />
             </Field>
@@ -1659,7 +2362,12 @@ export function Support() {
               <select
                 className="input"
                 value={f.priority}
-                onChange={(e) => setF({ ...f, priority: e.target.value })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    priority: e.target.value,
+                  })
+                }
               >
                 <option>low</option>
                 <option>medium</option>
@@ -1673,20 +2381,30 @@ export function Support() {
                 rows={5}
                 required
                 value={f.description}
-                onChange={(e) => setF({ ...f, description: e.target.value })}
+                onChange={(e) =>
+                  setF({
+                    ...f,
+                    description: e.target.value,
+                  })
+                }
                 placeholder="Explain your issue in detail..."
               />
             </Field>
 
             <button className="btn-primary w-full">
-              <Icon name="send" size={16} /> Submit ticket
+              <Icon name="send" size={16} />
+              Submit ticket
             </button>
           </form>
         </Modal>
       )}
 
       {sel && (
-        <Modal wide title={sel.subject} onClose={() => setSel(null)}>
+        <Modal
+          wide
+          title={sel.subject}
+          onClose={() => setSel(null)}
+        >
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge value={sel.priority} />
             <Badge value={sel.status} />
@@ -1697,19 +2415,31 @@ export function Support() {
           </div>
 
           <div className="mb-4 max-h-64 space-y-3 overflow-auto rounded-2xl bg-slate-50/70 p-3">
-            {sel.replies.map((r, i) => (
-              <div key={i} className="rounded-2xl border border-white bg-white p-3 shadow-sm">
+            {(sel.replies || []).map((r, i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-white bg-white p-3 shadow-sm"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <b className="text-sm text-slate-800">{r.userName}</b>
-                  <span className="text-xs text-slate-400">{new Date(r.at).toLocaleString()}</span>
+                  <b className="text-sm text-slate-800">
+                    {r.userName}
+                  </b>
+
+                  <span className="text-xs text-slate-400">
+                    {new Date(r.at).toLocaleString()}
+                  </span>
                 </div>
-                <div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+
+                <div className="mt-2 whitespace-pre-wrap text-sm text-slate-600">
                   {r.text}
                 </div>
               </div>
             ))}
-            {!sel.replies.length && (
-              <p className="py-5 text-center text-sm text-slate-400">No replies yet.</p>
+
+            {!sel.replies?.length && (
+              <p className="py-5 text-center text-sm text-slate-400">
+                No replies yet.
+              </p>
             )}
           </div>
 
@@ -1720,8 +2450,14 @@ export function Support() {
               onChange={(e) => setText(e.target.value)}
               placeholder="Write a reply..."
             />
-            <button className="btn-primary" disabled={!text.trim()} onClick={reply}>
-              <Icon name="send" size={16} /> Send
+
+            <button
+              className="btn-primary"
+              disabled={!text.trim()}
+              onClick={reply}
+            >
+              <Icon name="send" size={16} />
+              Send
             </button>
           </div>
         </Modal>
@@ -1730,9 +2466,9 @@ export function Support() {
   );
 }
 
-/* ─────────────────────────────────────────────
-   AUDIT LOGS
-───────────────────────────────────────────── */
+/* =========================================================
+   Audit Logs
+========================================================= */
 
 export function AuditLogs() {
   const [rows, setRows] = useState(null);
@@ -1741,9 +2477,12 @@ export function AuditLogs() {
   useEffect(() => {
     setRows(null);
 
-    api.get('/audit', {
-      params: { action: action || undefined }
-    })
+    api
+      .get('/audit', {
+        params: {
+          action: action || undefined,
+        },
+      })
       .then((r) => setRows(r.data))
       .catch(() => setRows([]));
   }, [action]);
@@ -1773,9 +2512,14 @@ export function AuditLogs() {
         title="Security & activity history"
         description="Review sensitive operations, administrative changes and account activity."
       >
-        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md">
-          <div className="text-xs text-indigo-100">Visible records</div>
-          <div className="mt-1 text-xl font-bold">{rows?.length ?? '...'}</div>
+        <div className="rounded-2xl border border-white/20 bg-white/10 px-4 py-3">
+          <div className="text-xs text-indigo-100">
+            Visible records
+          </div>
+
+          <div className="mt-1 text-xl font-bold">
+            {rows?.length ?? '...'}
+          </div>
         </div>
       </PageHero>
 
@@ -1789,27 +2533,46 @@ export function AuditLogs() {
         <Table
           rows={rows}
           columns={[
-            { label: 'When', render: (r) => new Date(r.createdAt).toLocaleString() },
-            { label: 'User', key: 'userName' },
+            {
+              label: 'When',
+              render: (r) => new Date(r.createdAt).toLocaleString(),
+            },
+            {
+              label: 'User',
+              key: 'userName',
+            },
             {
               label: 'Action',
               render: (r) => (
                 <Badge
-                  value={r.action === 'reset_password_denied' ? 'rejected' : 'active'}
+                  value={
+                    r.action === 'reset_password_denied'
+                      ? 'rejected'
+                      : 'active'
+                  }
                   label={r.action}
                 />
-              )
+              ),
             },
-            { label: 'Entity', key: 'entity' },
+            {
+              label: 'Entity',
+              key: 'entity',
+            },
             {
               label: 'Details',
-              render: (r) => (
-                r.meta
-                  ? <code className="break-all text-xs text-slate-500">{JSON.stringify(r.meta).slice(0, 120)}</code>
-                  : ''
-              )
+              render: (r) =>
+                r.meta ? (
+                  <code className="break-all text-xs text-slate-500">
+                    {JSON.stringify(r.meta).slice(0, 120)}
+                  </code>
+                ) : (
+                  ''
+                ),
             },
-            { label: 'IP', key: 'ip' }
+            {
+              label: 'IP',
+              key: 'ip',
+            },
           ]}
         />
       </GlassCard>

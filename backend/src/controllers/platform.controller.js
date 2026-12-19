@@ -134,6 +134,17 @@ const SETTING_RULES = {
   platformName: (v) => { v = String(v ?? '').trim(); if (v.length < 2 || v.length > 60) throw new ApiError(400, 'Platform name must be 2-60 characters'); return v; },
   supportEmail: (v) => { v = String(v ?? '').trim(); if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new ApiError(400, 'Support email is not a valid email address'); return v; },
   paymentInstructions: (v) => String(v ?? '').slice(0, 2000),
+  payUpiId: (v) => String(v ?? '').trim().slice(0, 100),
+  payAccountName: (v) => String(v ?? '').trim().slice(0, 100),
+  payBankName: (v) => String(v ?? '').trim().slice(0, 100),
+  payAccountNumber: (v) => String(v ?? '').replace(/\s+/g, '').slice(0, 40),
+  payIfsc: (v) => String(v ?? '').trim().toUpperCase().slice(0, 20),
+  payQr: (v) => {                                   // payment QR image stored as a small data URL; '' removes it
+    v = String(v ?? ''); if (!v) return '';
+    if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) throw new ApiError(400, 'QR must be a PNG, JPG or WebP image');
+    if (v.length > 700000) throw new ApiError(400, 'QR image is too large (max ~500 KB)');
+    return v;
+  },
   maintenanceMode: (v) => v === true || v === 'true',
   maintenanceMessage: (v) => String(v ?? '').trim().slice(0, 300),
 };

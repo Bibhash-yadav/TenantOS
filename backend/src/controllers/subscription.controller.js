@@ -20,9 +20,12 @@ exports.current = asyncHandler(async (req, res) => {
   const employees = await User.countDocuments({ status: { $ne: 'resigned' } });
   const daysLeft = t.planExpiresAt ? Math.ceil((t.planExpiresAt - new Date()) / 864e5) : null;
   const [pending, last] = await Promise.all([Invoice.findOne({ status: 'pending' }).select(NO_PATH), Invoice.findOne().sort('-createdAt').select(NO_PATH)]);
-  const instr = await als.run({ tenantId: null }, () => PlatformSetting.findOne({ key: 'paymentInstructions' }).lean());
+  const keys = ['paymentInstructions', 'payUpiId', 'payAccountName', 'payBankName', 'payAccountNumber', 'payIfsc', 'payQr'];
+  const rows = await als.run({ tenantId: null }, () => PlatformSetting.find({ key: { $in: keys } }).lean());
+  const pv = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   res.json({
-    paymentInstructions: instr?.value || '',
+    paymentInstructions: pv.paymentInstructions || '',
+    paymentDetails: { upiId: pv.payUpiId || '', accountName: pv.payAccountName || '', bankName: pv.payBankName || '', accountNumber: pv.payAccountNumber || '', ifsc: pv.payIfsc || '', qr: pv.payQr || '' },
     plan: t.plan, startedAt: t.planStartedAt, expiresAt: t.planExpiresAt, daysLeft, expired: daysLeft !== null && daysLeft < 0,
     subscriptionStatus: pending ? 'pending_approval' : t.subscriptionStatus,
     pendingRequest: pending, lastRequest: last,                         // lastRequest.status === 'rejected' carries rejectionReason
