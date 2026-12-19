@@ -1071,7 +1071,7 @@ export function Reports() {
         </div>
       </PageHero>
 
-      <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2 sm:grid-cols-2">
         <Stat
           label="Total employees"
           icon="users"
