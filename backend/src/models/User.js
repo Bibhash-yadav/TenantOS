@@ -5,7 +5,7 @@ const { Schema } = mongoose;
 
 const schema = new Schema({
   name: { type: String, required: true, trim: true },
-  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  email: { type: String, required: true, lowercase: true, trim: true },   // unique per company (see index below), so one person can work in several companies
   password: { type: String, required: true, select: false },
   role: { type: String, enum: ['super_admin', ...Object.keys(ROLE_PERMISSIONS)], default: 'employee' },
   extraPermissions: [String],
@@ -37,6 +37,8 @@ const schema = new Schema({
 }, { timestamps: true });
 
 schema.plugin(tenantPlugin);
+schema.index({ tenantId: 1, email: 1 }, { unique: true });   // same email may exist once in EACH company
+schema.index({ email: 1 });
 schema.index({ tenantId: 1, employeeId: 1 }, { unique: true, sparse: true });
 
 schema.methods.permissions = function () {

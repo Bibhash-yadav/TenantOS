@@ -90,7 +90,7 @@ export function Portal() {
   return (
     <Page
       title="My Portal"
-      // subtitle={`${p.name} · ${p.designation?.name || ''} ${p.department?.name ? '· ' + p.department.name : ''}`}
+      subtitle={`${p.name} · ${p.designation?.name || ''} ${p.department?.name ? '· ' + p.department.name : ''}`}
       actions={
         <button
           className="btn-primary"

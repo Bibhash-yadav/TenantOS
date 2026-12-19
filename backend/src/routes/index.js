@@ -40,6 +40,7 @@ router.get('/health', async (_req, res) => {
   const sa = await M.User.exists({ role: 'super_admin' }).catch(() => null);
   res.json({ ok: true, db: require('mongoose').connection.readyState === 1, superAdminExists: !!sa, plans: await M.Plan.countDocuments().catch(() => 0) });
 });
+router.get('/platform-info', async (_req, res) => res.json(await require('../utils/platformConfig').publicInfo()));   // name, support email, maintenance flag (no secrets)
 router.get('/plans/public', async (_req, res) => res.json(await M.Plan.find({ active: true }).sort('price')));
 router.post('/auth/register-company', authLimiter, validate(auth.schemas.register), auth.registerCompany);
 router.post('/auth/register-company/verify', authLimiter, validate(auth.schemas.verifyRegistration), auth.verifyRegistration);
@@ -151,6 +152,9 @@ router.post('/onboarding/me/docs', plx.attachOnboardingDoc);
 router.patch('/onboarding/:id/docs/:docId', perm(P.EMPLOYEES_WRITE), plx.verifyOnboardingDoc);
 router.get('/employees/:id/letter', perm(P.EMPLOYEES_WRITE), plx.employeeLetter);
 router.patch('/onboarding/:id/items/:itemId', perm(P.EMPLOYEES_WRITE), emp.toggleOnboardingItem);
+router.patch('/onboarding/:id', perm(P.EMPLOYEES_WRITE), emp.updateOnboarding);
+router.post('/onboarding/:id/items', perm(P.EMPLOYEES_WRITE), emp.addOnboardingItem);
+router.delete('/onboarding/:id/items/:itemId', perm(P.EMPLOYEES_WRITE), emp.removeOnboardingItem);
 
 // -- Attendance
 router.use('/attendance', mod('attendance'));

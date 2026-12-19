@@ -4,6 +4,7 @@ const { verifyAccess } = require('../utils/tokens');
 const { als } = require('../context');
 const User = require('../models/User');
 const Tenant = require('../models/Tenant');
+const platformConfig = require('../utils/platformConfig');
 
 // Authenticates, verifies tenant membership/status/plan expiry, then runs the rest of the
 // request inside the tenant context so every query is auto-scoped.
@@ -19,6 +20,7 @@ exports.protect = asyncHandler(async (req, res, next) => {
   req.user = user;
   if (user.role === 'super_admin') return als.run({ tenantId: null }, next);
 
+  await platformConfig.assertNotInMaintenance(user);          // maintenance mode: only Super Admin gets through
   const tenant = await Tenant.findById(user.tenantId).populate('plan');
   if (!tenant) throw new ApiError(401, 'Company not found');
   if (tenant.status !== 'active') throw new ApiError(403, 'Company account is suspended. Contact support.');

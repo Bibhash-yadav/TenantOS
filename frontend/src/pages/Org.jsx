@@ -482,13 +482,18 @@ export function Employees() {
         [
           '_id',
           'employeeId',
-          'email',
           'role',
           'permissions',
           'tenantId'
         ].forEach((key) => delete body[key]);
 
+        // Protect the currently logged-in user's email.
+        if (form._id === user._id) {
+          delete body.email;
+        }
+
         await api.put(`/employees/${form._id}`, body);
+
         toast('Employee updated successfully');
       } else {
         const { data } = await api.post('/employees', body);
@@ -502,7 +507,7 @@ export function Employees() {
       }
 
       setForm(null);
-      load();
+      await load();
     } catch (error) {
       toast(errMsg(error), 'err');
     } finally {
@@ -683,7 +688,7 @@ export function Employees() {
       }
     >
       {/* DASHBOARD STATISTICS */}
-     <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <Stat
           label="Total employees"
           value={rows?.length ?? '—'}
@@ -964,15 +969,26 @@ export function Employees() {
                   />
                 </Field>
 
-                <Field label="Email address">
+                <Field
+                  label="Email address"
+                  hint={
+                    form._id
+                      ? form._id === user._id
+                        ? 'You cannot change your own login email.'
+                        : 'Changing this email updates the employee login email and signs them out.'
+                      : 'This email will be used for employee login.'
+                  }
+                >
                   <input
                     className="input"
                     type="email"
                     required
-                    disabled={!!form._id}
+                    disabled={form._id === user._id}
                     placeholder="employee@company.com"
-                    value={form.email}
-                    onChange={(event) => setForm({ ...form, email: event.target.value })}
+                    value={form.email || ''}
+                    onChange={(event) =>
+                      setForm({ ...form, email: event.target.value })
+                    }
                   />
                 </Field>
 
@@ -1457,9 +1473,8 @@ export function Onboarding() {
                           onChange={() => toggle(onboarding, item)}
                           className="h-4 w-4 shrink-0 accent-indigo-600"
                         />
-                        <span className={`min-w-0 flex-1 text-sm font-semibold ${
-                          item.done ? 'text-slate-400 line-through' : 'text-slate-700'
-                        }`}>
+                        <span className={`min-w-0 flex-1 text-sm font-semibold ${item.done ? 'text-slate-400 line-through' : 'text-slate-700'
+                          }`}>
                           {item.title}
                         </span>
                         <Icon
@@ -1562,13 +1577,11 @@ export function Roles() {
               {d.allPermissions.map((permission, index) => (
                 <tr
                   key={permission}
-                  className={`border-t border-slate-100 transition-colors hover:bg-indigo-50/30 ${
-                    index % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'
-                  }`}
+                  className={`border-t border-slate-100 transition-colors hover:bg-indigo-50/30 ${index % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'
+                    }`}
                 >
-                  <td className={`sticky left-0 z-10 border-r border-slate-100 px-4 py-3 text-left font-semibold text-slate-700 ${
-                    index % 2 === 0 ? 'bg-white' : 'bg-slate-50'
-                  }`}>
+                  <td className={`sticky left-0 z-10 border-r border-slate-100 px-4 py-3 text-left font-semibold text-slate-700 ${index % 2 === 0 ? 'bg-white' : 'bg-slate-50'
+                    }`}>
                     <span className="inline-flex items-center gap-2">
                       <Icon name="lock-keyhole" size={13} className="text-slate-300" />
                       {permission}

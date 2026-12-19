@@ -1,12 +1,13 @@
-
 import {
   createContext,
   useContext,
   useEffect,
   useState,
   useCallback,
-  useMemo
+  useMemo,
+  useRef
 } from 'react';
+import { EXTRA } from './i18n.extra.js';
 
 /* =========================================================
    LANGUAGE CONFIGURATION
@@ -733,6 +734,49 @@ const D = {
    TRANSLATION ENGINE
 ========================================================= */
 
+// Your dictionary (D) wins over the additional one (EXTRA). Lookups also work for different case ("pending" -> "Pending"),
+// "..." vs "…" and a trailing colon, so status words and labels coming from the server are covered too.
+const DICT = { hi: { ...EXTRA.hi, ...D.hi }, kn: { ...EXTRA.kn, ...D.kn } };
+const LOWER = {};
+const lookup = (lang, raw) => {
+  const dict = DICT[lang];
+  if (!dict || !raw) return undefined;
+  if (dict[raw] !== undefined) return dict[raw];
+  const idx = LOWER[lang] || (LOWER[lang] = Object.fromEntries(Object.entries(dict).map(([k, v]) => [k.toLowerCase(), v])));
+  const tries = [raw.toLowerCase()];
+  if (raw.endsWith('...')) tries.push(raw.slice(0, -3).toLowerCase() + '…');
+  if (raw.endsWith('…')) tries.push(raw.slice(0, -1).toLowerCase() + '...');
+  for (const k of tries) if (idx[k] !== undefined) return idx[k];
+  if (raw.endsWith(':')) { const base = lookup(lang, raw.slice(0, -1)); if (base !== undefined) return base + ':'; }
+  return patterns(lang, raw);
+};
+
+// Texts that contain a value ("Due Dec 19, 2026", "Held by Priya"). {1} is the captured value, itself translated/localised.
+const PATTERNS = [
+  { re: /^Due (.+)$/, hi: 'अंतिम तिथि {1}', kn: 'ಕೊನೆಯ ದಿನಾಂಕ {1}' },
+  { re: /^Overdue · (.+)$/, hi: 'विलंबित · {1}', kn: 'ತಡವಾಗಿದೆ · {1}' },
+  { re: /^From (.+)$/, hi: '{1} की ओर से', kn: '{1} ಅವರಿಂದ' },
+  { re: /^Held by (.+)$/, hi: '{1} के पास', kn: '{1} ಬಳಿ' },
+  { re: /^Welcome, (.+)$/, hi: 'स्वागत है, {1}', kn: 'ಸ್ವಾಗತ, {1}' },
+  { re: /^Submitted (.+)$/, hi: 'जमा किया {1}', kn: 'ಸಲ್ಲಿಸಲಾಗಿದೆ {1}' },
+  { re: /^Issued (.+)$/, hi: 'जारी {1}', kn: 'ವಿತರಿಸಲಾಗಿದೆ {1}' },
+  { re: /^(\d+) records?$/, hi: '{1} रिकॉर्ड', kn: '{1} ದಾಖಲೆಗಳು' },
+  { re: /^(\d+) \/ (\d+) completed$/, hi: '{1} / {2} पूर्ण', kn: '{1} / {2} ಪೂರ್ಣಗೊಂಡಿದೆ' },
+];
+const MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+const LOCALES = { hi: 'hi-IN', kn: 'kn-IN' };
+const patterns = (lang, raw) => {
+  const dm = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})$/.exec(raw);          // "Dec 19, 2026" -> localised date
+  if (dm && MONTHS[dm[1]] !== undefined && LOCALES[lang]) {
+    return new Intl.DateTimeFormat(LOCALES[lang], { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(+dm[3], MONTHS[dm[1]], +dm[2]));
+  }
+  for (const p of PATTERNS) {
+    const m = p.re.exec(raw);
+    if (m) return p[lang].replace(/\{(\d)\}/g, (_, i) => lookup(lang, m[+i]) ?? m[+i]);
+  }
+  return undefined;
+};
+
 const interpolate = (value, params) => {
   if (!params || typeof value !== 'string') return value;
 
@@ -744,9 +788,100 @@ const interpolate = (value, params) => {
 const translate = (lang, value, params) => {
   if (typeof value !== 'string') return value;
 
-  const translated = D[lang]?.[value] ?? value;
+  const translated = lookup(lang, value) ?? value;
   return interpolate(translated, params);
 };
+
+/* =========================================================
+   AUTOMATIC PAGE TRANSLATION
+   Translates every visible label, button, heading, table header, placeholder and tooltip on every page that exactly matches
+   a dictionary entry, so the whole website follows the selected language without editing each page. English restores the
+   original text. Text typed by users (inputs, textareas, anything inside [data-no-translate]) is never touched.
+========================================================= */
+
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'KBD', 'NOSCRIPT', 'SVG', 'TITLE']);
+const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+
+function skipped(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    if (SKIP_TAGS.has(n.tagName.toUpperCase()) || n.hasAttribute('data-no-translate') || n.isContentEditable) return true;
+  }
+  return false;
+}
+
+function startAutoTranslate(getLang) {
+  if (!isBrowser) return { stop: () => {}, rescan: () => {} };
+  const texts = new WeakMap();   // Text node  -> { orig, shown }
+  const attrs = new WeakMap();   // Element    -> { attr: { orig, shown } }
+  const pending = new Set();
+  let raf = 0;
+
+  const doText = (node) => {
+    const lang = getLang();
+    const rec = texts.get(node);
+    const cur = node.nodeValue;
+    const base = rec && cur === rec.shown ? rec.orig : cur;     // if React rewrote the node, treat the new value as the original
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(base);
+    const tr = lang === 'en' || !m[2] ? undefined : lookup(lang, m[2]);
+    if (tr === undefined) {
+      if (rec && cur === rec.shown) node.nodeValue = rec.orig;
+      texts.delete(node);
+      return;
+    }
+    const shown = m[1] + tr + m[3];
+    if (cur !== shown) node.nodeValue = shown;
+    texts.set(node, { orig: base, shown });
+  };
+
+  const doAttrs = (el) => {
+    const lang = getLang();
+    const recs = attrs.get(el) || {};
+    for (const a of ATTRS) {
+      if (!el.hasAttribute(a)) { delete recs[a]; continue; }
+      const cur = el.getAttribute(a);
+      const rec = recs[a];
+      const base = rec && cur === rec.shown ? rec.orig : cur;
+      const tr = lang === 'en' ? undefined : lookup(lang, base.trim());
+      if (tr === undefined) {
+        if (rec && cur === rec.shown) el.setAttribute(a, rec.orig);
+        delete recs[a];
+        continue;
+      }
+      if (cur !== tr) el.setAttribute(a, tr);
+      recs[a] = { orig: base, shown: tr };
+    }
+    attrs.set(el, recs);
+  };
+
+  const scan = (root) => {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!skipped(root.parentElement)) doText(root); return; }
+    if (root.nodeType !== 1 || skipped(root)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!skipped(n.parentElement)) doText(n);
+    const els = root.querySelectorAll('[placeholder],[title],[aria-label],[alt]');
+    els.forEach((el) => { if (!skipped(el)) doAttrs(el); });
+    if (root.matches?.('[placeholder],[title],[aria-label],[alt]')) doAttrs(root);
+  };
+
+  const flush = () => {
+    raf = 0;
+    const items = [...pending]; pending.clear();
+    items.forEach((n) => { if (n.isConnected) scan(n); });
+  };
+  const queue = (n) => { pending.add(n); if (!raf) raf = requestAnimationFrame(flush); };
+
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'childList') r.addedNodes.forEach((n) => queue(n));
+      else if (r.type === 'characterData') { const rec = texts.get(r.target); if (!rec || r.target.nodeValue !== rec.shown) queue(r.target); }
+      else if (r.type === 'attributes') queue(r.target);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  scan(document.body);
+  return { rescan: () => scan(document.body), stop: () => { observer.disconnect(); if (raf) cancelAnimationFrame(raf); } };
+}
 
 /* =========================================================
    CONTEXT
@@ -809,6 +944,12 @@ export function LangProvider({ children }) {
 
     return () => window.removeEventListener('storage', handleStorage);
   }, [lang]);
+
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const auto = useRef(null);
+  useEffect(() => { auto.current = startAutoTranslate(() => langRef.current); return () => auto.current?.stop(); }, []);
+  useEffect(() => { auto.current?.rescan(); }, [lang]);
 
   const value = useMemo(() => ({
     lang,

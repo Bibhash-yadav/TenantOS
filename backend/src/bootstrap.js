@@ -29,13 +29,19 @@ module.exports = async function bootstrap() {
     await PlatformSetting.create({ key: 'migration:multi-team', value: new Date().toISOString() });
     console.log(`[bootstrap] Multi-team migration: ${old.length} users updated`);
   }
+  // one-time migration: email used to be unique across the whole platform, so a person already in one company could not join another.
+  // It is now unique per company ({ tenantId, email }); remove the old global unique index.
+  if (!(await PlatformSetting.findOne({ key: 'migration:email-per-company' }))) {
+    try { await User.collection.dropIndex('email_1'); console.log('[bootstrap] Dropped old global unique email index'); }
+    catch (e) { if (!/index not found|ns not found/i.test(e.message)) console.warn('[bootstrap] Could not drop email_1 index:', e.message); }
+    try { await User.syncIndexes(); } catch (e) { console.warn('[bootstrap] syncIndexes:', e.message); }
+    await PlatformSetting.create({ key: 'migration:email-per-company', value: new Date().toISOString() });
+  }
   const email = process.env.SUPER_ADMIN_EMAIL.toLowerCase();
-  let sa = await User.findOne({ email }).select('+password');
+  let sa = await User.findOne({ email, role: 'super_admin' }).select('+password');
   if (!sa) {
     await User.create({ name: 'Platform Owner', email, password: await bcrypt.hash(process.env.SUPER_ADMIN_PASSWORD, 12), role: 'super_admin' });
     console.log(`[bootstrap] Super admin created: ${email}`);
-  } else if (sa.role !== 'super_admin') {
-    console.warn(`[bootstrap] ${email} exists but is not a super admin. Set SUPER_ADMIN_EMAIL to a different address.`);
   }
   console.log(`[bootstrap] Super admin login: ${email}`);
 };

@@ -21,57 +21,94 @@ export function AuthProvider({ children }) {
   const [unread, setUnread] = useState(0);
   const [lastNotification, setLast] = useState(null);
 
-  // Load authenticated user
+  // ------------------------------------------------------
+  // LOAD AUTHENTICATED USER
+  // ------------------------------------------------------
+
   const loadMe = useCallback(async () => {
     try {
       const { data } = await api.get('/auth/me');
+
       setUser(data);
       return data;
-    } catch {
-      tokens.clear();
-      setUser(null);
+    } catch (error) {
+      // Preserve session state during maintenance mode.
+      if (error?.response?.data?.maintenance) {
+        setUser(null);
+      } else {
+        tokens.clear();
+        setUser(null);
+      }
+
+      return null;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Initialize authentication
+  // ------------------------------------------------------
+  // INITIALIZE AUTHENTICATION
+  // ------------------------------------------------------
+
   useEffect(() => {
     if (tokens.access) {
       loadMe();
+    } else {
+      setLoading(false);
     }
   }, [loadMe]);
 
-  // Notifications and Socket connection
+  // ------------------------------------------------------
+  // NOTIFICATIONS AND SOCKET CONNECTION
+  // ------------------------------------------------------
+
   useEffect(() => {
     if (!user) return;
 
     api.get('/notifications')
-      .then((r) => setUnread(r.data.unread))
+      .then((response) => {
+        setUnread(response.data.unread ?? 0);
+      })
       .catch(() => {});
 
-    connectSocket(tokens.access, (n) => {
-      setUnread((u) => u + 1);
-      setLast(n);
+    connectSocket(tokens.access, (notification) => {
+      setUnread((count) => count + 1);
+      setLast(notification);
     });
 
     return disconnectSocket;
   }, [user?._id]);
 
-  // Login
-  const login = async (email, password) => {
+  // ------------------------------------------------------
+  // LOGIN
+  // Supports multiple companies under one email account.
+  // ------------------------------------------------------
+
+  const login = async (email, password, tenantCode) => {
     const { data } = await api.post('/auth/login', {
       email,
-      password
+      password,
+      ...(tenantCode ? { tenantCode } : {})
     });
 
+    // Return company selection data when multiple
+    // company accounts are available.
+    if (data.chooseCompany) {
+      return data;
+    }
+
     tokens.set(data.accessToken, data.refreshToken);
+
     setUser(data.user);
+    setLoading(false);
 
     return data.user;
   };
 
-  // Logout
+  // ------------------------------------------------------
+  // LOGOUT
+  // ------------------------------------------------------
+
   const logout = async () => {
     try {
       await api.post('/auth/logout', {
@@ -79,21 +116,38 @@ export function AuthProvider({ children }) {
       });
     } catch {}
 
+    disconnectSocket();
     tokens.clear();
+
     setUser(null);
+    setUnread(0);
+    setLast(null);
+    setLoading(false);
   };
 
-  // Permissions
-  const can = (perm) =>
-    !!user && (user.permissions || []).includes(perm);
+  // ------------------------------------------------------
+  // PERMISSION CHECK
+  // ------------------------------------------------------
 
-  // Core modules are never plan-gated
+  const can = (permission) =>
+    !!user &&
+    (user.permissions || []).includes(permission);
+
+  // ------------------------------------------------------
+  // SUBSCRIPTION MODULE ACCESS
+  // Core modules are never plan-gated.
+  // ------------------------------------------------------
+
   const CORE = ['tasks', 'teams'];
 
-  const hasModule = (m) =>
+  const hasModule = (module) =>
     user?.role === 'super_admin' ||
-    CORE.includes(m) ||
-    (user?.tenant?.plan?.modules || []).includes(m);
+    CORE.includes(module) ||
+    (user?.tenant?.plan?.modules || []).includes(module);
+
+  // ------------------------------------------------------
+  // AUTH CONTEXT
+  // ------------------------------------------------------
 
   return (
     <Ctx.Provider

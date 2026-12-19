@@ -94,15 +94,600 @@ exports.verifyOnboardingDoc = asyncHandler(async (req, res) => {
   d.verified = !!req.body.verified; d.verifiedBy = req.user._id; d.note = req.body.note; await o.save();
   notify(o.user, { title: d.verified ? 'Document verified' : 'Document needs attention', message: d.title + (d.note ? `: ${d.note}` : ''), type: 'onboarding', link: '/onboarding' }); audit(req, 'verify_doc', 'Onboarding', o._id); res.json(o);
 });
+
 const letterPdf = (tenant, kind, d) => {
-  const L = (y, s, o = {}) => ({ t: 'text', x: 60, y, s, size: 11, ...o });
-  const lines = kind === 'offer'
-    ? [`Dear ${d.name},`, '', `We are pleased to offer you the position of ${d.designation || 'the role discussed'} at ${tenant.name}.`, d.salary ? `Your annual CTC will be ${d.currency} ${Number(d.salary).toLocaleString()}.` : '', d.joiningDate ? `Your expected date of joining is ${new Date(d.joiningDate).toDateString()}.` : '', '', 'This offer is subject to verification of your documents and references.', 'Please sign and return a copy of this letter to confirm your acceptance.', '', 'We look forward to welcoming you.']
-    : [`Dear ${d.name},`, '', `With reference to your acceptance, you are appointed as ${d.designation || 'Employee'} at ${tenant.name} with effect from ${d.joiningDate ? new Date(d.joiningDate).toDateString() : 'your date of joining'}.`, d.salary ? `Your monthly basic salary will be ${d.currency} ${Number(d.salary).toLocaleString()} plus applicable allowances.` : '', 'You will be governed by the company policies as amended from time to time.', 'Either party may terminate employment by serving the notice period stated in company policy.', '', 'Please sign the duplicate copy as acceptance of these terms.'];
-  const ops = [{ t: 'rect', x: 0, y: 780, w: 595, h: 62, fill: [0.15, 0.2, 0.5] }, { t: 'text', x: 60, y: 803, s: tenant.name, size: 18, bold: true, color: [1, 1, 1] }, L(740, `Date: ${new Date().toDateString()}`), L(700, kind === 'offer' ? 'OFFER LETTER' : 'APPOINTMENT LETTER', { size: 15, bold: true })];
-  let y = 660; lines.forEach((s) => { ops.push(L(y, s)); y -= 20; }); ops.push(L(y - 40, 'Authorised signatory'), L(y - 56, tenant.name, { bold: true }));
+  const PAGE_W = 595;
+  const PAGE_H = 842;
+
+  const LEFT = 55;
+  const RIGHT = 540;
+  const CONTENT_W = RIGHT - LEFT;
+  const BODY_W = 435;
+
+  const C = {
+    navy: [0.10, 0.14, 0.30],
+    navyLight: [0.15, 0.21, 0.43],
+    blue: [0.30, 0.38, 0.86],
+    blueLight: [0.91, 0.93, 1.00],
+    background: [0.97, 0.98, 1.00],
+    border: [0.87, 0.89, 0.94],
+    text: [0.16, 0.19, 0.27],
+    muted: [0.43, 0.47, 0.56],
+    white: [1, 1, 1],
+    green: [0.12, 0.48, 0.34]
+  };
+
+  const company = String(tenant?.name || 'TenantOS');
+  const name = String(d?.name || 'Employee');
+  const designation = String(d?.designation || 'Employee');
+  const currency = String(d?.currency || 'INR');
+  const isOffer = kind === 'offer';
+
+  const safeDate = (value) => {
+    if (!value) return 'To be confirmed';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'To be confirmed';
+    }
+
+    return date.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  };
+
+  const today = safeDate(new Date());
+  const joiningDate = safeDate(d?.joiningDate);
+
+  const salary = Number(d?.salary);
+
+  const salaryText =
+    Number.isFinite(salary) && salary > 0
+      ? `${currency} ${salary.toLocaleString('en-IN')}`
+      : '';
+
+  const salaryLabel = isOffer
+    ? 'ANNUAL CTC'
+    : 'MONTHLY BASIC SALARY';
+
+  const ops = [];
+
+  // -------------------------------------------------------
+  // DRAWING HELPERS
+  // -------------------------------------------------------
+
+  const text = (x, y, value, options = {}) => {
+    if (value === undefined || value === null || value === '') return;
+
+    ops.push({
+      t: 'text',
+      x,
+      y,
+      s: String(value),
+      size: 10,
+      color: C.text,
+      ...options
+    });
+  };
+
+  const rect = (x, y, w, h, fill, stroke) => {
+    ops.push({
+      t: 'rect',
+      x,
+      y,
+      w,
+      h,
+      ...(fill ? { fill } : {}),
+      ...(stroke ? { stroke, lineWidth: 0.7 } : {})
+    });
+  };
+
+  const line = (x1, y1, x2, y2, color = C.border, width = 0.8) => {
+    ops.push({
+      t: 'line',
+      x1,
+      y1,
+      x2,
+      y2,
+      w: width,
+      color
+    });
+  };
+
+  const label = (x, y, value, maxWidth = 200) => {
+    text(x, y, value, {
+      size: 7.5,
+      bold: true,
+      color: C.muted,
+      maxWidth
+    });
+  };
+
+  // -------------------------------------------------------
+  // TEXT HEIGHT ESTIMATION
+  // -------------------------------------------------------
+
+  const estimateLines = (value, size, maxWidth) => {
+    const paragraphs = String(value ?? '').split('\n');
+    let total = 0;
+
+    for (const paragraph of paragraphs) {
+      if (!paragraph.trim()) {
+        total++;
+        continue;
+      }
+
+      const words = paragraph.trim().split(/\s+/);
+      let current = '';
+      let count = 0;
+
+      for (const word of words) {
+        const candidate = current
+          ? `${current} ${word}`
+          : word;
+
+        // Conservative estimate to leave enough vertical space.
+        const estimatedWidth = candidate.length * size * 0.62;
+
+        if (current && estimatedWidth > maxWidth) {
+          count++;
+          current = word;
+        } else {
+          current = candidate;
+        }
+
+        // Account for unusually long words.
+        if (!current.includes(' ') && current.length * size * 0.62 > maxWidth) {
+          count += Math.max(
+            0,
+            Math.ceil((current.length * size * 0.62) / maxWidth) - 1
+          );
+          current = '';
+        }
+      }
+
+      if (current) count++;
+
+      total += Math.max(1, count);
+    }
+
+    return Math.max(1, total);
+  };
+
+  const addParagraph = (
+    value,
+    y,
+    {
+      size = 10,
+      bold = false,
+      color = C.text,
+      maxWidth = BODY_W,
+      lineHeight = 15,
+      gap = 10
+    } = {}
+  ) => {
+    const content = String(value ?? '');
+
+    if (!content.trim()) return y - gap;
+
+    const lines = estimateLines(content, size, maxWidth);
+
+    text(LEFT, y, content, {
+      size,
+      bold,
+      color,
+      maxWidth,
+      lineHeight
+    });
+
+    return y - (lines * lineHeight) - gap;
+  };
+
+  // -------------------------------------------------------
+  // TOP HEADER
+  // -------------------------------------------------------
+
+  rect(0, 770, PAGE_W, 72, C.navy);
+
+  // Decorative accent.
+  rect(0, 770, 7, 72, C.blue);
+
+  text(LEFT, 811, company, {
+    size: 19,
+    bold: true,
+    color: C.white,
+    maxWidth: 310,
+    lineHeight: 23
+  });
+
+  text(LEFT, 790, 'PEOPLE & HUMAN RESOURCES', {
+    size: 7.5,
+    bold: true,
+    color: [0.78, 0.82, 0.96],
+    maxWidth: 300
+  });
+
+  text(RIGHT, 810, 'OFFICIAL DOCUMENT', {
+    size: 7,
+    bold: true,
+    color: C.white,
+    align: 'right',
+    maxWidth: 150
+  });
+
+  text(RIGHT, 791, 'HUMAN RESOURCES DEPARTMENT', {
+    size: 6.5,
+    color: [0.78, 0.82, 0.96],
+    align: 'right',
+    maxWidth: 180
+  });
+
+  // -------------------------------------------------------
+  // DOCUMENT HEADING
+  // -------------------------------------------------------
+
+  let y = 727;
+
+  text(LEFT, y, isOffer ? 'OFFER LETTER' : 'APPOINTMENT LETTER', {
+    size: 19,
+    bold: true,
+    color: C.navy,
+    maxWidth: 430
+  });
+
+  y -= 20;
+
+  text(
+    LEFT,
+    y,
+    isOffer
+      ? 'Employment offer and terms of engagement'
+      : 'Confirmation of employment and appointment',
+    {
+      size: 9,
+      color: C.muted,
+      maxWidth: BODY_W
+    }
+  );
+
+  // Small document status label.
+  rect(RIGHT - 112, 701, 112, 23, C.blueLight);
+
+  text(RIGHT - 103, 710, isOffer ? 'EMPLOYMENT OFFER' : 'APPOINTMENT', {
+    size: 7,
+    bold: true,
+    color: C.blue,
+    maxWidth: 95
+  });
+
+  y -= 28;
+
+  line(LEFT, y, RIGHT, y, C.blue, 1.3);
+
+  y -= 25;
+
+  // -------------------------------------------------------
+  // DATE INFORMATION
+  // -------------------------------------------------------
+
+  label(LEFT, y, 'ISSUE DATE');
+
+  label(330, y, 'DOCUMENT CATEGORY');
+
+  text(LEFT, y - 17, today, {
+    size: 9.5,
+    bold: true,
+    color: C.navy,
+    maxWidth: 220
+  });
+
+  text(330, y - 17, isOffer ? 'Employment Offer' : 'Appointment Letter', {
+    size: 9.5,
+    bold: true,
+    color: C.navy,
+    maxWidth: 200
+  });
+
+  y -= 49;
+
+  // -------------------------------------------------------
+  // EMPLOYEE INFORMATION CARD
+  // -------------------------------------------------------
+
+  rect(LEFT, y - 62, CONTENT_W, 70, C.background, C.border);
+
+  // Accent strip.
+  rect(LEFT, y - 62, 4, 70, C.blue);
+
+  label(LEFT + 16, y - 12, 'EMPLOYEE / CANDIDATE');
+
+  text(LEFT + 16, y - 31, name, {
+    size: 12,
+    bold: true,
+    color: C.navy,
+    maxWidth: 260,
+    lineHeight: 14
+  });
+
+  text(LEFT + 16, y - 49, designation, {
+    size: 9,
+    color: C.muted,
+    maxWidth: 260,
+    lineHeight: 11
+  });
+
+  // Right-side role indicator.
+  line(355, y - 10, 355, y - 52, C.border);
+
+  label(373, y - 19, 'POSITION');
+
+  text(373, y - 38, designation, {
+    size: 9,
+    bold: true,
+    color: C.navy,
+    maxWidth: 145,
+    lineHeight: 12
+  });
+
+  y -= 86;
+
+  // -------------------------------------------------------
+  // COMPENSATION AND JOINING DETAILS
+  // -------------------------------------------------------
+
+  const hasSalary = Boolean(salaryText);
+  const hasJoiningDate = Boolean(d?.joiningDate);
+
+  if (hasSalary || hasJoiningDate) {
+    const cardY = y - 53;
+
+    const cardWidth = hasSalary && hasJoiningDate
+      ? (CONTENT_W - 12) / 2
+      : CONTENT_W;
+
+    if (hasSalary) {
+      rect(LEFT, cardY, cardWidth, 53, C.blueLight, C.border);
+
+      label(LEFT + 13, cardY + 37, salaryLabel, cardWidth - 25);
+
+      text(LEFT + 13, cardY + 16, salaryText, {
+        size: 11,
+        bold: true,
+        color: C.navy,
+        maxWidth: cardWidth - 25
+      });
+    }
+
+    if (hasJoiningDate) {
+      const x = hasSalary ? LEFT + cardWidth + 12 : LEFT;
+
+      rect(x, cardY, cardWidth, 53, C.background, C.border);
+
+      label(x + 13, cardY + 37, 'JOINING DATE', cardWidth - 25);
+
+      text(x + 13, cardY + 16, joiningDate, {
+        size: 10,
+        bold: true,
+        color: C.navy,
+        maxWidth: cardWidth - 25
+      });
+    }
+
+    y -= 70;
+  }
+
+  // -------------------------------------------------------
+  // LETTER BODY
+  // -------------------------------------------------------
+
+  y = addParagraph(`Dear ${name},`, y, {
+    size: 10.5,
+    bold: true,
+    color: C.navy,
+    gap: 13
+  });
+
+  if (isOffer) {
+    y = addParagraph(
+      `We are pleased to offer you the position of ${designation} at ${company}. We look forward to having you join our team and contribute to the organisation.`,
+      y
+    );
+
+    if (salaryText) {
+      y = addParagraph(
+        `Your proposed annual Cost to Company (CTC) will be ${salaryText}.`,
+        y
+      );
+    }
+
+    if (d?.joiningDate) {
+      y = addParagraph(
+        `Your expected date of joining is ${joiningDate}.`,
+        y
+      );
+    }
+
+    y = addParagraph(
+      'This offer is subject to verification of your documents, qualifications and references, as applicable.',
+      y
+    );
+
+    y = addParagraph(
+      'Please sign and return a copy of this letter to confirm your acceptance of the offer and its terms.',
+      y
+    );
+
+    y = addParagraph(
+      'We look forward to welcoming you to our organisation.',
+      y
+    );
+  } else {
+    y = addParagraph(
+      `With reference to your acceptance, we are pleased to appoint you as ${designation} at ${company}, effective from ${joiningDate}.`,
+      y
+    );
+
+    if (salaryText) {
+      y = addParagraph(
+        `Your monthly basic salary will be ${salaryText}, plus applicable allowances and other benefits as per company policy.`,
+        y
+      );
+    }
+
+    y = addParagraph(
+      'Your employment will be governed by the rules, regulations and policies of the company, as amended from time to time.',
+      y
+    );
+
+    y = addParagraph(
+      'Either party may terminate the employment by serving the applicable notice period in accordance with company policy.',
+      y
+    );
+
+    y = addParagraph(
+      'You are expected to maintain professional conduct, protect confidential company information and fulfil the responsibilities associated with your position.',
+      y
+    );
+
+    y = addParagraph(
+      'Please sign the duplicate copy of this letter as confirmation of your acceptance of the above terms and conditions.',
+      y
+    );
+  }
+
+  // -------------------------------------------------------
+  // CLOSING
+  // -------------------------------------------------------
+
+  y -= 2;
+
+  y = addParagraph(
+    'We wish you success and look forward to a productive association.',
+    y,
+    {
+      size: 9.5,
+      color: C.text,
+      gap: 12
+    }
+  );
+
+  // -------------------------------------------------------
+  // SIGNATURE SECTION
+  // -------------------------------------------------------
+
+  // Keep the signature area above the footer.
+  const signatureTop = Math.max(y - 12, 170);
+  const signatureLineY = signatureTop - 38;
+
+  text(LEFT, signatureTop, 'Sincerely,', {
+    size: 9.5,
+    color: C.text
+  });
+
+  line(LEFT, signatureLineY, LEFT + 170, signatureLineY, C.muted, 0.9);
+
+  text(LEFT, signatureLineY - 17, 'Authorised Signatory', {
+    size: 9,
+    bold: true,
+    color: C.navy
+  });
+
+  text(LEFT, signatureLineY - 32, company, {
+    size: 8.5,
+    color: C.muted,
+    maxWidth: 220
+  });
+
+  // -------------------------------------------------------
+  // EMPLOYEE ACCEPTANCE CARD
+  // -------------------------------------------------------
+
+  const acceptanceX = 330;
+  const acceptanceY = signatureLineY - 47;
+  const acceptanceW = RIGHT - acceptanceX;
+
+  rect(
+    acceptanceX,
+    acceptanceY,
+    acceptanceW,
+    83,
+    C.background,
+    C.border
+  );
+
+  rect(acceptanceX, acceptanceY + 78, acceptanceW, 5, C.blue);
+
+  text(acceptanceX + 13, acceptanceY + 62, 'EMPLOYEE ACCEPTANCE', {
+    size: 7.5,
+    bold: true,
+    color: C.navy,
+    maxWidth: acceptanceW - 25
+  });
+
+  text(acceptanceX + 13, acceptanceY + 42, 'Signature:', {
+    size: 8,
+    color: C.text
+  });
+
+  line(
+    acceptanceX + 65,
+    acceptanceY + 40,
+    acceptanceX + acceptanceW - 13,
+    acceptanceY + 40,
+    C.muted
+  );
+
+  text(acceptanceX + 13, acceptanceY + 20, 'Date:', {
+    size: 8,
+    color: C.text
+  });
+
+  line(
+    acceptanceX + 40,
+    acceptanceY + 18,
+    acceptanceX + acceptanceW - 13,
+    acceptanceY + 18,
+    C.muted
+  );
+
+  // -------------------------------------------------------
+  // FOOTER
+  // -------------------------------------------------------
+
+  line(LEFT, 65, RIGHT, 65, C.border, 0.8);
+
+  text(LEFT, 48, company, {
+    size: 8,
+    bold: true,
+    color: C.navy,
+    maxWidth: 250
+  });
+
+  text(RIGHT, 48, 'Confidential | Human Resources', {
+    size: 7.5,
+    color: C.muted,
+    align: 'right',
+    maxWidth: 210
+  });
+
+  text(
+    PAGE_W / 2,
+    28,
+    'This document is generated electronically by TenantOS.',
+    {
+      size: 7,
+      color: C.muted,
+      align: 'center',
+      maxWidth: 400
+    }
+  );
+
   return buildPdf([ops]);
 };
+
 exports.saveOffer = asyncHandler(async (req, res) => {
   const c = await M.Candidate.findById(req.params.id); if (!c) throw new ApiError(404, 'Candidate not found');
   c.offer = { salary: +req.body.salary || undefined, joiningDate: req.body.joiningDate || undefined, designation: req.body.designation, issuedAt: new Date(), status: 'issued' }; await c.save(); audit(req, 'issue_offer', 'Candidate', c._id); res.json(c);

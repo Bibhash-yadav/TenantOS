@@ -13,6 +13,6 @@ exports.errorHandler = (err, req, res, _next) => {
   else if (err.code === 11000) { status = 409; message = `Duplicate value: ${Object.keys(err.keyValue || {}).join(', ')}`; }
   else if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') { status = 401; message = 'Invalid or expired token'; }
   else if (err.message === 'Cross-tenant write blocked') { status = 403; }
-  if (status >= 500) console.error(err);
-  res.status(status).json({ message: status >= 500 && process.env.NODE_ENV === 'production' ? 'Server error' : message, details });
+  if (status >= 500 && !err.maintenance) console.error(err);
+  res.status(status).json({ message: status >= 500 && !err.maintenance && process.env.NODE_ENV === 'production' ? 'Server error' : message, details, ...(err.maintenance ? { maintenance: true } : {}) });
 };

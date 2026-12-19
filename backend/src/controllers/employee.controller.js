@@ -27,6 +27,8 @@ exports.schemas = {
     extraPermissions: z.array(z.string()).optional(),
   }),
 };
+const emailGuard = require('../utils/emailGuard');
+const { getTenantId } = require('../context');
 const WRITABLE = ['name', 'phone', 'gender', 'dob', 'address', 'joiningDate', 'department', 'designation', 'team', 'reportingManager', 'status', 'emergencyContact'];
 
 async function assertEmployeeLimit(req) {
@@ -72,7 +74,9 @@ exports.create = asyncHandler(async (req, res) => {
     const v = canAssignRole(facts(req.user), { id: 'new', role: 'employee', tenantId: req.user.tenantId }, body.role, req.user.can(P.ROLES_MANAGE));
     if (!v.allowed) throw new ApiError(403, v.reason);
   }
-  if (await User.findOne({ email: body.email.toLowerCase() })) throw new ApiError(409, 'Email already in use');
+  const existing = await User.findOne({ email: body.email.toLowerCase() });
+  if (existing) throw new ApiError(409, existing.status === 'resigned' ? 'This person resigned from your company earlier. Open their record and set the status back to Active to re-hire them.' : 'This email already has an account in your company');
+  await emailGuard.assertEmailAvailable(body.email, { tenantId: getTenantId() });   // not active in any other company
   const pw = tempPassword();
   const n = await Counter.next(`${req.tenant._id}:employee`);
   const user = await User.create({ ...body, password: await bcrypt.hash(pw, 12), mustChangePassword: true, employeeId: `EMP-${String(n).padStart(4, '0')}`, joiningDate: body.joiningDate || new Date() });
@@ -92,13 +96,27 @@ exports.update = asyncHandler(async (req, res) => {
   const body = {};
   WRITABLE.forEach((k) => { if (req.body[k] !== undefined) body[k] = req.body[k] === '' ? undefined : req.body[k]; });
   if (isSelf) { delete body.status; }
+  if (body.status && body.status !== 'resigned' && u.status === 'resigned') await emailGuard.assertEmailAvailable(u.email, { tenantId: getTenantId(), excludeUserId: u._id });   // re-hire only if the email is not now used elsewhere
+  // Email (= the login id) can be changed by someone who manages this employee. It must stay unique inside this company.
+  let emailChange;
+  if (req.body.email !== undefined) {
+    const email = String(req.body.email).trim().toLowerCase();
+    if (email !== u.email) {
+      if (isSelf) throw new ApiError(400, 'You cannot change your own login email here. Ask another admin.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, 'Enter a valid email address');
+      if (await User.findOne({ email, _id: { $ne: u._id } })) throw new ApiError(409, 'This email already has an account in your company');
+      await emailGuard.assertEmailAvailable(email, { tenantId: getTenantId(), excludeUserId: u._id });
+      emailChange = { from: u.email, to: email }; body.email = email; u.tokenVersion += 1;     // old sessions end; they sign in with the new email
+    }
+  }
   if (body.reportingManager) await assertNoCycle(u._id, body.reportingManager);
   if (body.team) { const tm = await Team.findById(body.team); if (!tm) throw new ApiError(400, 'Team not found in your company'); }
   if (body.status && body.status !== 'active') { if (String(u._id) === String(req.user._id)) throw new ApiError(400, 'You cannot deactivate yourself'); u.tokenVersion += 1; }
   const joinId = body.team; delete body.team;           // choosing a team here ADDS the employee to it (multi-team)
   u.set(body); await u.save();
   if (joinId && !hadTeams.includes(String(joinId))) { await joinTeam([u._id], joinId); await teamCtl.recordMembershipChange(req, u, null, joinId); }
-  audit(req, 'update', 'Employee', u._id, Object.keys(body));
+  audit(req, 'update', 'Employee', u._id, emailChange ? { fields: Object.keys(body), email: emailChange } : Object.keys(body));
+  if (emailChange) notify(u._id, { title: 'Login email changed', message: `Your login email is now ${emailChange.to}. Please sign in again with it.`, type: 'employee' });
   res.json((await User.findById(u._id).populate(POP)).toSafe());
 });
 
@@ -151,7 +169,38 @@ exports.orgTree = asyncHandler(async (req, res) => {
   res.json(roots);
 });
 
-exports.onboarding = asyncHandler(async (req, res) => res.json(await Onboarding.find().populate('user', 'name employeeId joiningDate').sort('-createdAt')));
+// Anyone created before onboarding existed (or by another path, e.g. the company's first admin) gets a record on demand.
+const newOnboarding = (user, tenantName) => ({ user: user._id, items: defaults.onboardingChecklist.map((title) => ({ title })), joiningInstructions: `Welcome to ${tenantName || 'the team'}! Log in with your email and the temporary password, then change it.` });
+async function backfillOnboarding(req) {
+  const have = new Set((await Onboarding.find().select('user').lean()).map((o) => String(o.user)));
+  const missing = (await User.find({ status: 'active' }).select('_id')).filter((u) => !have.has(String(u._id)));
+  if (missing.length) { try { await Onboarding.insertMany(missing.map((u) => newOnboarding(u, req.tenant?.name)), { ordered: false }); } catch (e) { if (e.code !== 11000 && !e.writeErrors) throw e; } }
+}
+exports.onboarding = asyncHandler(async (req, res) => { await backfillOnboarding(req); res.json(await Onboarding.find().populate('user', 'name employeeId joiningDate').sort('-createdAt')); });
+
+// HR updates the joining details of one employee: joining date, welcome/joining instructions, overall status.
+exports.updateOnboarding = asyncHandler(async (req, res) => {
+  const o = await Onboarding.findById(req.params.id).populate('user'); if (!o) throw new ApiError(404, 'Not found');
+  assertManage(req.user, o.user);
+  const { joiningInstructions, status, joiningDate } = req.body;
+  if (joiningInstructions !== undefined) o.joiningInstructions = String(joiningInstructions).slice(0, 2000);
+  if (status !== undefined) { if (!['in_progress', 'completed'].includes(status)) throw new ApiError(400, 'Invalid status'); o.status = status; }
+  if (joiningDate) { const d = new Date(joiningDate); if (isNaN(d)) throw new ApiError(400, 'Invalid joining date'); o.user.joiningDate = d; await o.user.save(); }
+  await o.save(); notify(o.user._id, { title: 'Joining details updated', message: 'HR updated your joining details.', type: 'onboarding', link: '/joining' });
+  audit(req, 'update', 'Onboarding', o._id, { joiningInstructions: joiningInstructions !== undefined, status, joiningDate });
+  res.json(await Onboarding.findById(o._id).populate('user', 'name employeeId joiningDate'));
+});
+exports.addOnboardingItem = asyncHandler(async (req, res) => {
+  const title = String(req.body.title || '').trim(); if (!title) throw new ApiError(400, 'Task title is required');
+  const o = await Onboarding.findById(req.params.id); if (!o) throw new ApiError(404, 'Not found');
+  o.items.push({ title: title.slice(0, 200) }); o.status = 'in_progress'; await o.save(); audit(req, 'add_item', 'Onboarding', o._id, { title });
+  res.status(201).json(o);
+});
+exports.removeOnboardingItem = asyncHandler(async (req, res) => {
+  const o = await Onboarding.findById(req.params.id); if (!o) throw new ApiError(404, 'Not found');
+  const it = o.items.id(req.params.itemId); if (!it) throw new ApiError(404, 'Item not found');
+  it.deleteOne(); await o.save(); audit(req, 'remove_item', 'Onboarding', o._id); res.json(o);
+});
 exports.toggleOnboardingItem = asyncHandler(async (req, res) => {
   const o = await Onboarding.findById(req.params.id);
   if (!o) throw new ApiError(404, 'Not found');
@@ -161,4 +210,8 @@ exports.toggleOnboardingItem = asyncHandler(async (req, res) => {
   o.status = o.items.every((i) => i.done) ? 'completed' : 'in_progress';
   await o.save(); res.json(o);
 });
-exports.myOnboarding = asyncHandler(async (req, res) => res.json(await Onboarding.findOne({ user: req.user._id })));
+exports.myOnboarding = asyncHandler(async (req, res) => {
+  let o = await Onboarding.findOne({ user: req.user._id });
+  if (!o) o = await Onboarding.create(newOnboarding(req.user, req.tenant?.name));
+  res.json(o);
+});

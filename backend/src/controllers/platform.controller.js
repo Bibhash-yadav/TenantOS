@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const { z } = require('zod');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
+const platformConfig = require('../utils/platformConfig');
 const { Tenant, User, Plan, Invoice, SupportTicket, AuditLog, PlatformSetting, Session, Counter, Designation, Department, LeaveType } = require('../models');
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +26,7 @@ exports.listTenants = asyncHandler(async (req, res) => {
 });
 exports.createTenant = asyncHandler(async (req, res) => {
   const { name, email, adminName, planId, phone } = z.object({ name: z.string().min(2), email: z.string().email(), adminName: z.string().min(2), planId: z.string().optional(), phone: z.string().optional() }).parse(req.body);
-  if (await User.findOne({ email: email.toLowerCase() })) throw new ApiError(409, 'Email already registered');
+  await require('../utils/emailGuard').assertEmailAvailable(email);   // one company at a time
   const plan = planId ? await Plan.findById(planId) : await Plan.findOne({ name: 'Free' });
   const t = await Tenant.create({ tenantCode: `TEN${String(await Counter.next('tenant')).padStart(3, '0')}`, name, email, phone, plan: plan?._id, planExpiresAt: new Date(Date.now() + (plan?.price ? plan.durationDays : 3650) * 864e5) });
   const pw = tempPassword();
@@ -128,11 +129,25 @@ exports.audit = asyncHandler(async (req, res) => {
   const [data, total] = await Promise.all([AuditLog.find(f).populate('tenantId', 'name').sort('-createdAt').skip((page - 1) * limit).limit(limit), AuditLog.countDocuments(f)]);
   res.json({ data, total, page, pages: Math.ceil(total / limit) });
 });
-exports.settings = asyncHandler(async (req, res) => res.json(Object.fromEntries((await PlatformSetting.find()).map((s) => [s.key, s.value]))));
+exports.settings = asyncHandler(async (req, res) => res.json(Object.fromEntries((await PlatformSetting.find({ key: { $in: Object.keys(SETTING_RULES) } })).map((s) => [s.key, s.value]))));
+const SETTING_RULES = {
+  platformName: (v) => { v = String(v ?? '').trim(); if (v.length < 2 || v.length > 60) throw new ApiError(400, 'Platform name must be 2-60 characters'); return v; },
+  supportEmail: (v) => { v = String(v ?? '').trim(); if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new ApiError(400, 'Support email is not a valid email address'); return v; },
+  paymentInstructions: (v) => String(v ?? '').slice(0, 2000),
+  maintenanceMode: (v) => v === true || v === 'true',
+  maintenanceMessage: (v) => String(v ?? '').trim().slice(0, 300),
+};
 exports.saveSettings = asyncHandler(async (req, res) => {
-  for (const [k, v] of Object.entries(req.body)) await PlatformSetting.updateOne({ key: k }, { value: v }, { upsert: true });
-  audit(req, 'update', 'PlatformSettings', null, Object.keys(req.body)); res.json({ message: 'Saved' });
+  const changed = [];
+  for (const [k, rule] of Object.entries(SETTING_RULES)) {     // only known keys are accepted; internal keys (migration:*) can never be overwritten from here
+    if (!(k in req.body)) continue;
+    await PlatformSetting.updateOne({ key: k }, { value: rule(req.body[k]) }, { upsert: true }); changed.push(k);
+  }
+  platformConfig.invalidate();
+  audit(req, 'update', 'PlatformSettings', null, { keys: changed, ...(changed.includes('maintenanceMode') ? { maintenanceMode: rule_bool(req.body.maintenanceMode) } : {}) });
+  res.json({ message: 'Saved' });
 });
+const rule_bool = (v) => v === true || v === 'true';
 // Support tickets (all tenants)
 exports.tickets = asyncHandler(async (req, res) => res.json(await SupportTicket.find(req.query.status ? { status: req.query.status } : {}).populate('tenantId', 'name tenantCode').populate('createdBy', 'name').sort('-createdAt')));
 exports.ticketReply = asyncHandler(async (req, res) => {
