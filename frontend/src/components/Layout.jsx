@@ -1,4 +1,3 @@
-
 import {
   NavLink,
   Link,
@@ -289,6 +288,16 @@ export default function Layout() {
 
   const sa = user.role === 'super_admin';
 
+  /* Notifications page state */
+
+  const onNotifications = loc.pathname === '/notifications';
+
+  const closeNotifications = () => {
+    // Go back to the previous page; fall back to Dashboard
+    if (window.history.length > 1) nav(-1);
+    else nav('/');
+  };
+
   const sections = buildNav({
     user,
     can,
@@ -342,19 +351,23 @@ export default function Layout() {
     setOpen(false);
   }, [loc.pathname]);
 
-  /* Escape key support */
+  /* Escape key support (closes sidebar, or notifications page) */
 
   useEffect(() => {
     const handleKey = (event) => {
       if (event.key === 'Escape') {
-        setOpen(false);
+        if (open) {
+          setOpen(false);
+        } else if (onNotifications && !pal) {
+          closeNotifications();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKey);
 
     return () => window.removeEventListener('keydown', handleKey);
-  }, []);
+  }, [open, onNotifications, pal]);
 
   /* Prevent background scrolling on mobile */
 
@@ -812,40 +825,75 @@ export default function Layout() {
               </kbd>
             </button>
 
-            {/* Notifications */}
+            {/* Notifications: bell normally, cross while on the notifications page */}
 
-            <button
-              type="button"
-              onClick={() => nav('/notifications')}
-              className="
-                group relative
-                flex h-10 w-10
-                items-center justify-center
-                rounded-lg border border-slate-200
-                bg-white text-slate-500
-                shadow-sm transition
-                hover:border-indigo-200
-                hover:bg-indigo-50
-                hover:text-indigo-600
-              "
-              aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
-            >
-              <Icon name="bell" size={19} />
-
-              {unread > 0 && (
-                <span className="
-                  absolute -right-1 -top-1
-                  flex h-[19px] min-w-[19px]
+            {onNotifications ? (
+              <button
+                type="button"
+                onClick={closeNotifications}
+                title="Close notifications (Esc)"
+                aria-label="Close notifications"
+                className="
+                  group relative
+                  flex h-10 w-10
                   items-center justify-center
-                  rounded-full border-2
-                  border-white bg-rose-500
-                  px-1 text-[9px]
-                  font-extrabold text-white
-                ">
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-            </button>
+                  rounded-lg border border-rose-200
+                  bg-rose-50 text-rose-500
+                  shadow-sm transition
+                  hover:border-rose-500
+                  hover:bg-rose-500
+                  hover:text-white
+                "
+              >
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => nav('/notifications')}
+                className="
+                  group relative
+                  flex h-10 w-10
+                  items-center justify-center
+                  rounded-lg border border-slate-200
+                  bg-white text-slate-500
+                  shadow-sm transition
+                  hover:border-indigo-200
+                  hover:bg-indigo-50
+                  hover:text-indigo-600
+                "
+                aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
+              >
+                <Icon name="bell" size={19} />
+
+                {unread > 0 && (
+                  <span className="
+                    absolute -right-1 -top-1
+                    flex h-[19px] min-w-[19px]
+                    items-center justify-center
+                    rounded-full border-2
+                    border-white bg-rose-500
+                    px-1 text-[9px]
+                    font-extrabold text-white
+                  ">
+                    {unread > 99 ? '99+' : unread}
+                  </span>
+                )}
+              </button>
+            )}
 
             <div className="
               mx-1 hidden h-8 w-px

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   BarChart,
   Bar,
@@ -890,6 +891,7 @@ export function Announcements() {
 export function Notifications() {
   const { setUnread } = useAuth();
   const toast = useToast();
+  const nav = useNavigate();
 
   const [rows, setRows] = useState([]);
 
@@ -899,6 +901,12 @@ export function Notifications() {
       .then((r) => setRows(r.data.data))
       .catch((e) => toast(errMsg(e), 'err'));
   }, []);
+
+  const goBack = () => {
+    // If there is no earlier page (e.g. opened in a new tab), go to Dashboard
+    if (window.history.length > 1) nav(-1);
+    else nav('/');
+  };
 
   const readAll = async () => {
     try {
@@ -922,10 +930,26 @@ export function Notifications() {
       title="Notifications"
       subtitle="Stay updated on tasks, activities and important workspace events."
       actions={
-        <button className="btn-ghost" onClick={readAll}>
-          <Icon name="check-check" size={16} />
-          Mark all read
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={goBack}
+            aria-label="Go back"
+          >
+            <Icon name="arrow-left" size={16} />
+            Back
+          </button>
+
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={readAll}
+          >
+            <Icon name="check-check" size={16} />
+            Mark all read
+          </button>
+        </div>
       }
     >
       <PageHero
