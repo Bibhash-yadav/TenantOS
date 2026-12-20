@@ -319,7 +319,10 @@ export function Profile() {
         </div>
       </PageHero>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid items-stretch gap-5 xl:grid-cols-2">
+
+        {/* EMPLOYMENT DETAILS */}
+
         <GlassCard className="overflow-hidden p-0">
           <div className="bg-gradient-to-r from-indigo-50 to-violet-50 p-5">
             <div className="flex items-center gap-4">
@@ -355,13 +358,17 @@ export function Profile() {
             <InfoRow label="Department" value={user.department?.name} />
             <InfoRow label="Teams" value={teams} />
             <InfoRow label="Team Leader(s)" value={leaders} />
+
             <InfoRow
               label="Reporting manager"
               value={user.reportingManager?.name}
             />
+
             <InfoRow label="Joined" value={fmtDate(user.joiningDate)} />
           </div>
         </GlassCard>
+
+        {/* PERSONAL INFORMATION */}
 
         <GlassCard className="p-5">
           <SectionTitle
@@ -476,6 +483,8 @@ export function Profile() {
           </form>
         </GlassCard>
 
+        {/* CHANGE PASSWORD */}
+
         <GlassCard className="p-5">
           <SectionTitle
             icon="lock-keyhole"
@@ -550,7 +559,9 @@ export function Profile() {
           </form>
         </GlassCard>
 
-        <GlassCard className="p-5">
+        {/* ACTIVE SESSIONS */}
+
+        <GlassCard className="flex h-[520px] min-h-0 max-h-[520px] flex-col overflow-hidden p-5">
           <SectionTitle
             icon="monitor-smartphone"
             title="Active sessions"
@@ -573,28 +584,39 @@ export function Profile() {
             }
           />
 
-          <div className="space-y-2">
+          {/* SCROLLABLE SESSION LIST */}
+
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain space-y-2 pr-2 [scrollbar-color:#818cf8_#eef2ff] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-indigo-50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-indigo-300 hover:[&::-webkit-scrollbar-thumb]:bg-indigo-500">
+
             {sessions.map((s) => (
               <div
                 key={s._id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 transition hover:border-indigo-100 hover:bg-indigo-50/50"
               >
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold text-slate-700">
-                    {s.userAgent}
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                    <Icon name="monitor" size={18} />
                   </div>
 
-                  <div className="mt-1 text-xs text-slate-400">
-                    {s.ip}
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-slate-700">
+                      {s.userAgent}
+                    </div>
+
+                    <div className="mt-1 text-xs text-slate-400">
+                      {s.ip}
+                    </div>
                   </div>
                 </div>
 
                 <button
-                  className="rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  type="button"
+                  className="shrink-0 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
                   onClick={async () => {
                     try {
                       await api.delete(`/auth/sessions/${s._id}`);
                       loadS();
+                      toast('Session revoked');
                     } catch (e) {
                       toast(errMsg(e), 'err');
                     }
@@ -612,11 +634,17 @@ export function Profile() {
               />
             )}
           </div>
+
+          <div className="mt-3 shrink-0 border-t border-slate-100 pt-3 text-center text-[11px] text-slate-400">
+            {sessions.length} active {sessions.length === 1 ? 'session' : 'sessions'}
+            {' · '}Scroll to view all devices
+          </div>
         </GlassCard>
       </div>
     </Page>
   );
 }
+
 
 /* =========================================================
    Announcements

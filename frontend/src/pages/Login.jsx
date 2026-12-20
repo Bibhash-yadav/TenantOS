@@ -48,7 +48,8 @@ const Shell = ({
   const brandName = platformName || 'TenantOS';
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f5f6fa] px-4 py-7 sm:px-6 lg:px-8">
+    <main className="tos-auth relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f5f6fa] px-4 py-7 sm:px-6 lg:px-8">
+      <ThemeToggle className="auth-theme" />
 
       {/* Background */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -59,7 +60,7 @@ const Shell = ({
 
      
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1120px] overflow-hidden rounded-[30px] border border-white/80 bg-white/65 shadow-[0_30px_100px_rgba(38,50,90,0.10)] backdrop-blur-2xl lg:min-h-[690px] lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="tos-auth-card relative z-10 mx-auto grid w-full max-w-[1120px] overflow-hidden rounded-[30px] border border-white/80 bg-white/65 shadow-[0_30px_100px_rgba(38,50,90,0.10)] backdrop-blur-2xl lg:min-h-[690px] lg:grid-cols-[1.05fr_0.95fr]">
 
         {/* Left showcase */}
         <section className="relative hidden flex-col justify-between overflow-hidden border-r border-white/70 bg-white/35 p-10 lg:flex xl:p-14">

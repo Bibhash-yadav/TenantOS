@@ -16,6 +16,7 @@ import CommandPalette from './CommandPalette.jsx';
 import { Avatar, useConfirm } from './ui.jsx';
 import { useT, LangSwitch } from '../i18n.jsx';
 import { InstallButton } from '../pwa.jsx';
+import { ThemeToggle } from '../theme.jsx';
 import { roleLabel } from '../lib/policy.js';
 
 /* =========================================================
@@ -412,6 +413,7 @@ export default function Layout() {
   return (
     <div
       className="
+        tos-shell
         relative flex
         h-[100vh] h-[100dvh]
         w-full min-w-0
@@ -469,6 +471,7 @@ export default function Layout() {
       <aside
         aria-label="Main navigation"
         className={`
+          tos-sidebar
           fixed inset-y-0 left-0 z-50
           flex w-[280px] max-w-[88vw]
           flex-col
@@ -703,6 +706,7 @@ export default function Layout() {
       {/* MAIN APPLICATION */}
 
       <div className="
+        tos-frame
         relative z-10
         flex h-full min-h-0 min-w-0
         flex-1 flex-col
@@ -711,6 +715,7 @@ export default function Layout() {
         {/* TOP NAVIGATION */}
 
         <header className="
+          tos-topbar
           relative z-30
           flex h-[72px] min-h-[72px]
           shrink-0 items-center
@@ -871,6 +876,8 @@ export default function Layout() {
               </div>
             </div>
 
+            <ThemeToggle />
+
             <InstallButton />
 
             <LangSwitch
@@ -914,6 +921,7 @@ export default function Layout() {
         <main
           id="app-main"
           className="
+            tos-main
             relative z-10
             flex-1 min-h-0 min-w-0
             overflow-x-hidden

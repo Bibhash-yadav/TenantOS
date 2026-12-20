@@ -11,6 +11,7 @@ export default function Footer() {
     <footer
       role="contentinfo"
       className="
+        tos-footer
         relative z-40
         block w-full min-w-0
         shrink-0

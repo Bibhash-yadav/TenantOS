@@ -11,7 +11,16 @@
 
     <!-- Theme -->
     <meta name="theme-color" content="#4f46e5" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("tos_theme");
+          if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Page Information -->
     <title>TenantOS | Smart Workspace Management Platform</title>
