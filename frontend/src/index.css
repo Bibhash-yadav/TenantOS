@@ -5503,6 +5503,488 @@ tbody tr:last-child td {
   }
 }
 
+
+/* v7.3 auto-generated: every hard-coded dark text colour in the stylesheet becomes light in dark mode */
+html[data-theme='dark'] kbd {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .badge-green {
+  color: #c3eacd;
+}
+
+html[data-theme='dark'] .badge-emerald {
+  color: #c3eacd;
+}
+
+html[data-theme='dark'] .badge-red {
+  color: #f2bbc0;
+}
+
+html[data-theme='dark'] .badge-rose {
+  color: #f2bbc0;
+}
+
+html[data-theme='dark'] .badge-blue {
+  color: #bbd5f2;
+}
+
+html[data-theme='dark'] .badge-sky {
+  color: #bbd5f2;
+}
+
+html[data-theme='dark'] .badge-violet {
+  color: #c7c7e6;
+}
+
+html[data-theme='dark'] .badge-indigo {
+  color: #c7c7e6;
+}
+
+html[data-theme='dark'] .badge-slate {
+  color: #cfcfde;
+}
+
+html[data-theme='dark'] .chip {
+  color: #cfcfde;
+}
+
+html[data-theme='dark'] .rtable td::before {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .palette-input {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .palette-ico {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .tint-indigo {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .tint-blue {
+  color: #bdcdf0;
+}
+
+html[data-theme='dark'] .tint-violet {
+  color: #d0bdf0;
+}
+
+html[data-theme='dark'] .tint-rose {
+  color: #eebfc9;
+}
+
+html[data-theme='dark'] .input {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .btn-ghost {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .btn-ghost:hover {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .link-btn {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .link-btn:hover {
+  color: #d0bdf0;
+}
+
+html[data-theme='dark'] .link-btn.warn:hover {
+  color: #f2d2bb;
+}
+
+html[data-theme='dark'] thead th {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] tbody td {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .icon-btn {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .icon-btn:hover {
+  color: #eebfc9;
+}
+
+html[data-theme='dark'] .modal-head h2 {
+  color: #cbd2e2;
+}
+
+html[data-theme='dark'] .org-page ::selection {
+  color: #c9c8e5;
+}
+
+html[data-theme='dark'] .footer-copy {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .footer-copy strong {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .footer-tenant {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .footer-links a {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .footer-links a:hover {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .footer-status {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .footer-security svg {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .resource-clear:hover {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .resource-heading-title h3 {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .resource-heading-icon {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .resource-count {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .resource-action.edit {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .resource-action.delete {
+  color: #eebfc9;
+}
+
+html[data-theme='dark'] .resource-form-intro h3 {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .resource-form-intro p {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .resource-checkbox-label {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-punch-title h3 {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .smart-today-heading h4 {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .smart-status-pill.completed {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .smart-status-pill.pending {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-stat-icon.indigo {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .smart-stat-icon.violet {
+  color: #d0bdf0;
+}
+
+html[data-theme='dark'] .smart-attendance-stat strong {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-alert.late {
+  color: #f2d2bb;
+}
+
+html[data-theme='dark'] .smart-alert.overtime {
+  color: #bdcdf0;
+}
+
+html[data-theme='dark'] .smart-not-started-icon {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-not-started strong {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-section-heading h4 {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .smart-mode-icon.office {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .smart-mode-icon.qr {
+  color: #d0bdf0;
+}
+
+html[data-theme='dark'] .smart-mode-card>strong {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-qr-entry-icon {
+  color: #d0bdf0;
+}
+
+html[data-theme='dark'] .smart-qr-entry-heading strong {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-info-note {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-session-action-icon {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-session-button strong {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-completed-card strong {
+  color: #bbf2e2;
+}
+
+html[data-theme='dark'] .smart-completed-card p {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-admin-qr-icon {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-admin-qr strong {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .smart-qr-modal-icon {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-qr-modal-heading strong {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .smart-qr-code-value strong {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .smart-qr-validity {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .smart-qr-validity svg {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-scanner-icon {
+  color: #bdbef0;
+}
+
+html[data-theme='dark'] .smart-scanner-heading strong {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .tos-premium h1 {
+  color: #cbd2e2;
+}
+
+html[data-theme='dark'] .tos-premium h2 {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .tos-premium h3 {
+  color: #ccd3e0;
+}
+
+html[data-theme='dark'] .tos-premium h4 {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium label {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .stat-label {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .tint-indigo {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .tos-premium .tint-rose {
+  color: #eebfc9;
+}
+
+html[data-theme='dark'] .tos-premium .tint-slate {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .btn-ghost {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .btn-ghost:hover {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .tos-premium .input {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .tos-premium [role="tab"] {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium [role="tab"][aria-selected="true"] {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .tos-premium .tab {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .tab:hover {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .tos-premium .tab.active {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .tos-premium .tab .count {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .tab.active .count {
+  color: #c2bfed;
+}
+
+html[data-theme='dark'] .tos-premium tbody td {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .rtable th {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .rtable td {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .badge-green {
+  color: #bbf2e2;
+}
+
+html[data-theme='dark'] .tos-premium .badge-blue {
+  color: #bfcbee;
+}
+
+html[data-theme='dark'] .tos-premium .badge-amber {
+  color: #f2d2bb;
+}
+
+html[data-theme='dark'] .tos-premium .badge-red {
+  color: #f0bdc9;
+}
+
+html[data-theme='dark'] .tos-premium .badge-violet {
+  color: #d1c1ec;
+}
+
+html[data-theme='dark'] .tos-premium .badge-slate {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-premium .chip {
+  color: #cfd4de;
+}
+
+html[data-theme='dark'] .tos-premium .chip:hover {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .tos-premium .avatar {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .tos-module-page form label {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-module-page .btn-ghost {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-module-page .btn-ghost:hover {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .tos-module-page .input {
+  color: #ccd4e0;
+}
+
+html[data-theme='dark'] .tos-module-page table thead th {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-module-page table tbody td {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .tos-module-page [role="tab"][aria-selected="true"] {
+  color: #c7c4e8;
+}
+
+html[data-theme='dark'] .tos-module-page .chip {
+  color: #cfd5de;
+}
+
+html[data-theme='dark'] .feature-icon {
+  color: #c2bfed !important;
+}
+
+html[data-theme='dark'] .ios-loading-title {
+  color: #cacde3;
+}
+
+html[data-theme='dark'] .ios-loading-status {
+  color: #cfd2de;
+}
+
+html[data-theme='dark'] th {
+  color: #cdd3df;
+}
+
 /* =====================================================================
    11. FLOATING GLASSMORPHISM  (v7)
    Premium frosted glass for both themes. Unlayered + appended last, so it
@@ -5540,13 +6022,13 @@ tbody tr:last-child td {
 /* ---- tokens: dark (deep navy) ---- */
 html[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #e8eeff;
-  --muted: #93a3c9;
-  --faint: #7f90b8;
-  --accent: #6f9bff;
-  --t600: #c5d1ee;
-  --t700: #dbe4fb;
-  --t-indigo: #8fb0ff;
+  --ink: #f2f6ff;
+  --muted: #c0cbe8;
+  --faint: #aebbdc;
+  --accent: #7ba3ff;
+  --t600: #dbe3fa;
+  --t700: #e9eeff;
+  --t-indigo: #b4c7ff;
   --line: rgba(140, 165, 255, .14);
   --g-page: radial-gradient(1200px 700px at 12% -10%, #0f1d4a 0%, transparent 60%), linear-gradient(165deg, #050a1c 0%, #070d24 50%, #050816 100%);
   --g-orb-a: rgba(47, 91, 255, .38);
@@ -6018,25 +6500,25 @@ html[data-theme='dark'] .text-slate-900 {
 }
 
 html[data-theme='dark'] .text-slate-400 {
-  color: #7f90b8 !important;
+  color: #aebbdc !important;
 }
 
 html[data-theme='dark'] .text-slate-500 {
-  color: #93a3c9 !important;
+  color: #c0cbe8 !important;
 }
 
 html[data-theme='dark'] .text-slate-600,
 html[data-theme='dark'] .text-slate-700 {
-  color: #c5d1ee !important;
+  color: #dbe3fa !important;
 }
 
 html[data-theme='dark'] .text-slate-800,
 html[data-theme='dark'] .text-slate-900 {
-  color: #eef3ff !important;
+  color: #f7f9ff !important;
 }
 
 html[data-theme='dark'] .text-slate-300 {
-  color: #5f709a !important;
+  color: #8d9cc6 !important;
 }
 
 html[data-theme='dark'] .text-\[\#17213d\],
@@ -6049,12 +6531,12 @@ html[data-theme='dark'] .text-indigo-700,
 html[data-theme='dark'] .text-brand-600,
 html[data-theme='dark'] .text-brand-700,
 html[data-theme='dark'] .text-blue-700 {
-  color: #8fb0ff !important;
+  color: #b4c7ff !important;
 }
 
 html[data-theme='dark'] .text-indigo-500,
 html[data-theme='dark'] .text-indigo-400 {
-  color: #7c9bff !important;
+  color: #a9bfff !important;
 }
 
 html[data-theme='dark'] .text-red-600,
@@ -6263,35 +6745,35 @@ html[data-theme='dark'] .tab .count {
 html[data-theme='dark'] .badge-green,
 html[data-theme='dark'] .badge-emerald {
   background: rgba(52, 211, 153, .18);
-  color: #62e6aa;
+  color: #86f0c0;
 }
 
 html[data-theme='dark'] .badge-amber {
   background: rgba(255, 170, 40, .18);
-  color: #ffc266;
+  color: #ffd38a;
 }
 
 html[data-theme='dark'] .badge-red,
 html[data-theme='dark'] .badge-rose {
   background: rgba(255, 80, 100, .18);
-  color: #ff9aa3;
+  color: #ffb7bd;
 }
 
 html[data-theme='dark'] .badge-blue,
 html[data-theme='dark'] .badge-sky {
-  background: rgba(70, 130, 255, .22);
-  color: #8fb8ff;
+  background: rgba(70, 130, 255, .24);
+  color: #b3d0ff;
 }
 
 html[data-theme='dark'] .badge-violet,
 html[data-theme='dark'] .badge-indigo {
   background: rgba(124, 107, 255, .24);
-  color: #b7acff;
+  color: #cfc6ff;
 }
 
 html[data-theme='dark'] .badge-slate {
-  background: rgba(140, 165, 255, .14);
-  color: #c5d1ee;
+  background: rgba(140, 165, 255, .16);
+  color: #dbe3fa;
 }
 
 html[data-theme='dark'] .chip {
@@ -6442,37 +6924,37 @@ html[data-theme='dark'] .app-footer {
   box-shadow: 0 -12px 34px -18px rgba(0, 0, 0, .8);
 }
 
-html[data-theme='dark'] [class*='from-indigo-50'],
-html[data-theme='dark'] [class*='from-indigo-100'],
-html[data-theme='dark'] [class*='from-violet-50'],
-html[data-theme='dark'] [class*='from-amber-50'],
-html[data-theme='dark'] [class*='from-white'],
-html[data-theme='dark'] [class*='from-slate-50'],
-html[data-theme='dark'] [class*='via-white'] {
+html[data-theme='dark'] :is([class^='from-indigo-50'], [class*=' from-indigo-50']),
+html[data-theme='dark'] :is([class^='from-indigo-100'], [class*=' from-indigo-100']),
+html[data-theme='dark'] :is([class^='from-violet-50'], [class*=' from-violet-50']),
+html[data-theme='dark'] :is([class^='from-amber-50'], [class*=' from-amber-50']),
+html[data-theme='dark'] :is([class^='from-white'], [class*=' from-white']),
+html[data-theme='dark'] :is([class^='from-slate-50'], [class*=' from-slate-50']),
+html[data-theme='dark'] :is([class^='via-white'], [class*=' via-white']) {
   background-image: linear-gradient(135deg, rgba(91, 140, 255, .18), rgba(124, 107, 255, .12)) !important;
 }
 
-html[data-theme='dark'] [class*='from-amber-50'] {
+html[data-theme='dark'] :is([class^='from-amber-50'], [class*=' from-amber-50']) {
   background-image: linear-gradient(135deg, rgba(255, 170, 40, .18), rgba(255, 120, 0, .10)) !important;
 }
 
 /* dark: any translucent-white / pale-slate panel made with a Tailwind class (all opacities >= 35) */
-html[data-theme='dark'] [class*='bg-white/35'],
-html[data-theme='dark'] [class*='bg-white/4'],
-html[data-theme='dark'] [class*='bg-white/5'],
-html[data-theme='dark'] [class*='bg-white/6'],
-html[data-theme='dark'] [class*='bg-white/7'],
-html[data-theme='dark'] [class*='bg-white/8'],
-html[data-theme='dark'] [class*='bg-white/9'] {
+html[data-theme='dark'] :is([class^='bg-white/35'], [class*=' bg-white/35']),
+html[data-theme='dark'] :is([class^='bg-white/4'], [class*=' bg-white/4']),
+html[data-theme='dark'] :is([class^='bg-white/5'], [class*=' bg-white/5']),
+html[data-theme='dark'] :is([class^='bg-white/6'], [class*=' bg-white/6']),
+html[data-theme='dark'] :is([class^='bg-white/7'], [class*=' bg-white/7']),
+html[data-theme='dark'] :is([class^='bg-white/8'], [class*=' bg-white/8']),
+html[data-theme='dark'] :is([class^='bg-white/9'], [class*=' bg-white/9']) {
   background-color: rgba(91, 140, 255, .08) !important;
 }
 
-html[data-theme='dark'] [class*='bg-slate-50/'],
-html[data-theme='dark'] [class*='bg-slate-100/'] {
+html[data-theme='dark'] :is([class^='bg-slate-50/'], [class*=' bg-slate-50/']),
+html[data-theme='dark'] :is([class^='bg-slate-100/'], [class*=' bg-slate-100/']) {
   background-color: rgba(91, 140, 255, .10) !important;
 }
 
-html[data-theme='dark'] [class*='border-white/'] {
+html[data-theme='dark'] :is([class^='border-white/'], [class*=' border-white/']) {
   border-color: var(--line) !important;
 }
 
@@ -6481,7 +6963,7 @@ html[data-theme='dark'] [class*='shadow-\[0_'] {
 }
 
 /* maintenance screen (platform.jsx) + dark amber notices */
-html[data-theme='dark'] [class*='bg-amber-50'] {
+html[data-theme='dark'] :is([class^='bg-amber-50'], [class*=' bg-amber-50']) {
   background-color: rgba(255, 170, 40, .13) !important;
 }
 
@@ -6579,4 +7061,1205 @@ html[data-theme='dark'] [class*='bg-amber-50'] {
     bottom: 8px !important;
     border-radius: 18px !important;
   }
+}
+
+/* ---- dark mode: stronger text contrast (all body copy >= WCAG AA, most >= 7:1) ---- */
+html[data-theme='dark'] body {
+  color: #f2f6ff;
+}
+
+html[data-theme='dark'] td,
+html[data-theme='dark'] .rtable td,
+html[data-theme='dark'] label,
+html[data-theme='dark'] .form-field,
+html[data-theme='dark'] li,
+html[data-theme='dark'] dd,
+html[data-theme='dark'] dt {
+  color: #e3eafd;
+}
+
+html[data-theme='dark'] th {
+  color: #b9c7ea;
+}
+
+html[data-theme='dark'] h1,
+html[data-theme='dark'] h2,
+html[data-theme='dark'] h3,
+html[data-theme='dark'] h4,
+html[data-theme='dark'] strong,
+html[data-theme='dark'] b {
+  color: #f7f9ff;
+}
+
+html[data-theme='dark'] .input,
+html[data-theme='dark'] .palette-input,
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  color: #f2f6ff;
+}
+
+html[data-theme='dark'] .input::placeholder,
+html[data-theme='dark'] .palette-input::placeholder,
+html[data-theme='dark'] ::placeholder {
+  color: #93a3cc;
+  opacity: 1;
+}
+
+html[data-theme='dark'] kbd,
+html[data-theme='dark'] .tos-topbar kbd,
+html[data-theme='dark'] .search-pill kbd {
+  background: rgba(140, 165, 255, .22) !important;
+  color: #e3eafd !important;
+  border-color: rgba(140, 165, 255, .3);
+}
+
+html[data-theme='dark'] .tos-premium .stat-label,
+html[data-theme='dark'] .stat-label,
+html[data-theme='dark'] .tos-premium .subtitle,
+html[data-theme='dark'] .subtitle {
+  color: #b9c7ea !important;
+}
+
+html[data-theme='dark'] .smart-status-pill.pending {
+  color: #c0cbe8;
+}
+
+html[data-theme='dark'] .smart-live-status {
+  color: #6ee7b7;
+}
+
+html[data-theme='dark'] .smart-step,
+html[data-theme='dark'] .smart-eyebrow {
+  color: #a9bfff;
+}
+
+html[data-theme='dark'] .smart-info-note,
+html[data-theme='dark'] .smart-scanner-hint,
+html[data-theme='dark'] .smart-qr-validity {
+  color: #c0cbe8;
+}
+
+html[data-theme='dark'] .footer-copy,
+html[data-theme='dark'] .footer-links a,
+html[data-theme='dark'] .footer-status,
+html[data-theme='dark'] .tos-footer,
+html[data-theme='dark'] .tos-footer a,
+html[data-theme='dark'] .tos-footer span {
+  color: #d3ddf7 !important;
+}
+
+html[data-theme='dark'] .tos-footer strong {
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .resource-count,
+html[data-theme='dark'] .empty-state,
+html[data-theme='dark'] .empty-state p {
+  color: #c0cbe8;
+}
+
+html[data-theme='dark'] .tos-sidebar nav a {
+  color: #dbe3fa;
+}
+
+html[data-theme='dark'] .tos-sidebar nav a:hover {
+  color: #fff;
+}
+
+html[data-theme='dark'] :is([class^='border-slate-'], [class*=' border-slate-']),
+html[data-theme='dark'] :is([class^='border-gray-'], [class*=' border-gray-']) {
+  border-color: var(--line) !important;
+}
+
+
+/* =====================================================================
+   v7.2  Surfaces that page-scoped rules (.tos-premium .card, .org-page .card ...)
+   were painting solid white, plus dark-mode contrast hardening.
+   ===================================================================== */
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .glass,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .stat-card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .resource-table-card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .kanban-col,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .kanban-card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .org-tree-node,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .org-info-panel,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .org-onboarding-item,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-punch,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-today-card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-mode-card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-completed-card,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-attendance-stat,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-not-started,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-qr-entry,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .smart-session-button,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .empty-state,
+:is(.tos-premium, .org-page, .tos-module-page, .tos-main) .tabs {
+  background-image: var(--g-sheen), var(--g-fill);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 130% 0, 0 0;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  border-color: var(--g-border);
+  box-shadow: var(--g-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .glass,
+html[data-theme='dark'] .stat-card,
+html[data-theme='dark'] .resource-table-card,
+html[data-theme='dark'] .kanban-col,
+html[data-theme='dark'] .kanban-card,
+html[data-theme='dark'] .org-tree-node,
+html[data-theme='dark'] .org-info-panel,
+html[data-theme='dark'] .org-onboarding-item,
+html[data-theme='dark'] .smart-punch,
+html[data-theme='dark'] .smart-today-card,
+html[data-theme='dark'] .smart-mode-card,
+html[data-theme='dark'] .smart-completed-card,
+html[data-theme='dark'] .smart-attendance-stat,
+html[data-theme='dark'] .smart-not-started,
+html[data-theme='dark'] .smart-qr-entry,
+html[data-theme='dark'] .smart-session-button,
+html[data-theme='dark'] .empty-state,
+html[data-theme='dark'] .tabs {
+  background-image: var(--g-sheen), var(--g-fill) !important;
+  background-color: transparent !important;
+  border-color: var(--g-border) !important;
+  background-size: 260% 100%, 100% 100% !important;
+  background-repeat: no-repeat !important;
+}
+
+html[data-theme='dark'] .table-wrap:not(.card) {
+  background: transparent !important;
+}
+
+html[data-theme='dark'] .tab.active {
+  background-image: linear-gradient(115deg, var(--g-accent), var(--g-accent-2)) !important;
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .tab:not(.active) {
+  color: #dbe3fa !important;
+}
+
+html[data-theme='dark'] .btn-ghost,
+html[data-theme='dark'] .tos-premium .btn-ghost {
+  background: var(--g-fill-soft) !important;
+  color: #dbe6ff !important;
+  border-color: var(--g-border) !important;
+}
+
+html[data-theme='dark'] .btn-ghost.text-rose-600,
+html[data-theme='dark'] .btn-ghost:is([class^='text-rose'], [class*=' text-rose']) {
+  color: #ffb7bd !important;
+}
+
+html[data-theme='dark'] .icon-btn,
+html[data-theme='dark'] .link-btn {
+  color: #c3d3ff;
+}
+
+html[data-theme='dark'] .icon-btn:hover {
+  color: #fff;
+}
+
+html[data-theme='dark'] .chip,
+html[data-theme='dark'] .tos-premium .chip {
+  background: rgba(140, 165, 255, .18) !important;
+  color: #e3eafd !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .empty-state,
+html[data-theme='dark'] .empty-state * {
+  color: #dbe3fa;
+}
+
+html[data-theme='dark'] .tenant-table-actions-cell,
+html[data-theme='dark'] .tenant-table-actions-cell * {
+  background-color: transparent !important;
+}
+
+html[data-theme='dark'] .tenant-table-actions-cell {
+  color: #dbe3fa !important;
+}
+
+/* pastel icon tiles -> translucent tinted glass in dark */
+html[data-theme='dark'] .stat-icon,
+html[data-theme='dark'] .empty-state-icon {
+  background-image: none !important;
+  border: 1px solid var(--g-border);
+}
+
+html[data-theme='dark'] .tint-indigo {
+  background-color: rgba(99, 102, 241, .26) !important;
+  color: #b4c0ff !important;
+}
+
+html[data-theme='dark'] .tint-blue,
+html[data-theme='dark'] .tint-sky,
+html[data-theme='dark'] .tint-cyan {
+  background-color: rgba(56, 140, 255, .26) !important;
+  color: #a8d0ff !important;
+}
+
+html[data-theme='dark'] .tint-amber,
+html[data-theme='dark'] .tint-orange,
+html[data-theme='dark'] .tint-yellow {
+  background-color: rgba(255, 170, 40, .24) !important;
+  color: #ffd38a !important;
+}
+
+html[data-theme='dark'] .tint-green,
+html[data-theme='dark'] .tint-emerald,
+html[data-theme='dark'] .tint-teal {
+  background-color: rgba(52, 211, 153, .22) !important;
+  color: #86f0c0 !important;
+}
+
+html[data-theme='dark'] .tint-rose,
+html[data-theme='dark'] .tint-red,
+html[data-theme='dark'] .tint-pink {
+  background-color: rgba(255, 80, 110, .22) !important;
+  color: #ffb7c0 !important;
+}
+
+html[data-theme='dark'] .tint-violet,
+html[data-theme='dark'] .tint-purple {
+  background-color: rgba(139, 112, 255, .26) !important;
+  color: #d0c4ff !important;
+}
+
+html[data-theme='dark'] .tint-slate,
+html[data-theme='dark'] .tint-gray {
+  background-color: rgba(140, 165, 255, .16) !important;
+  color: #dbe3fa !important;
+}
+
+/* dark: every dark-ink text colour family becomes light, so nothing can sit dark-on-dark */
+html[data-theme='dark'] :is([class^='text-slate-8'], [class*=' text-slate-8']),
+html[data-theme='dark'] :is([class^='text-slate-9'], [class*=' text-slate-9']),
+html[data-theme='dark'] :is([class^='text-gray-8'], [class*=' text-gray-8']),
+html[data-theme='dark'] :is([class^='text-gray-9'], [class*=' text-gray-9']),
+html[data-theme='dark'] .text-black,
+html[data-theme='dark'] :is([class^='text-zinc-'], [class*=' text-zinc-']),
+html[data-theme='dark'] :is([class^='text-neutral-'], [class*=' text-neutral-']) {
+  color: #f7f9ff !important;
+}
+
+html[data-theme='dark'] :is([class^='text-gray-4'], [class*=' text-gray-4']),
+html[data-theme='dark'] :is([class^='text-gray-5'], [class*=' text-gray-5']) {
+  color: #c0cbe8 !important;
+}
+
+html[data-theme='dark'] :is([class^='text-gray-6'], [class*=' text-gray-6']),
+html[data-theme='dark'] :is([class^='text-gray-7'], [class*=' text-gray-7']) {
+  color: #dbe3fa !important;
+}
+
+html[data-theme='dark'] :is([class^='text-indigo-8'], [class*=' text-indigo-8']),
+html[data-theme='dark'] :is([class^='text-indigo-9'], [class*=' text-indigo-9']),
+html[data-theme='dark'] :is([class^='text-blue-8'], [class*=' text-blue-8']),
+html[data-theme='dark'] :is([class^='text-blue-9'], [class*=' text-blue-9']),
+html[data-theme='dark'] :is([class^='text-sky-7'], [class*=' text-sky-7']),
+html[data-theme='dark'] :is([class^='text-sky-8'], [class*=' text-sky-8']),
+html[data-theme='dark'] :is([class^='text-violet-8'], [class*=' text-violet-8']),
+html[data-theme='dark'] :is([class^='text-violet-9'], [class*=' text-violet-9']),
+html[data-theme='dark'] :is([class^='text-purple-'], [class*=' text-purple-']) {
+  color: #c9d5ff !important;
+}
+
+html[data-theme='dark'] :is([class^='text-amber-7'], [class*=' text-amber-7']),
+html[data-theme='dark'] :is([class^='text-amber-8'], [class*=' text-amber-8']),
+html[data-theme='dark'] :is([class^='text-amber-9'], [class*=' text-amber-9']),
+html[data-theme='dark'] :is([class^='text-orange-'], [class*=' text-orange-']),
+html[data-theme='dark'] :is([class^='text-yellow-'], [class*=' text-yellow-']) {
+  color: #ffd38a !important;
+}
+
+html[data-theme='dark'] :is([class^='text-rose-'], [class*=' text-rose-']),
+html[data-theme='dark'] :is([class^='text-red-'], [class*=' text-red-']),
+html[data-theme='dark'] :is([class^='text-pink-'], [class*=' text-pink-']) {
+  color: #ffb0b8 !important;
+}
+
+html[data-theme='dark'] :is([class^='text-emerald-'], [class*=' text-emerald-']),
+html[data-theme='dark'] :is([class^='text-green-'], [class*=' text-green-']),
+html[data-theme='dark'] :is([class^='text-teal-'], [class*=' text-teal-']) {
+  color: #86f0c0 !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-rose-'], [class*=' bg-rose-']),
+html[data-theme='dark'] :is([class^='bg-red-50'], [class*=' bg-red-50']) {
+  background-color: rgba(255, 80, 100, .15) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-emerald-'], [class*=' bg-emerald-']),
+html[data-theme='dark'] :is([class^='bg-green-50'], [class*=' bg-green-50']) {
+  background-color: rgba(52, 211, 153, .14) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-blue-'], [class*=' bg-blue-'])[class*='50'],
+html[data-theme='dark'] :is([class^='bg-blue-100'], [class*=' bg-blue-100']),
+html[data-theme='dark'] :is([class^='bg-sky-'], [class*=' bg-sky-'])[class*='50'],
+html[data-theme='dark'] :is([class^='bg-violet-'], [class*=' bg-violet-'])[class*='50'],
+html[data-theme='dark'] :is([class^='bg-violet-100'], [class*=' bg-violet-100']),
+html[data-theme='dark'] :is([class^='bg-indigo-100'], [class*=' bg-indigo-100']),
+html[data-theme='dark'] :is([class^='bg-orange-50'], [class*=' bg-orange-50']) {
+  background-color: rgba(91, 140, 255, .16) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-amber-100'], [class*=' bg-amber-100']) {
+  background-color: rgba(255, 170, 40, .18) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-slate-200'], [class*=' bg-slate-200']) {
+  background-color: rgba(140, 165, 255, .22) !important;
+}
+
+html[data-theme='dark'] :is([class^='border-rose-'], [class*=' border-rose-']),
+html[data-theme='dark'] :is([class^='border-red-'], [class*=' border-red-']) {
+  border-color: rgba(255, 90, 110, .38) !important;
+}
+
+html[data-theme='dark'] :is([class^='border-emerald-'], [class*=' border-emerald-']),
+html[data-theme='dark'] :is([class^='border-green-'], [class*=' border-green-']) {
+  border-color: rgba(52, 211, 153, .35) !important;
+}
+
+html[data-theme='dark'] :is([class^='border-indigo-'], [class*=' border-indigo-']),
+html[data-theme='dark'] :is([class^='border-violet-'], [class*=' border-violet-']),
+html[data-theme='dark'] :is([class^='border-blue-'], [class*=' border-blue-']) {
+  border-color: rgba(120, 150, 255, .28) !important;
+}
+
+html[data-theme='dark'] :is([class^='border-amber-'], [class*=' border-amber-']) {
+  border-color: rgba(255, 170, 40, .38) !important;
+}
+
+html[data-theme='dark'] :is([class^='to-orange-'], [class*=' to-orange-']),
+html[data-theme='dark'] :is([class^='to-violet-50'], [class*=' to-violet-50']),
+html[data-theme='dark'] :is([class^='to-rose-50'], [class*=' to-rose-50']) {
+  --tw-gradient-to: transparent;
+}
+
+html[data-theme='dark'] :is([class^='from-rose-50'], [class*=' from-rose-50']),
+html[data-theme='dark'] :is([class^='from-emerald-50'], [class*=' from-emerald-50']),
+html[data-theme='dark'] :is([class^='from-blue-50'], [class*=' from-blue-50']),
+html[data-theme='dark'] :is([class^='from-sky-50'], [class*=' from-sky-50']) {
+  background-image: linear-gradient(135deg, rgba(91, 140, 255, .16), rgba(124, 107, 255, .10)) !important;
+}
+
+html[data-theme='dark'] :is([class^='from-rose-50'], [class*=' from-rose-50']) {
+  background-image: linear-gradient(135deg, rgba(255, 80, 100, .16), rgba(255, 120, 60, .10)) !important;
+}
+
+html[data-theme='dark'] :is([class^='from-emerald-50'], [class*=' from-emerald-50']) {
+  background-image: linear-gradient(135deg, rgba(52, 211, 153, .16), rgba(52, 160, 211, .10)) !important;
+}
+
+/* gradient text that fades to white would vanish on navy */
+html[data-theme='dark'] :is([class^='via-white'], [class*=' via-white']):is([class^='bg-clip-text'], [class*=' bg-clip-text']) {
+  background-image: linear-gradient(90deg, #c7d2fe, #ffffff, #bae6fd) !important;
+}
+
+/* native controls + charts */
+html[data-theme='dark'] input[type='file'] {
+  color: #dbe3fa;
+}
+
+html[data-theme='dark'] input[type='file']::file-selector-button {
+  background: rgba(140, 165, 255, .24);
+  color: #f2f6ff;
+  border: 0;
+}
+
+html[data-theme='dark'] input[type='date'],
+html[data-theme='dark'] input[type='month'],
+html[data-theme='dark'] input[type='time'] {
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] .recharts-text,
+html[data-theme='dark'] .recharts-cartesian-axis-tick-value,
+html[data-theme='dark'] .recharts-legend-item-text {
+  fill: #c9d5f5 !important;
+  color: #c9d5f5 !important;
+}
+
+html[data-theme='dark'] .recharts-cartesian-grid line {
+  stroke: rgba(140, 165, 255, .16) !important;
+}
+
+html[data-theme='dark'] .recharts-tooltip-wrapper .recharts-default-tooltip,
+html[data-theme='dark'] .recharts-default-tooltip {
+  background: #0d1636 !important;
+  border-color: rgba(140, 165, 255, .3) !important;
+  color: #f2f6ff !important;
+}
+
+html[data-theme='dark'] .recharts-tooltip-item,
+html[data-theme='dark'] .recharts-tooltip-label {
+  color: #f2f6ff !important;
+}
+
+html[data-theme='dark'] svg text:not([fill='#fff']):not([fill='white']) {
+  fill: #c9d5f5;
+}
+
+/* wrapper ink: the page wrappers set a dark default colour; make the default light in dark mode */
+html[data-theme='dark'] .tos-premium,
+html[data-theme='dark'] .tos-module-page,
+html[data-theme='dark'] .org-page,
+html[data-theme='dark'] .tos-main {
+  color: #f2f6ff;
+}
+
+html[data-theme='dark'] .text-violet-700,
+html[data-theme='dark'] :is([class^='text-violet-7'], [class*=' text-violet-7']) {
+  color: #d4cbff !important;
+}
+
+html[data-theme='dark'] .tab.active,
+html[data-theme='dark'] .tab.active * {
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .tabs .tab.active {
+  background-color: transparent !important;
+}
+
+/* dark: table header bands were still painted with a pale gradient */
+html[data-theme='dark'] thead,
+html[data-theme='dark'] .rtable thead,
+html[data-theme='dark'] .tos-premium .rtable thead,
+html[data-theme='dark'] .tos-module-page table thead,
+html[data-theme='dark'] table thead tr {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] thead th,
+html[data-theme='dark'] .tos-premium thead th,
+html[data-theme='dark'] .tos-premium .rtable th,
+html[data-theme='dark'] .tos-module-page table thead th {
+  background: rgba(91, 140, 255, .13) !important;
+  color: #dbe5ff !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] tbody tr,
+html[data-theme='dark'] .tos-premium .rtable tbody tr {
+  background-color: transparent !important;
+}
+
+html[data-theme='dark'] tbody td,
+html[data-theme='dark'] .tos-premium .rtable td {
+  border-color: var(--line) !important;
+}
+
+/* dark: ANY pale tint background (bg-<colour>-50 / 100 / 200, any opacity) becomes a translucent tint */
+html[data-theme='dark'] :is([class^='bg-indigo-50'], [class*=' bg-indigo-50']) {
+  background-color: rgba(91, 140, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-indigo-100'], [class*=' bg-indigo-100']) {
+  background-color: rgba(91, 140, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-indigo-200'], [class*=' bg-indigo-200']) {
+  background-color: rgba(91, 140, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-blue-50'], [class*=' bg-blue-50']) {
+  background-color: rgba(70, 130, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-blue-100'], [class*=' bg-blue-100']) {
+  background-color: rgba(70, 130, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-blue-200'], [class*=' bg-blue-200']) {
+  background-color: rgba(70, 130, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-sky-50'], [class*=' bg-sky-50']) {
+  background-color: rgba(56, 160, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-sky-100'], [class*=' bg-sky-100']) {
+  background-color: rgba(56, 160, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-sky-200'], [class*=' bg-sky-200']) {
+  background-color: rgba(56, 160, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-violet-50'], [class*=' bg-violet-50']) {
+  background-color: rgba(124, 107, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-violet-100'], [class*=' bg-violet-100']) {
+  background-color: rgba(124, 107, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-violet-200'], [class*=' bg-violet-200']) {
+  background-color: rgba(124, 107, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-purple-50'], [class*=' bg-purple-50']) {
+  background-color: rgba(139, 112, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-purple-100'], [class*=' bg-purple-100']) {
+  background-color: rgba(139, 112, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-purple-200'], [class*=' bg-purple-200']) {
+  background-color: rgba(139, 112, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-slate-50'], [class*=' bg-slate-50']) {
+  background-color: rgba(140, 165, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-slate-100'], [class*=' bg-slate-100']) {
+  background-color: rgba(140, 165, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-slate-200'], [class*=' bg-slate-200']) {
+  background-color: rgba(140, 165, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-gray-50'], [class*=' bg-gray-50']) {
+  background-color: rgba(140, 165, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-gray-100'], [class*=' bg-gray-100']) {
+  background-color: rgba(140, 165, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-gray-200'], [class*=' bg-gray-200']) {
+  background-color: rgba(140, 165, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-zinc-50'], [class*=' bg-zinc-50']) {
+  background-color: rgba(140, 165, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-zinc-100'], [class*=' bg-zinc-100']) {
+  background-color: rgba(140, 165, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-zinc-200'], [class*=' bg-zinc-200']) {
+  background-color: rgba(140, 165, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-amber-50'], [class*=' bg-amber-50']) {
+  background-color: rgba(255, 170, 40, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-amber-100'], [class*=' bg-amber-100']) {
+  background-color: rgba(255, 170, 40, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-amber-200'], [class*=' bg-amber-200']) {
+  background-color: rgba(255, 170, 40, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-orange-50'], [class*=' bg-orange-50']) {
+  background-color: rgba(255, 140, 40, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-orange-100'], [class*=' bg-orange-100']) {
+  background-color: rgba(255, 140, 40, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-orange-200'], [class*=' bg-orange-200']) {
+  background-color: rgba(255, 140, 40, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-yellow-50'], [class*=' bg-yellow-50']) {
+  background-color: rgba(255, 200, 40, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-yellow-100'], [class*=' bg-yellow-100']) {
+  background-color: rgba(255, 200, 40, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-yellow-200'], [class*=' bg-yellow-200']) {
+  background-color: rgba(255, 200, 40, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-emerald-50'], [class*=' bg-emerald-50']) {
+  background-color: rgba(52, 211, 153, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-emerald-100'], [class*=' bg-emerald-100']) {
+  background-color: rgba(52, 211, 153, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-emerald-200'], [class*=' bg-emerald-200']) {
+  background-color: rgba(52, 211, 153, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-green-50'], [class*=' bg-green-50']) {
+  background-color: rgba(52, 211, 153, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-green-100'], [class*=' bg-green-100']) {
+  background-color: rgba(52, 211, 153, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-green-200'], [class*=' bg-green-200']) {
+  background-color: rgba(52, 211, 153, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-teal-50'], [class*=' bg-teal-50']) {
+  background-color: rgba(45, 200, 190, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-teal-100'], [class*=' bg-teal-100']) {
+  background-color: rgba(45, 200, 190, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-teal-200'], [class*=' bg-teal-200']) {
+  background-color: rgba(45, 200, 190, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-rose-50'], [class*=' bg-rose-50']) {
+  background-color: rgba(255, 80, 100, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-rose-100'], [class*=' bg-rose-100']) {
+  background-color: rgba(255, 80, 100, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-rose-200'], [class*=' bg-rose-200']) {
+  background-color: rgba(255, 80, 100, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-red-50'], [class*=' bg-red-50']) {
+  background-color: rgba(255, 80, 100, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-red-100'], [class*=' bg-red-100']) {
+  background-color: rgba(255, 80, 100, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-red-200'], [class*=' bg-red-200']) {
+  background-color: rgba(255, 80, 100, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-pink-50'], [class*=' bg-pink-50']) {
+  background-color: rgba(255, 90, 160, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-pink-100'], [class*=' bg-pink-100']) {
+  background-color: rgba(255, 90, 160, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-pink-200'], [class*=' bg-pink-200']) {
+  background-color: rgba(255, 90, 160, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-cyan-50'], [class*=' bg-cyan-50']) {
+  background-color: rgba(40, 200, 240, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-cyan-100'], [class*=' bg-cyan-100']) {
+  background-color: rgba(40, 200, 240, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-cyan-200'], [class*=' bg-cyan-200']) {
+  background-color: rgba(40, 200, 240, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-fuchsia-50'], [class*=' bg-fuchsia-50']) {
+  background-color: rgba(210, 100, 255, 0.13) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-fuchsia-100'], [class*=' bg-fuchsia-100']) {
+  background-color: rgba(210, 100, 255, 0.17) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-fuchsia-200'], [class*=' bg-fuchsia-200']) {
+  background-color: rgba(210, 100, 255, 0.22) !important;
+}
+
+html[data-theme='dark'] :is([class^='bg-indigo-50'], [class*=' bg-indigo-50']):is([class^='text-indigo'], [class*=' text-indigo']),
+html[data-theme='dark'] :is([class^='bg-indigo-100'], [class*=' bg-indigo-100']):is([class^='text-indigo'], [class*=' text-indigo']) {
+  color: #cfdcff !important;
+}
+
+html[data-theme='dark'] :is([class^='border-indigo-100'], [class*=' border-indigo-100']),
+html[data-theme='dark'] :is([class^='border-indigo-200'], [class*=' border-indigo-200']) {
+  border-color: rgba(120, 150, 255, .32) !important;
+}
+
+html[data-theme='dark'] .btn-ghost:disabled,
+html[data-theme='dark'] .btn-ghost[disabled] {
+  opacity: .75;
+  color: #c9d6f5 !important;
+}
+
+html[data-theme='dark'] .btn-primary:disabled,
+html[data-theme='dark'] .btn-primary[disabled] {
+  opacity: .6;
+  color: #fff;
+}
+
+/* =====================================================================
+   v7.4  Dark mode: hover / focus / selected states
+   (pale hover fills from the light theme made hovered rows unreadable)
+   ===================================================================== */
+html[data-theme='dark'] tbody tr:hover,
+html[data-theme='dark'] .tos-premium tbody tr:hover,
+html[data-theme='dark'] .tos-premium .rtable tbody tr:not(.empty-row):hover,
+html[data-theme='dark'] .tos-premium .rtable .clickable:hover,
+html[data-theme='dark'] .tos-module-page table tbody tr:hover,
+html[data-theme='dark'] .rtable tbody tr:hover,
+html[data-theme='dark'] .rtable tbody tr.clickable:hover,
+html[data-theme='dark'] tbody tr.clickable:hover {
+  background-color: rgba(91, 140, 255, .17) !important;
+  box-shadow: inset 3px 0 0 var(--g-accent);
+}
+
+html[data-theme='dark'] tbody tr:hover td,
+html[data-theme='dark'] .tos-premium tbody tr:hover td,
+html[data-theme='dark'] .rtable tbody tr:hover td,
+html[data-theme='dark'] .tos-module-page table tbody tr:hover td {
+  color: #ffffff !important;
+  background-color: transparent !important;
+}
+
+html[data-theme='dark'] tbody tr:hover td *:not(.badge):not([class*='badge-']):not(.btn-primary):not(svg) {
+  color: inherit;
+}
+
+html[data-theme='dark'] .btn-ghost:hover:not(:disabled),
+html[data-theme='dark'] .tos-premium .btn-ghost:hover,
+html[data-theme='dark'] .tos-module-page .btn-ghost:hover,
+html[data-theme='dark'] .icon-btn:hover {
+  background: rgba(91, 140, 255, .24) !important;
+  color: #ffffff !important;
+  border-color: rgba(140, 170, 255, .45) !important;
+}
+
+html[data-theme='dark'] .icon-btn.danger:hover,
+html[data-theme='dark'] .btn-ghost.text-rose-600:hover,
+html[data-theme='dark'] .btn-ghost:is([class^='text-rose'], [class*=' text-rose']):hover {
+  background: rgba(255, 80, 100, .24) !important;
+  color: #ffd0d5 !important;
+}
+
+html[data-theme='dark'] .tab:hover:not(.active),
+html[data-theme='dark'] .tos-premium .tab:hover:not(.active) {
+  background: rgba(91, 140, 255, .20) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .tos-premium [role="tab"][aria-selected="true"],
+html[data-theme='dark'] .tos-module-page [role="tab"][aria-selected="true"],
+html[data-theme='dark'] .tos-premium .tab.active {
+  background-image: linear-gradient(115deg, var(--g-accent), var(--g-accent-2)) !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .tos-premium .tab.active .count,
+html[data-theme='dark'] .tab.active .count {
+  background: rgba(255, 255, 255, .25) !important;
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .input:focus,
+html[data-theme='dark'] .tos-premium .input:focus,
+html[data-theme='dark'] .tos-module-page .input:focus,
+html[data-theme='dark'] select:focus,
+html[data-theme='dark'] textarea:focus {
+  background: var(--g-input-focus) !important;
+  color: #ffffff !important;
+  border-color: var(--g-accent) !important;
+}
+
+html[data-theme='dark'] .org-onboarding-item:hover,
+html[data-theme='dark'] .chip:hover,
+html[data-theme='dark'] .tos-premium .chip:hover,
+html[data-theme='dark'] .smart-admin-qr:hover,
+html[data-theme='dark'] .palette-item:hover,
+html[data-theme='dark'] .palette-item.active,
+html[data-theme='dark'] .nav-link:hover:not(.active),
+html[data-theme='dark'] .footer-links a:hover,
+html[data-theme='dark'] .search-pill:hover {
+  background-color: rgba(91, 140, 255, .22) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .palette-item.active,
+html[data-theme='dark'] .palette-item.active * {
+  color: #fff !important;
+}
+
+html[data-theme='dark'] .card-hover:hover *:not(svg):not(.badge):not([class*='badge-']):not(:is([class^='text-white'], [class*=' text-white'])):not(.btn-primary) {
+  text-shadow: none;
+}
+
+html[data-theme='dark'] a:hover,
+html[data-theme='dark'] .link-btn:hover {
+  color: #ffffff;
+}
+
+/* tailwind hover utilities that pick a pale fill / dark ink */
+html[data-theme='dark'] [class*='hover:bg-indigo-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-indigo-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-indigo-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-blue-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-blue-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-blue-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-sky-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-sky-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-sky-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-violet-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-violet-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-violet-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-purple-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-purple-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-purple-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-slate-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-slate-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-slate-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-gray-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-gray-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-gray-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-amber-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-amber-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-amber-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-orange-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-orange-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-orange-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-emerald-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-emerald-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-emerald-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-green-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-green-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-green-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-rose-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-rose-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-rose-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-red-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-red-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-red-200']:hover,
+html[data-theme='dark'] [class*='hover:bg-white']:hover,
+html[data-theme='dark'] [class*='hover:bg-slate-50']:hover {
+  background-color: rgba(91, 140, 255, .24) !important;
+}
+
+html[data-theme='dark'] [class*='hover:bg-rose-'],
+html[data-theme='dark'] [class*='hover:bg-red-'] {
+  --hv: 1;
+}
+
+html[data-theme='dark'] [class*='hover:bg-rose-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-rose-100']:hover,
+html[data-theme='dark'] [class*='hover:bg-red-50']:hover,
+html[data-theme='dark'] [class*='hover:bg-red-100']:hover {
+  background-color: rgba(255, 80, 100, .24) !important;
+}
+
+html[data-theme='dark'] [class*='hover:text-indigo']:hover,
+html[data-theme='dark'] [class*='group-hover:text-indigo'],
+html[data-theme='dark'] [class*='hover:text-blue']:hover,
+html[data-theme='dark'] [class*='group-hover:text-blue'],
+html[data-theme='dark'] [class*='hover:text-violet']:hover,
+html[data-theme='dark'] [class*='group-hover:text-violet'],
+html[data-theme='dark'] [class*='hover:text-slate']:hover,
+html[data-theme='dark'] [class*='group-hover:text-slate'],
+html[data-theme='dark'] [class*='hover:text-gray']:hover,
+html[data-theme='dark'] [class*='group-hover:text-gray'],
+html[data-theme='dark'] [class*='hover:text-sky']:hover,
+html[data-theme='dark'] [class*='group-hover:text-sky'] {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] [class*='hover:text-rose']:hover,
+html[data-theme='dark'] [class*='hover:text-red']:hover {
+  color: #ffc2c8 !important;
+}
+
+/* hovered stat / data cards: keep every label readable on the brighter glass */
+html[data-theme='dark'] .card:hover,
+html[data-theme='dark'] .stat-card:hover,
+html[data-theme='dark'] .kanban-card:hover,
+html[data-theme='dark'] .org-tree-node:hover,
+html[data-theme='dark'] .resource-table-card:hover {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .card:hover .text-slate-400,
+html[data-theme='dark'] .stat-card:hover .text-slate-400 {
+  color: #c9d5f5 !important;
+}
+
+html[data-theme='dark'] .card:hover .text-slate-500,
+html[data-theme='dark'] .stat-card:hover .text-slate-500 {
+  color: #d6dffa !important;
+}
+
+html[data-theme='dark'] .stat-card:hover .stat-label {
+  color: #dbe5ff !important;
+}
+
+/* dark: coloured text at every shade (400-900) is lifted to a light tint */
+html[data-theme='dark'] :is([class^='text-violet-400'], [class*=' text-violet-400']),
+html[data-theme='dark'] :is([class^='text-violet-500'], [class*=' text-violet-500']),
+html[data-theme='dark'] :is([class^='text-violet-600'], [class*=' text-violet-600']),
+html[data-theme='dark'] :is([class^='text-violet-700'], [class*=' text-violet-700']),
+html[data-theme='dark'] :is([class^='text-violet-800'], [class*=' text-violet-800']),
+html[data-theme='dark'] :is([class^='text-violet-900'], [class*=' text-violet-900']),
+html[data-theme='dark'] :is([class^='text-purple-400'], [class*=' text-purple-400']),
+html[data-theme='dark'] :is([class^='text-purple-500'], [class*=' text-purple-500']),
+html[data-theme='dark'] :is([class^='text-purple-600'], [class*=' text-purple-600']),
+html[data-theme='dark'] :is([class^='text-purple-700'], [class*=' text-purple-700']),
+html[data-theme='dark'] :is([class^='text-purple-800'], [class*=' text-purple-800']),
+html[data-theme='dark'] :is([class^='text-purple-900'], [class*=' text-purple-900']),
+html[data-theme='dark'] :is([class^='text-fuchsia-400'], [class*=' text-fuchsia-400']),
+html[data-theme='dark'] :is([class^='text-fuchsia-500'], [class*=' text-fuchsia-500']),
+html[data-theme='dark'] :is([class^='text-fuchsia-600'], [class*=' text-fuchsia-600']),
+html[data-theme='dark'] :is([class^='text-fuchsia-700'], [class*=' text-fuchsia-700']),
+html[data-theme='dark'] :is([class^='text-fuchsia-800'], [class*=' text-fuchsia-800']),
+html[data-theme='dark'] :is([class^='text-fuchsia-900'], [class*=' text-fuchsia-900']) {
+  color: #cdbfff !important;
+}
+
+html[data-theme='dark'] :is([class^='text-indigo-400'], [class*=' text-indigo-400']),
+html[data-theme='dark'] :is([class^='text-indigo-500'], [class*=' text-indigo-500']),
+html[data-theme='dark'] :is([class^='text-indigo-600'], [class*=' text-indigo-600']),
+html[data-theme='dark'] :is([class^='text-indigo-700'], [class*=' text-indigo-700']),
+html[data-theme='dark'] :is([class^='text-indigo-800'], [class*=' text-indigo-800']),
+html[data-theme='dark'] :is([class^='text-indigo-900'], [class*=' text-indigo-900']) {
+  color: #b4c7ff !important;
+}
+
+html[data-theme='dark'] :is([class^='text-blue-400'], [class*=' text-blue-400']),
+html[data-theme='dark'] :is([class^='text-blue-500'], [class*=' text-blue-500']),
+html[data-theme='dark'] :is([class^='text-blue-600'], [class*=' text-blue-600']),
+html[data-theme='dark'] :is([class^='text-blue-700'], [class*=' text-blue-700']),
+html[data-theme='dark'] :is([class^='text-blue-800'], [class*=' text-blue-800']),
+html[data-theme='dark'] :is([class^='text-blue-900'], [class*=' text-blue-900']) {
+  color: #a9c8ff !important;
+}
+
+html[data-theme='dark'] :is([class^='text-sky-400'], [class*=' text-sky-400']),
+html[data-theme='dark'] :is([class^='text-sky-500'], [class*=' text-sky-500']),
+html[data-theme='dark'] :is([class^='text-sky-600'], [class*=' text-sky-600']),
+html[data-theme='dark'] :is([class^='text-sky-700'], [class*=' text-sky-700']),
+html[data-theme='dark'] :is([class^='text-sky-800'], [class*=' text-sky-800']),
+html[data-theme='dark'] :is([class^='text-sky-900'], [class*=' text-sky-900']) {
+  color: #9bd5ff !important;
+}
+
+html[data-theme='dark'] :is([class^='text-cyan-400'], [class*=' text-cyan-400']),
+html[data-theme='dark'] :is([class^='text-cyan-500'], [class*=' text-cyan-500']),
+html[data-theme='dark'] :is([class^='text-cyan-600'], [class*=' text-cyan-600']),
+html[data-theme='dark'] :is([class^='text-cyan-700'], [class*=' text-cyan-700']),
+html[data-theme='dark'] :is([class^='text-cyan-800'], [class*=' text-cyan-800']),
+html[data-theme='dark'] :is([class^='text-cyan-900'], [class*=' text-cyan-900']),
+html[data-theme='dark'] :is([class^='text-teal-400'], [class*=' text-teal-400']),
+html[data-theme='dark'] :is([class^='text-teal-500'], [class*=' text-teal-500']),
+html[data-theme='dark'] :is([class^='text-teal-600'], [class*=' text-teal-600']),
+html[data-theme='dark'] :is([class^='text-teal-700'], [class*=' text-teal-700']),
+html[data-theme='dark'] :is([class^='text-teal-800'], [class*=' text-teal-800']),
+html[data-theme='dark'] :is([class^='text-teal-900'], [class*=' text-teal-900']) {
+  color: #8eeaf0 !important;
+}
+
+html[data-theme='dark'] :is([class^='text-amber-400'], [class*=' text-amber-400']),
+html[data-theme='dark'] :is([class^='text-amber-500'], [class*=' text-amber-500']),
+html[data-theme='dark'] :is([class^='text-amber-600'], [class*=' text-amber-600']),
+html[data-theme='dark'] :is([class^='text-amber-700'], [class*=' text-amber-700']),
+html[data-theme='dark'] :is([class^='text-amber-800'], [class*=' text-amber-800']),
+html[data-theme='dark'] :is([class^='text-amber-900'], [class*=' text-amber-900']),
+html[data-theme='dark'] :is([class^='text-orange-400'], [class*=' text-orange-400']),
+html[data-theme='dark'] :is([class^='text-orange-500'], [class*=' text-orange-500']),
+html[data-theme='dark'] :is([class^='text-orange-600'], [class*=' text-orange-600']),
+html[data-theme='dark'] :is([class^='text-orange-700'], [class*=' text-orange-700']),
+html[data-theme='dark'] :is([class^='text-orange-800'], [class*=' text-orange-800']),
+html[data-theme='dark'] :is([class^='text-orange-900'], [class*=' text-orange-900']),
+html[data-theme='dark'] :is([class^='text-yellow-400'], [class*=' text-yellow-400']),
+html[data-theme='dark'] :is([class^='text-yellow-500'], [class*=' text-yellow-500']),
+html[data-theme='dark'] :is([class^='text-yellow-600'], [class*=' text-yellow-600']),
+html[data-theme='dark'] :is([class^='text-yellow-700'], [class*=' text-yellow-700']),
+html[data-theme='dark'] :is([class^='text-yellow-800'], [class*=' text-yellow-800']),
+html[data-theme='dark'] :is([class^='text-yellow-900'], [class*=' text-yellow-900']) {
+  color: #ffd38a !important;
+}
+
+html[data-theme='dark'] :is([class^='text-rose-400'], [class*=' text-rose-400']),
+html[data-theme='dark'] :is([class^='text-rose-500'], [class*=' text-rose-500']),
+html[data-theme='dark'] :is([class^='text-rose-600'], [class*=' text-rose-600']),
+html[data-theme='dark'] :is([class^='text-rose-700'], [class*=' text-rose-700']),
+html[data-theme='dark'] :is([class^='text-rose-800'], [class*=' text-rose-800']),
+html[data-theme='dark'] :is([class^='text-rose-900'], [class*=' text-rose-900']),
+html[data-theme='dark'] :is([class^='text-red-400'], [class*=' text-red-400']),
+html[data-theme='dark'] :is([class^='text-red-500'], [class*=' text-red-500']),
+html[data-theme='dark'] :is([class^='text-red-600'], [class*=' text-red-600']),
+html[data-theme='dark'] :is([class^='text-red-700'], [class*=' text-red-700']),
+html[data-theme='dark'] :is([class^='text-red-800'], [class*=' text-red-800']),
+html[data-theme='dark'] :is([class^='text-red-900'], [class*=' text-red-900']),
+html[data-theme='dark'] :is([class^='text-pink-400'], [class*=' text-pink-400']),
+html[data-theme='dark'] :is([class^='text-pink-500'], [class*=' text-pink-500']),
+html[data-theme='dark'] :is([class^='text-pink-600'], [class*=' text-pink-600']),
+html[data-theme='dark'] :is([class^='text-pink-700'], [class*=' text-pink-700']),
+html[data-theme='dark'] :is([class^='text-pink-800'], [class*=' text-pink-800']),
+html[data-theme='dark'] :is([class^='text-pink-900'], [class*=' text-pink-900']) {
+  color: #ffb0b8 !important;
+}
+
+html[data-theme='dark'] :is([class^='text-emerald-400'], [class*=' text-emerald-400']),
+html[data-theme='dark'] :is([class^='text-emerald-500'], [class*=' text-emerald-500']),
+html[data-theme='dark'] :is([class^='text-emerald-600'], [class*=' text-emerald-600']),
+html[data-theme='dark'] :is([class^='text-emerald-700'], [class*=' text-emerald-700']),
+html[data-theme='dark'] :is([class^='text-emerald-800'], [class*=' text-emerald-800']),
+html[data-theme='dark'] :is([class^='text-emerald-900'], [class*=' text-emerald-900']),
+html[data-theme='dark'] :is([class^='text-green-400'], [class*=' text-green-400']),
+html[data-theme='dark'] :is([class^='text-green-500'], [class*=' text-green-500']),
+html[data-theme='dark'] :is([class^='text-green-600'], [class*=' text-green-600']),
+html[data-theme='dark'] :is([class^='text-green-700'], [class*=' text-green-700']),
+html[data-theme='dark'] :is([class^='text-green-800'], [class*=' text-green-800']),
+html[data-theme='dark'] :is([class^='text-green-900'], [class*=' text-green-900']),
+html[data-theme='dark'] :is([class^='text-lime-400'], [class*=' text-lime-400']),
+html[data-theme='dark'] :is([class^='text-lime-500'], [class*=' text-lime-500']),
+html[data-theme='dark'] :is([class^='text-lime-600'], [class*=' text-lime-600']),
+html[data-theme='dark'] :is([class^='text-lime-700'], [class*=' text-lime-700']),
+html[data-theme='dark'] :is([class^='text-lime-800'], [class*=' text-lime-800']),
+html[data-theme='dark'] :is([class^='text-lime-900'], [class*=' text-lime-900']) {
+  color: #86f0c0 !important;
+}
+
+html[data-theme='dark'] .btn-primary,
+html[data-theme='dark'] .btn-primary *,
+html[data-theme='dark'] :is([class^='bg-indigo-6'], [class*=' bg-indigo-6'], [class^='bg-violet-6'], [class*=' bg-violet-6']) {
+  color: #fff !important;
+}
+
+/* =====================================================================
+   v7.5  Dark mode: every form control (search boxes, status filters, selects,
+   textareas, date pickers). Page-scoped rules such as `.tos-premium .input`
+   were still painting them light grey.
+   ===================================================================== */
+html[data-theme='dark'] .input,
+html[data-theme='dark'] .tos-premium .input,
+html[data-theme='dark'] .tos-module-page .input,
+html[data-theme='dark'] .org-page .input,
+html[data-theme='dark'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):not([type='button']):not([type='submit']),
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background-color: var(--g-input) !important;
+  background-image: none !important;
+  color: #f2f6ff !important;
+  -webkit-text-fill-color: #f2f6ff;
+  border: 1px solid var(--g-input-border) !important;
+  box-shadow: 0 2px 6px -3px rgba(0, 0, 0, .5) inset !important;
+  caret-color: #ffffff;
+}
+
+html[data-theme='dark'] .input:hover,
+html[data-theme='dark'] select:hover,
+html[data-theme='dark'] textarea:hover {
+  border-color: rgba(140, 170, 255, .5) !important;
+}
+
+html[data-theme='dark'] .input:focus,
+html[data-theme='dark'] input:focus,
+html[data-theme='dark'] select:focus,
+html[data-theme='dark'] textarea:focus {
+  background-color: var(--g-input-focus) !important;
+  border-color: var(--g-accent) !important;
+  box-shadow: 0 0 0 4px rgba(91, 140, 255, .28), 0 8px 22px -10px rgba(79, 120, 255, .6) !important;
+  outline: none;
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder,
+html[data-theme='dark'] .input::placeholder {
+  color: #9fb0d8 !important;
+  -webkit-text-fill-color: #9fb0d8;
+  opacity: 1;
+}
+
+html[data-theme='dark'] select,
+html[data-theme='dark'] select.input {
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] select option,
+html[data-theme='dark'] select optgroup {
+  background-color: #0d1636;
+  color: #f2f6ff;
+}
+
+html[data-theme='dark'] select:invalid,
+html[data-theme='dark'] select option[value=''] {
+  color: #b7c4e6;
+}
+
+html[data-theme='dark'] input:disabled,
+html[data-theme='dark'] select:disabled,
+html[data-theme='dark'] textarea:disabled {
+  opacity: .6;
+  -webkit-text-fill-color: #dbe3fa;
+  cursor: not-allowed;
+}
+
+html[data-theme='dark'] input:-webkit-autofill,
+html[data-theme='dark'] input:-webkit-autofill:focus,
+html[data-theme='dark'] select:-webkit-autofill {
+  -webkit-text-fill-color: #f2f6ff !important;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px #0f1a42 inset !important;
+  transition: background-color 9999s;
+}
+
+html[data-theme='dark'] input[type='checkbox'],
+html[data-theme='dark'] input[type='radio'] {
+  accent-color: #7ba3ff;
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] input[type='range'] {
+  accent-color: #7ba3ff;
+}
+
+html[data-theme='dark'] .resource-search,
+html[data-theme='dark'] .resource-filter,
+html[data-theme='dark'] .search-pill {
+  background-color: var(--g-input) !important;
+  color: #f2f6ff !important;
+  border-color: var(--g-input-border) !important;
+}
+
+html[data-theme='dark'] .resource-search input,
+html[data-theme='dark'] .resource-filter select,
+html[data-theme='dark'] .search-pill input {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+html[data-theme='dark'] .input+svg,
+html[data-theme='dark'] .resource-search svg {
+  color: #b7c4e6;
+}
+
+/* light theme: keep the same controls crisp on the frosted glass */
+html:not([data-theme='dark']) .input,
+html:not([data-theme='dark']) .tos-premium .input,
+html:not([data-theme='dark']) select,
+html:not([data-theme='dark']) textarea {
+  color: #17213d;
 }
