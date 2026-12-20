@@ -9,6 +9,8 @@ const schema = new mongoose.Schema({
   industry: String,
   status: { type: String, enum: ['active', 'suspended'], default: 'active' },
   plan: { type: mongoose.Schema.Types.ObjectId, ref: 'Plan' },
+  suspendedReason: { type: String, enum: ['subscription_expired', 'manual'] },   // why status is 'suspended'
+  suspendedAt: Date,
   planExpiresAt: Date,
   planStartedAt: Date,
   subscriptionStatus: { type: String, enum: ['active', 'pending_approval', 'rejected'], default: 'active' },

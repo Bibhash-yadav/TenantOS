@@ -1849,13 +1849,22 @@ export function Subscription() {
         </div>
       )}
 
+      {cur.suspended && cur.suspendedReason === 'subscription_expired' && (
+        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
+          Your subscription expired, so this workspace is suspended and employees cannot sign in.
+          Request a paid plan below. It is reactivated as soon as the Super Admin approves your payment.
+        </div>
+      )}
+
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Stat
           label="Current plan"
           icon="award"
           value={cur.plan?.name}
           sub={
-            cur.expired
+            cur.suspended
+              ? 'SUSPENDED'
+              : cur.expired
               ? 'EXPIRED'
               : cur.daysLeft > 3000
                 ? 'No expiry'
@@ -1962,6 +1971,7 @@ export function Subscription() {
                 }`}
                 disabled={
                   (isCur && !cur.expired) ||
+                  (p.price <= 0 && !isCur) ||
                   (!!pending && p.price > 0)
                 }
                 onClick={() => choose(p)}
@@ -1972,7 +1982,7 @@ export function Subscription() {
                     : 'Current plan'
                   : p.price
                     ? 'Request this plan'
-                    : 'Switch plan'}
+                    : 'Trial only'}
               </button>
             </GlassCard>
           );

@@ -26,7 +26,7 @@ exports.current = asyncHandler(async (req, res) => {
   res.json({
     paymentInstructions: pv.paymentInstructions || '',
     paymentDetails: { upiId: pv.payUpiId || '', accountName: pv.payAccountName || '', bankName: pv.payBankName || '', accountNumber: pv.payAccountNumber || '', ifsc: pv.payIfsc || '', qr: pv.payQr || '' },
-    plan: t.plan, startedAt: t.planStartedAt, expiresAt: t.planExpiresAt, daysLeft, expired: daysLeft !== null && daysLeft < 0,
+    plan: t.plan, startedAt: t.planStartedAt, expiresAt: t.planExpiresAt, daysLeft, expired: daysLeft !== null && daysLeft < 0, suspended: t.status !== 'active', suspendedReason: t.suspendedReason || null,
     subscriptionStatus: pending ? 'pending_approval' : t.subscriptionStatus,
     pendingRequest: pending, lastRequest: last,                         // lastRequest.status === 'rejected' carries rejectionReason
     usage: { employees, maxEmployees: t.plan?.maxEmployees },
@@ -86,10 +86,12 @@ exports.cancelRequest = asyncHandler(async (req, res) => {
 exports.change = asyncHandler(async (req, res) => {
   const plan = await Plan.findById(String(req.body.planId || ''));
   if (!plan || !plan.active) throw new ApiError(404, 'Plan not found');
+  if (plan.price <= 0 && req.tenant.status !== 'active') throw new ApiError(400, 'Your workspace is suspended. Buy a paid plan to reactivate it.');
+  if (plan.price <= 0) throw new ApiError(400, 'The Free plan is a one-time trial given at sign-up. Buy a paid plan to continue.');
   if (plan.price > 0) throw new ApiError(400, 'Paid plans need a payment request that the Super Admin approves. Use POST /subscription/request.');
   const employees = await User.countDocuments({ status: { $ne: 'resigned' } });
   if (employees > plan.maxEmployees) throw new ApiError(400, `You have ${employees} employees; ${plan.name} allows ${plan.maxEmployees}. Remove employees before switching.`);
-  await Tenant.updateOne({ _id: req.tenant._id }, { plan: plan._id, planStartedAt: new Date(), planExpiresAt: new Date(Date.now() + 3650 * 864e5) });
+  await Tenant.updateOne({ _id: req.tenant._id }, { plan: plan._id, planStartedAt: new Date(), planExpiresAt: new Date(Date.now() + (plan.durationDays || 3) * 864e5) });
   audit(req, 'switch_to_free_plan', 'Subscription', plan._id, { plan: plan.name });
   res.json({ message: `Switched to ${plan.name}` });
 });

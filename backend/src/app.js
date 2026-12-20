@@ -19,7 +19,8 @@ app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: tr
 app.use(notFound);
 app.use(errorHandler);
 
-// Daily job: subscription-expiry alerts
+// Hourly: suspend companies whose plan has expired. Daily: subscription-expiry alerts
+if (process.env.NODE_ENV !== 'test') setInterval(() => require('./utils/subscriptionGuard').sweep().catch(console.error), 3600 * 1000);
 if (process.env.NODE_ENV !== 'test') setInterval(() => require('./controllers/subscription.controller').expiryAlerts().catch(console.error), 24 * 3600 * 1000);
 
 module.exports = app;

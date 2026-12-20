@@ -31,13 +31,13 @@ before(async () => {
   const { MODULES } = require('../src/models/Plan');
   await M.Plan.create({ name: 'Free', price: 0, maxEmployees: 25, modules: ['employees', 'departments', 'attendance', 'leave', 'tasks'] });
   ctx.pro = await M.Plan.create({ name: 'Professional', price: 2999, durationDays: 30, maxEmployees: 250, modules: MODULES });
-  await M.User.create({ name: 'Super', email: 'sa@x.com', password: await bcrypt.hash('SuperAdmin@123', 4), role: 'super_admin' });
+  await M.User.create({ name: 'Super', email: 'sa@x.com', password: await bcrypt.hash('Test-only-Passw0rd', 4), role: 'super_admin' });
   server = http.createServer(require('../src/app')).listen(0);
   base = `http://127.0.0.1:${server.address().port}/api`;
 
   // Company A with all five roles
   await call('POST', '/auth/register-company', { companyName: 'Acme', adminName: 'Alice Admin', email: 'ca@a.com', password: 'Passw0rd!' });
-  ctx.sa = (await login('sa@x.com', 'SuperAdmin@123')).accessToken;
+  ctx.sa = (await login('sa@x.com', 'Test-only-Passw0rd')).accessToken;
   ctx.ca = await login('ca@a.com', 'Passw0rd!');
   const mk = async (name, email, role) => {
     const c = await call('POST', '/employees', { name, email, role }, ctx.ca.accessToken);

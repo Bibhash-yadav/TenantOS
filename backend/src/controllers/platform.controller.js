@@ -28,7 +28,7 @@ exports.createTenant = asyncHandler(async (req, res) => {
   const { name, email, adminName, planId, phone } = z.object({ name: z.string().min(2), email: z.string().email(), adminName: z.string().min(2), planId: z.string().optional(), phone: z.string().optional() }).parse(req.body);
   await require('../utils/emailGuard').assertEmailAvailable(email);   // one company at a time
   const plan = planId ? await Plan.findById(planId) : await Plan.findOne({ name: 'Free' });
-  const t = await Tenant.create({ tenantCode: `TEN${String(await Counter.next('tenant')).padStart(3, '0')}`, name, email, phone, plan: plan?._id, planExpiresAt: new Date(Date.now() + (plan?.price ? plan.durationDays : 3650) * 864e5) });
+  const t = await Tenant.create({ tenantCode: `TEN${String(await Counter.next('tenant')).padStart(3, '0')}`, name, email, phone, plan: plan?._id, planStartedAt: new Date(), planExpiresAt: new Date(Date.now() + (plan?.durationDays || 3) * 864e5) });
   const pw = tempPassword();
   await als.run({ tenantId: String(t._id) }, async () => {
     await Designation.insertMany(defaults.designations); await Department.insertMany(defaults.departments); await LeaveType.insertMany(defaults.leaveTypes);
@@ -47,7 +47,8 @@ exports.updateTenant = asyncHandler(async (req, res) => {
 exports.setStatus = asyncHandler(async (req, res) => {
   const status = req.body.status;
   if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended');
-  const t = await Tenant.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  const upd = status === 'suspended' ? { status, suspendedReason: 'manual', suspendedAt: new Date() } : { status, $unset: { suspendedReason: 1, suspendedAt: 1 } };
+  const t = await Tenant.findByIdAndUpdate(req.params.id, upd, { new: true });
   if (!t) throw new ApiError(404, 'Company not found');
   if (status === 'suspended') { await User.updateMany({ tenantId: t._id }, { $inc: { tokenVersion: 1 } }); }
   audit(req, status === 'suspended' ? 'suspend' : 'activate', 'Tenant', t._id); res.json(t);
@@ -98,7 +99,7 @@ exports.approveInvoice = asyncHandler(async (req, res) => {
   }, $unset: { rejectionReason: 1 } }, { new: true }).catch((e) => { if (e.code === 11000) throw new ApiError(409, 'This transaction ID is already attached to another approved payment'); throw e; });
   if (!claimed) throw new ApiError(409, 'This request was already processed');
   try {
-    await Tenant.updateOne({ _id: tenant._id }, { plan: plan._id, planStartedAt: term.startsAt, planExpiresAt: term.expiresAt, subscriptionStatus: 'active' });
+    await Tenant.updateOne({ _id: tenant._id }, { plan: plan._id, planStartedAt: term.startsAt, planExpiresAt: term.expiresAt, subscriptionStatus: 'active', status: 'active', $unset: { suspendedReason: 1, suspendedAt: 1 } });   // paying reactivates an expired workspace
   } catch (e) {                                                          // never leave a paid invoice without an activated plan
     await Invoice.updateOne({ _id: inv._id }, { $set: { status: 'pending' }, $unset: { reviewedBy: 1, reviewedAt: 1, invoiceNo: 1, periodStart: 1, periodEnd: 1 } });
     throw e;

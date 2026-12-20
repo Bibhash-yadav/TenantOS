@@ -10,6 +10,8 @@ const audit = require('../utils/audit');
 const crypto = require('crypto');
 const platformConfig = require('../utils/platformConfig');
 const emailGuard = require('../utils/emailGuard');
+const guard = require('../utils/subscriptionGuard');
+const { P } = require('../constants/permissions');
 const { sendEmail, emailEnabled } = require('../utils/channels');
 
 const strongPw = z.string().min(8).regex(/[A-Z]/, 'Needs an uppercase letter').regex(/[a-z]/, 'Needs a lowercase letter').regex(/\d/, 'Needs a digit');
@@ -104,7 +106,7 @@ exports.verifyRegistration = asyncHandler(async (req, res) => {
   const seq = await Counter.next('tenant');
   const tenant = await Tenant.create({
     tenantCode: `TEN${String(seq).padStart(3, '0')}`, name: companyName, email, phone,
-    plan: free?._id, planExpiresAt: free ? new Date(Date.now() + 3650 * 864e5) : undefined,   // Free plan: no expiry in practice
+    plan: free?._id, planStartedAt: new Date(), planExpiresAt: free ? new Date(Date.now() + (free.durationDays || 3) * 864e5) : undefined,   // Free plan is a trial; length is set by the Super Admin
   });
   const tid = tenant._id;
   // seed defaults explicitly with tenantId (no request context here)
@@ -144,10 +146,13 @@ exports.login = asyncHandler(async (req, res) => {
   }
   // Keep only accounts that can actually sign in (active user in an active company)
   const tenants = new Map((await Tenant.find({ _id: { $in: matched.map((u) => u.tenantId).filter(Boolean) } })).map((t) => [String(t._id), t]));
-  const usable = matched.filter((u) => u.status === 'active' && (!u.tenantId || tenants.get(String(u.tenantId))?.status === 'active'));
+  for (const t of tenants.values()) await guard.suspendIfExpired(t);      // expired plan -> suspended before we decide who may sign in
+  const expiredOk = (u, t) => t?.suspendedReason === 'subscription_expired' && u.can(P.SUBSCRIPTION_MANAGE);   // admins may sign in to renew
+  const usable = matched.filter((u) => u.status === 'active' && (!u.tenantId || tenants.get(String(u.tenantId))?.status === 'active' || expiredOk(u, tenants.get(String(u.tenantId)))));
   if (!usable.length) {
     const m = matched[0];
     if (m.status !== 'active') throw new ApiError(403, 'Account is not active');
+    if (tenants.get(String(m.tenantId))?.suspendedReason === 'subscription_expired') throw new ApiError(403, 'Your company subscription has expired and the workspace is suspended. Ask your Company Admin to renew the plan.');
     throw new ApiError(403, 'Company account is suspended');
   }
   if (usable.length > 1) {                                  // same person, several companies, same password: let them choose
