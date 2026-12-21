@@ -7,6 +7,7 @@ const schema = new mongoose.Schema({
   address: String,
   website: String,
   industry: String,
+  logo: String,                                          // small image data URL uploaded by the Company Admin (PNG/JPEG/WebP)
   status: { type: String, enum: ['active', 'suspended'], default: 'active' },
   plan: { type: mongoose.Schema.Types.ObjectId, ref: 'Plan' },
   suspendedReason: { type: String, enum: ['subscription_expired', 'manual'] },   // why status is 'suspended'

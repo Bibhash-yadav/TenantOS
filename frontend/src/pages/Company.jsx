@@ -1346,6 +1346,92 @@ export function Reports() {
 }
 
 /* =========================================================
+   Company logo upload (resized in the browser, stored as a small data URL)
+========================================================= */
+
+const readImage = (file) =>
+  new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read this image')); };
+    img.src = url;
+  });
+
+// Scale to fit 256x256 and keep it small so every page load stays fast.
+async function makeLogo(file) {
+  const img = await readImage(file);
+  const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+  for (const [type, quality] of [['image/png'], ['image/webp', 0.9], ['image/webp', 0.75], ['image/jpeg', 0.7]]) {
+    const out = canvas.toDataURL(type, quality);
+    if (out.startsWith(`data:${type}`) && out.length <= 140000) return out;
+  }
+  throw new Error('Image is too detailed. Please use a simpler or smaller logo.');
+}
+
+function LogoField({ value, name, onChange }) {
+  const toast = useToast();
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.type)) return toast('Choose a PNG, JPG or WebP image', 'err');
+    if (file.size > 8 * 1048576) return toast('Image must be under 8 MB', 'err');
+
+    try {
+      onChange(await makeLogo(file));
+    } catch (er) {
+      toast(er.message, 'err');
+    }
+  };
+
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white shadow-md">
+        {value ? (
+          <img src={value} alt="Company logo" className="h-full w-full object-contain p-1.5" />
+        ) : (
+          <span className="text-3xl font-black text-indigo-500">
+            {(name || 'C').trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="font-bold text-slate-800">Company logo</div>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Shown in the sidebar for everyone in your company. PNG, JPG or WebP; it is resized automatically.
+        </p>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <label className="btn-primary btn-sm cursor-pointer">
+            <Icon name="upload" size={15} />
+            {value ? 'Change logo' : 'Upload logo'}
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={pick} />
+          </label>
+
+          {value && (
+            <button type="button" className="btn-ghost btn-sm text-rose-600" onClick={() => onChange('')}>
+              Remove
+            </button>
+          )}
+        </div>
+
+        <p className="mt-2 text-[11px] text-slate-400">Click “Save company settings” below to apply.</p>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
    Company Settings
 ========================================================= */
 
@@ -1429,6 +1515,12 @@ export function CompanySettings() {
             icon="building-2"
             title="Company profile"
             subtitle="Your organization's public and contact information"
+          />
+
+          <LogoField
+            value={c.logo}
+            name={c.name}
+            onChange={(logo) => setC({ ...c, logo })}
           />
 
           <div className="space-y-4">

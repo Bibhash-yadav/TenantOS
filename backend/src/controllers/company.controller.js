@@ -7,6 +7,14 @@ exports.get = asyncHandler(async (req, res) => res.json(await Tenant.findById(re
 exports.update = asyncHandler(async (req, res) => {
   const t = await Tenant.findById(req.tenant._id);
   ['name', 'email', 'phone', 'address', 'website', 'industry'].forEach((k) => { if (req.body[k] !== undefined) t[k] = req.body[k]; });
+  if (req.body.logo !== undefined) {
+    const logo = req.body.logo;
+    if (!logo) t.logo = undefined;                                                        // remove
+    else {
+      if (typeof logo !== 'string' || logo.length > 150000 || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(logo)) throw new ApiError(400, 'Logo must be a PNG, JPEG or WebP image under about 100 KB');
+      t.logo = logo;
+    }
+  }
   const s = req.body.settings || {};
   ['workStart', 'lateAfterMinutes', 'halfDayMinutes', 'workingDays', 'currency'].forEach((k) => { if (s[k] !== undefined) t.settings[k] = s[k]; });
   if (s.allowTeamLeaderPasswordReset !== undefined) t.settings.allowTeamLeaderPasswordReset = s.allowTeamLeaderPasswordReset === true;

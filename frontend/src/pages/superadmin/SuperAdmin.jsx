@@ -868,20 +868,6 @@ export function Plans() {
               </Field>
             ))}
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3 text-sm">
-              <input
-                type="checkbox"
-                className="h-4 w-4 accent-indigo-600"
-                checked={e.active !== false}
-                onChange={ev => setE({ ...e, active: ev.target.checked })}
-              />
-              <span>
-                <b>Active</b>
-                <span className="mt-0.5 block text-xs text-slate-500">
-                  Inactive plans are hidden from companies. Companies already on them keep working.
-                </span>
-              </span>
-            </label>
 
             <Field label="Included modules">
               <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:grid-cols-3">
@@ -909,7 +895,23 @@ export function Plans() {
               </div>
             </Field>
 
-            <label className="flex items-center gap-2 rounded-xl bg-indigo-50/70 p-3 text-sm font-medium text-indigo-800">
+            
+          {  <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3 text-sm">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-indigo-600"
+                checked={e.active !== false}
+                onChange={ev => setE({ ...e, active: ev.target.checked })}
+              />
+              <span>
+                <b>Active</b>
+                <span className="mt-0.5 block text-xs text-slate-500">
+                  Inactive plans are hidden from companies. Companies already on them keep working.
+                </span>
+              </span>
+              </label>}
+
+            {/* <label className="flex items-center gap-2 rounded-xl bg-indigo-50/70 p-3 text-sm font-medium text-indigo-800">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-indigo-600"
@@ -919,7 +921,7 @@ export function Plans() {
                 }
               />
               Plan is active and available
-            </label>
+            </label> */}
 
             <ModalActions>
               <button

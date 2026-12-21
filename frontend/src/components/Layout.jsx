@@ -7,7 +7,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import api from '../api';
 import Icon from './Icon.jsx';
@@ -269,6 +269,163 @@ function buildNav({ user, can, hasModule }) {
 }
 
 /* =========================================================
+   WORKSPACE CARD (the single place the company name is shown)
+   3D tilt follows the pointer; a soft light sheen tracks it.
+========================================================= */
+
+function WorkspaceCard({ name, code, platform, logo, status }) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0, mx: 50, my: 30, on: false });
+
+  // Never label an unknown tenant status as active.
+  const normalizedStatus = String(status || '').trim().toLowerCase();
+  const isSuspended = [
+    'suspended',
+    'inactive',
+    'disabled',
+    'blocked',
+    'deactivated',
+  ].includes(normalizedStatus);
+  const isActive = ['active', 'approved', 'trialing'].includes(normalizedStatus);
+  const statusLabel = platform
+    ? 'Platform'
+    : isSuspended
+      ? 'Suspended workspace'
+      : isActive
+        ? 'Active workspace'
+        : 'Workspace status unavailable';
+  const statusColor = isSuspended
+    ? '#fca5a5'
+    : isActive || platform
+      ? '#34d399'
+      : '#cbd5e1';
+
+  const move = (event) => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const box = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - box.left) / box.width;
+    const py = (event.clientY - box.top) / box.height;
+
+    setTilt({
+      x: (0.5 - py) * 14,
+      y: (px - 0.5) * 16,
+      mx: px * 100,
+      my: py * 100,
+      on: true,
+    });
+  };
+
+  const leave = () => setTilt({ x: 0, y: 0, mx: 50, my: 30, on: false });
+
+  const initial = (name || 'T').trim().charAt(0).toUpperCase();
+
+  return (
+    <div className="mb-6 shrink-0" style={{ perspective: '800px' }}>
+      <div
+        onMouseMove={move}
+        onMouseLeave={leave}
+        style={{
+          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateZ(0)`,
+          transition: tilt.on ? 'transform 90ms ease-out' : 'transform 450ms cubic-bezier(.2,.8,.2,1)',
+          transformStyle: 'preserve-3d',
+        }}
+        className="
+          tos-ws-card relative overflow-hidden rounded-2xl
+          bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800
+          p-4 text-white
+          shadow-[0_22px_40px_-16px_rgba(79,70,229,0.7),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-12px_24px_rgba(30,27,75,0.25)]
+          ring-1 ring-white/15
+        "
+      >
+        {/* depth blobs */}
+        <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-sky-300/25 blur-2xl" />
+
+        {/* pointer sheen */}
+        <div
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: tilt.on ? 1 : 0,
+            background: `radial-gradient(180px circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.28), transparent 60%)`,
+          }}
+        />
+
+        <div className="relative flex items-center gap-3" style={{ transform: 'translateZ(24px)' }}>
+          <div
+            className="
+              flex h-12 w-12 shrink-0 items-center justify-center
+              rounded-xl bg-white/20 text-[22px] font-black text-white
+              shadow-[0_8px_16px_-4px_rgba(15,23,42,0.45),inset_0_1px_0_rgba(255,255,255,0.45)]
+              ring-1 ring-white/30 backdrop-blur-md
+            "
+          >
+            {platform ? (
+              <Icon name="shield" size={22} />
+            ) : logo ? (
+              <img
+                src={logo}
+                alt={`${name} logo`}
+                className="h-full w-full rounded-xl bg-white object-contain p-1"
+                draggable="false"
+              />
+            ) : (
+              initial
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p
+              title={name}
+              className={`font-extrabold leading-tight text-white [overflow-wrap:anywhere] ${
+                name && name.length > 28 ? 'text-[12px]' : name && name.length > 18 ? 'text-[13.5px]' : 'text-[15px]'
+              }`}
+            >
+              {name}
+            </p>
+
+            <p className="mt-1 break-words text-[11px] font-semibold tracking-wide text-white/70 [overflow-wrap:anywhere]">
+              {platform ? 'Super Admin' : code ? `Code · ${code}` : 'Your organization'}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className="relative mt-3.5 flex items-center justify-between"
+          style={{ transform: 'translateZ(14px)' }}
+        >
+          <span
+            className="
+              inline-flex items-center gap-1.5 rounded-full
+              bg-black/20 px-2.5 py-1
+              text-[9px] font-extrabold uppercase tracking-[1.2px] text-white/90
+              ring-1 ring-white/15
+            "
+            title={statusLabel}
+            aria-label={statusLabel}
+          >
+            <span className="relative flex h-2 w-2 shrink-0">
+              {isActive && !platform && (
+                <span
+                  className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-50"
+                  style={{ backgroundColor: statusColor }}
+                />
+              )}
+              <span
+                className="relative inline-flex h-2 w-2 rounded-full"
+                style={{ backgroundColor: statusColor }}
+              />
+            </span>
+            {statusLabel}
+          </span>
+
+          <Icon name="sparkles" size={15} className="text-white/70" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
    SIDEBAR NAVIGATION
 ========================================================= */
 
@@ -418,6 +575,24 @@ export default function Layout() {
     user,
     can,
     hasModule,
+  });
+
+  // Header shows where you are (not the company, which lives in the sidebar card)
+  const pageTitle = (() => {
+    const items = sections.flatMap((section) => section.items);
+    const match = items
+      .filter((item) => item.to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(item.to))
+      .sort((a, b) => b.to.length - a.to.length)[0];
+
+    if (match) return t(match.label);
+    if (loc.pathname.startsWith('/notifications')) return t('Notifications');
+    return t('Dashboard');
+  })();
+
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
   });
 
   /* =======================================================
@@ -713,67 +888,20 @@ export default function Layout() {
 
         {/* WORKSPACE */}
 
-        <div className="
-          relative mb-6 shrink-0
-          overflow-hidden
-          rounded-2xl
-          border border-indigo-100
-          bg-gradient-to-br
-          from-indigo-50 via-white to-blue-50
-          p-4 shadow-sm
-        ">
-          <div className="
-            absolute -right-5 -top-7
-            h-24 w-24 rounded-full
-            bg-indigo-200/30 blur-2xl
-          " />
-
-          <div className="
-            relative mb-3 flex
-            items-center justify-between
-          ">
-            <div className="flex items-center gap-2">
-              <span className="
-                h-2 w-2 rounded-full
-                bg-emerald-500
-              " />
-
-              <span className="
-                text-[9px] font-extrabold
-                uppercase tracking-[1.7px]
-                text-slate-400
-              ">
-                Active Workspace
-              </span>
-            </div>
-
-            <Icon
-              name="sparkles"
-              size={15}
-              className="text-indigo-400"
-            />
-          </div>
-
-          <p className="
-            relative truncate
-            text-[14px] font-extrabold
-            text-slate-800
-          ">
-            {sa
-              ? 'Platform Administration'
-              : user.tenant?.name || 'My Workspace'}
-          </p>
-
-          <p className="
-            relative mt-1 truncate
-            text-[11px] font-medium
-            text-slate-400
-          ">
-            {sa
-              ? 'Super Admin'
-              : user.tenant?.tenantCode || 'Your organization'}
-          </p>
-        </div>
+        <WorkspaceCard
+          platform={sa}
+          name={sa ? 'Platform Administration' : user.tenant?.name || 'My Workspace'}
+          code={user.tenant?.tenantCode}
+          logo={user.tenant?.logo}
+          status={
+            user.tenant?.status ??
+            user.tenant?.tenantStatus ??
+            user.tenant?.subscription?.status ??
+            (user.tenant?.isSuspended === true || user.tenant?.suspended === true
+              ? 'suspended'
+              : undefined)
+          }
+        />
 
         {/* NAVIGATION HEADING */}
 
@@ -928,9 +1056,7 @@ export default function Layout() {
                   font-extrabold text-slate-800
                   sm:text-sm
                 ">
-                  {sa
-                    ? 'Platform Administration'
-                    : user.designation?.name || roleLabel(user.role)}
+                  {pageTitle}
                 </p>
               </div>
 
@@ -939,9 +1065,7 @@ export default function Layout() {
                 text-[11px] font-medium
                 text-slate-400 sm:block
               ">
-                {sa
-                  ? 'Global platform administration'
-                  : user.tenant?.name || 'Welcome to your workspace'}
+                {today}
               </p>
             </div>
           </div>
@@ -1056,30 +1180,6 @@ export default function Layout() {
               bg-slate-200 sm:block
             " />
 
-            {/* DESKTOP USER */}
-
-            <div className="
-              hidden items-center gap-2.5 sm:flex
-            ">
-              <Avatar name={user.name} size={36} />
-
-              <div className="max-w-[135px]">
-                <p className="
-                  truncate text-[12px]
-                  font-extrabold text-slate-700
-                ">
-                  {user.name}
-                </p>
-
-                <p className="
-                  mt-0.5 truncate text-[10px]
-                  font-medium text-slate-400
-                ">
-                  {roleLabel(user.role)}
-                </p>
-              </div>
-            </div>
-
             {/* THEME */}
 
             <ThemeToggle />
@@ -1164,7 +1264,15 @@ export default function Layout() {
             {/* PAGE CONTENT */}
 
             <div className="min-w-0 flex-1">
-              <Outlet />
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading">
+                    <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600" />
+                  </div>
+                }
+              >
+                <Outlet />
+              </Suspense>
             </div>
 
             {/* FOOTER */}

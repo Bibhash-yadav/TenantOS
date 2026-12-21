@@ -1,6 +1,5 @@
 
 import { useEffect, useRef, useState } from 'react';
-import QRCode from 'qrcode';
 import api, { errMsg } from '../api';
 import { useToast, Modal, fmtTime } from './ui.jsx';
 import Icon from './Icon.jsx';
@@ -105,7 +104,7 @@ export default function SmartPunch({ today, reload }) {
 
       setQr({
         ...data,
-        img: await QRCode.toDataURL(data.payload, {
+        img: await (await import('qrcode')).default.toDataURL(data.payload, {
           width: 280,
           margin: 1
         })

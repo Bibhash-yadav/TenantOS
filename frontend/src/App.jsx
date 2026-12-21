@@ -1,21 +1,47 @@
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
-import Login, { Register } from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import * as S from './pages/superadmin/SuperAdmin.jsx';
-import * as H from './pages/Hr.jsx';
-import * as O from './pages/Org.jsx';
-import * as C from './pages/Company.jsx';
-import Tasks from './pages/Tasks.jsx';
-import { ProjectList, ProjectDetail } from './pages/Projects.jsx';
-import { TeamList, TeamDetail } from './pages/Teams.jsx';
-import { Portal, Analytics, Preferences } from './pages/Portal.jsx';
-import { Helpdesk } from './pages/Helpdesk.jsx';
-import { Chat, Assistant } from './pages/Chat.jsx';
-import * as X from './pages/Modules.jsx';
-import * as PT from './pages/ProjectTools.jsx';
-import * as LC from './pages/Lifecycle.jsx';
+
+/* Every page is a separate chunk that is downloaded only when it is opened.
+   mod(loader) returns an object whose properties are lazy components of that module (S.Companies, H.Leave ...). */
+const mod = (loader) => {
+  const cache = {};
+  return new Proxy(cache, {
+    get: (_, name) => (cache[name] ||= lazy(() => loader().then((m) => ({ default: m[name] })))),
+  });
+};
+
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Tasks = lazy(() => import('./pages/Tasks.jsx'));
+const AuthPages = mod(() => import('./pages/Login.jsx'));
+const Register = AuthPages.Register;
+const S = mod(() => import('./pages/superadmin/SuperAdmin.jsx'));
+const H = mod(() => import('./pages/Hr.jsx'));
+const O = mod(() => import('./pages/Org.jsx'));
+const C = mod(() => import('./pages/Company.jsx'));
+const X = mod(() => import('./pages/Modules.jsx'));
+const PT = mod(() => import('./pages/ProjectTools.jsx'));
+const LC = mod(() => import('./pages/Lifecycle.jsx'));
+const Pr = mod(() => import('./pages/Projects.jsx'));
+const Tm = mod(() => import('./pages/Teams.jsx'));
+const Po = mod(() => import('./pages/Portal.jsx'));
+const Ch = mod(() => import('./pages/Chat.jsx'));
+const Hd = mod(() => import('./pages/Helpdesk.jsx'));
+const ProjectList = Pr.ProjectList, ProjectDetail = Pr.ProjectDetail;
+const TeamList = Tm.TeamList, TeamDetail = Tm.TeamDetail;
+const Portal = Po.Portal, Analytics = Po.Analytics, Preferences = Po.Preferences;
+const Helpdesk = Hd.Helpdesk;
+const Chat = Ch.Chat, Assistant = Ch.Assistant;
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center" role="status" aria-label="Loading">
+      <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-indigo-200 border-t-indigo-600" />
+    </div>
+  );
+}
 
 function Guard({ children }) {
   const { user, loading } = useAuth();
@@ -25,7 +51,22 @@ function Guard({ children }) {
 
 export default function App() {
   const { user } = useAuth();
+
+  // After the first paint, fetch the pages people open most so navigation feels instant.
+  useEffect(() => {
+    if (!user) return undefined;
+    const warm = () => {
+      import('./pages/Dashboard.jsx');
+      import('./pages/Tasks.jsx');
+      import('./pages/Projects.jsx');
+      import('./pages/Hr.jsx');
+    };
+    const id = 'requestIdleCallback' in window ? window.requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 2000);
+    return () => ('cancelIdleCallback' in window ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, [!!user]);
+
   return (
+    <Suspense fallback={<PageLoader />}>
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
@@ -95,5 +136,6 @@ export default function App() {
       <Route path="/client/:token" element={<PT.ClientPortal />} />
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
+    </Suspense>
   );
 }

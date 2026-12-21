@@ -4,13 +4,14 @@ import React from 'react';
 export default function LoadingScreen() {
   return (
     <main className="ios-loading-screen">
-      <div className="ios-loading-orb ios-orb-one" />
-      <div className="ios-loading-orb ios-orb-two" />
+      <div className="ios-loading-background">
+        <div className="ios-loading-glow ios-glow-one" />
+        <div className="ios-loading-glow ios-glow-two" />
+      </div>
 
       <div className="ios-loading-content">
 
         <div className="ios-logo-container">
-          <div className="ios-logo-glow" />
           <img
             src="/logo.svg"
             alt="TenantOS"
@@ -24,30 +25,22 @@ export default function LoadingScreen() {
           Smart Workspace Management Platform
         </p>
 
-        <div className="ios-loader-container">
-          <div className="ios-loader-ring" />
-          <div className="ios-loader-center" />
+        {/* Single smooth loading animation */}
+        <div className="ios-loading-indicator">
+          <div className="ios-loading-line" />
         </div>
 
-        <div className="ios-loading-status">
-          <span className="ios-status-dot" />
-          <span>Preparing your workspace</span>
+        <p className="ios-loading-status">
+          Preparing your workspace
           <span className="ios-loading-dots">
             <i>.</i><i>.</i><i>.</i>
           </span>
-        </div>
-
-        <div className="ios-progress-track">
-          <div className="ios-progress-fill" />
-        </div>
-
-        <p className="ios-loading-footer">
-          Everything you need, beautifully connected.
         </p>
+
       </div>
 
       <div className="ios-loading-bottom">
-        POWERED BY TENANTOS
+        <span>POWERED BY TENANTOS</span>
       </div>
     </main>
   );

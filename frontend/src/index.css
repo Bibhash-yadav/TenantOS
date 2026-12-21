@@ -2,14 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* =====================================================================
-   TenantOS — design system (deduplicated, last version of every rule kept)
-   Order:  1 variables · 2 base · 3 components (layered) ·
-           4 global overrides · 5 footer · 6 resource pages ·
-           7 smart attendance · 8 .tos-premium · 9 .tos-module-page ·
-           10 keyframes
-   ===================================================================== */
-
 /* ============================ 1. VARIABLES ============================ */
 :root {
   --ink: #0f172a;
@@ -4907,160 +4899,142 @@ tbody tr:last-child td {
 
 
 
-/* =========================================
-   TenantOS — Apple Inspired Loading Screen
-========================================= */
+/* =====================================
+   TENANTOS PREMIUM LOADING SCREEN
+===================================== */
 
 .ios-loading-screen {
   position: fixed;
   inset: 0;
-  z-index: 999999;
-  min-height: 100vh;
-  min-height: 100dvh;
+  z-index: 99999;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: #ffffff;
+  font-family: inherit;
   isolation: isolate;
-
-  background:
-    radial-gradient(ellipse at 50% 35%,
-      rgba(199, 210, 254, .65),
-      transparent 48%),
-    radial-gradient(circle at 10% 90%,
-      rgba(165, 180, 252, .22),
-      transparent 35%),
-    #f8faff;
-
-  font-family: -apple-system, BlinkMacSystemFont,
-    "SF Pro Display", "Segoe UI", sans-serif;
 }
 
-/* Background floating orbs */
+/* Background ambient lighting */
 
-.ios-loading-orb {
+.ios-loading-background {
   position: absolute;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  filter: blur(75px);
-  opacity: .3;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
   z-index: -1;
-  animation: ios-orb-float 9s ease-in-out infinite alternate;
 }
 
-.ios-orb-one {
-  top: 8%;
-  left: -120px;
-  background: #818cf8;
+.ios-loading-glow {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.13;
+  animation: iosGlowFloat 8s ease-in-out infinite alternate;
 }
 
-.ios-orb-two {
-  right: -120px;
-  bottom: 8%;
-  background: #a78bfa;
+.ios-glow-one {
+  background: #6366f1;
+  top: -180px;
+  left: -130px;
+}
+
+.ios-glow-two {
+  background: #38bdf8;
+  bottom: -200px;
+  right: -130px;
   animation-delay: -4s;
 }
 
 /* Main content */
 
 .ios-loading-content {
-  width: min(100% - 40px, 390px);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 24px;
   text-align: center;
-  animation: ios-content-enter .9s cubic-bezier(.2, .8, .2, 1) both;
+  animation: iosContentAppear 0.8s ease-out both;
 }
 
 /* Logo */
 
 .ios-logo-container {
-  width: 100px;
-  height: 100px;
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 104px;
+  height: 104px;
   margin-bottom: 25px;
-  border-radius: 30px;
-
-  background: rgba(255, 255, 255, .78);
-  border: 1px solid rgba(255, 255, 255, .95);
-
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 18px 45px rgba(79, 70, 229, .12),
-    0 3px 12px rgba(15, 23, 42, .04),
-    inset 0 1px 0 white;
-
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
-
-  animation: ios-logo-float 3s ease-in-out infinite;
+    0 15px 45px rgba(79, 70, 229, 0.10),
+    0 3px 12px rgba(15, 23, 42, 0.04);
+  animation: iosLogoFloat 3s ease-in-out infinite;
 }
 
 .ios-loading-logo {
-  width: 70px;
-  height: 70px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
-  position: relative;
-  z-index: 2;
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
-.ios-logo-glow {
-  position: absolute;
-  inset: -8px;
-  border-radius: 37px;
-  border: 1px solid rgba(99, 102, 241, .18);
-  animation: ios-logo-pulse 2.5s ease-in-out infinite;
-}
-
-/* Brand typography */
+/* Title */
 
 .ios-loading-title {
   margin: 0;
+  color: #172554;
   font-size: 35px;
-  line-height: 1.2;
-  font-weight: 750;
-  letter-spacing: -1.6px;
-  color: #171b36;
+  font-weight: 800;
+  letter-spacing: -1.5px;
 }
 
 .ios-loading-subtitle {
-  margin: 9px 0 0;
+  margin: 9px 0 36px;
+  color: #94a3b8;
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: .35px;
-  color: #7b8299;
+  letter-spacing: 0.2px;
 }
 
-/* Loader */
+/* Single loading animation */
 
-.ios-loader-container {
-  width: 48px;
-  height: 48px;
+.ios-loading-indicator {
   position: relative;
-  margin-top: 55px;
+  width: 180px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eef2ff;
+  border: none;
+  box-shadow: none;
 }
 
-.ios-loader-ring {
+.ios-loading-line {
   position: absolute;
-  inset: 0;
-  border: 3px solid rgba(99, 102, 241, .12);
-  border-top-color: #4f46e5;
-  border-right-color: #818cf8;
-  border-radius: 50%;
-  animation: ios-spin .85s linear infinite;
-}
-
-.ios-loader-center {
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #818cf8, #4f46e5);
-  opacity: .85;
-  animation: ios-center-pulse 1.5s ease-in-out infinite;
+  top: 0;
+  left: -45%;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #818cf8,
+    #4f46e5,
+    #38bdf8
+  );
+  animation: iosLoadingMove 1.5s cubic-bezier(
+    0.45, 0, 0.55, 1
+  ) infinite;
 }
 
 /* Status */
@@ -5068,73 +5042,42 @@ tbody tr:last-child td {
 .ios-loading-status {
   display: flex;
   align-items: center;
-  margin-top: 19px;
-  gap: 7px;
-  color: #555d78;
-  font-size: 13px;
-  font-weight: 550;
-  letter-spacing: .1px;
-}
-
-.ios-status-dot {
-  width: 7px;
-  height: 7px;
-  background: #6366f1;
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, .1);
-  animation: ios-status-pulse 1.5s infinite;
+  justify-content: center;
+  margin-top: 17px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
 }
 
 .ios-loading-dots {
-  display: flex;
+  display: inline-flex;
+  margin-left: 3px;
 }
 
 .ios-loading-dots i {
   font-style: normal;
-  animation: ios-dots 1.2s infinite;
+  animation: iosDotPulse 1.2s infinite;
 }
 
 .ios-loading-dots i:nth-child(2) {
-  animation-delay: .2s;
+  animation-delay: 0.2s;
 }
 
 .ios-loading-dots i:nth-child(3) {
-  animation-delay: .4s;
-}
-
-/* Progress bar */
-
-.ios-progress-track {
-  width: 190px;
-  height: 3px;
-  margin-top: 22px;
-  border-radius: 20px;
-  background: rgba(99, 102, 241, .12);
-  overflow: hidden;
-}
-
-.ios-progress-fill {
-  height: 100%;
-  width: 35%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #818cf8, #4338ca);
-  animation: ios-progress 1.8s cubic-bezier(.4, 0, .2, 1) infinite;
+  animation-delay: 0.4s;
 }
 
 /* Footer */
 
-.ios-loading-footer {
-  margin-top: 38px;
-  color: #9aa1b5;
-  font-size: 11px;
-  font-weight: 450;
-  letter-spacing: .3px;
-}
-
 .ios-loading-bottom {
   position: absolute;
-  bottom: max(25px, env(safe-area-inset-bottom));
-  color: #a5abc0;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  color: #cbd5e1;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -5142,130 +5085,90 @@ tbody tr:last-child td {
 
 /* Animations */
 
-@keyframes ios-spin {
-  to {
-    transform: rotate(360deg);
+@keyframes iosLoadingMove {
+  0% {
+    left: -45%;
+  }
+  100% {
+    left: 110%;
   }
 }
 
-@keyframes ios-logo-float {
-
-  0%,
-  100% {
+@keyframes iosLogoFloat {
+  0%, 100% {
     transform: translateY(0);
   }
-
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-5px);
   }
 }
 
-@keyframes ios-logo-pulse {
-
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: .5;
-  }
-
-  50% {
-    transform: scale(1.12);
-    opacity: 1;
-  }
-}
-
-@keyframes ios-center-pulse {
-
-  0%,
-  100% {
-    transform: scale(.8);
-    opacity: .6;
-  }
-
-  50% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes ios-status-pulse {
-  50% {
-    opacity: .4;
-  }
-}
-
-@keyframes ios-dots {
-
-  0%,
-  60%,
-  100% {
-    opacity: .2;
-  }
-
-  30% {
-    opacity: 1;
-  }
-}
-
-@keyframes ios-progress {
-  0% {
-    transform: translateX(-110%);
-  }
-
-  100% {
-    transform: translateX(320%);
-  }
-}
-
-@keyframes ios-orb-float {
-  to {
-    transform: translate(35px, -25px) scale(1.15);
-  }
-}
-
-@keyframes ios-content-enter {
+@keyframes iosContentAppear {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(.98);
+    transform: translateY(12px);
   }
-
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
+  }
+}
+
+@keyframes iosGlowFloat {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(35px, 25px);
+  }
+}
+
+@keyframes iosDotPulse {
+  0%, 60%, 100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
   }
 }
 
 /* Mobile */
 
 @media (max-width: 480px) {
-  .ios-logo-container {
-    width: 88px;
-    height: 88px;
-    border-radius: 27px;
+  .ios-loading-logo {
+    width: 65px;
+    height: 65px;
   }
 
-  .ios-loading-logo {
-    width: 62px;
-    height: 62px;
+  .ios-logo-container {
+    width: 94px;
+    height: 94px;
+    border-radius: 25px;
   }
 
   .ios-loading-title {
     font-size: 31px;
   }
-}
 
-/* Reduced motion accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .ios-loading-screen *,
-  .ios-loading-screen *::before {
-    animation: none !important;
+  .ios-loading-subtitle {
+    font-size: 11px;
   }
 }
 
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-loading-screen *,
+  .ios-loading-screen *::before,
+  .ios-loading-screen *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
 /* =========================================
-   TenantOS — RESPONSIVE FOOTER FIX
+   TenantOS — RESPONSIVE FOOTER
 ========================================= */
 
 .app-footer {
@@ -5465,7 +5368,7 @@ tbody tr:last-child td {
 }
 
 /* =========================================================
-   TenantOS — Modal Header Border Radius Fix
+   TenantOS — Modal Header Border Radius 
 ========================================================= */
 
 .modal {

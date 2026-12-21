@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useCallback } from 'react';
+import { Suspense, lazy, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart,
@@ -30,7 +30,7 @@ import {
 } from '../components/ui.jsx';
 import Icon from '../components/Icon.jsx';
 import { roleLabel } from '../lib/policy.js';
-import { SuperDashboard } from './superadmin/SuperAdmin.jsx';
+const SuperDashboard = lazy(() => import('./superadmin/SuperAdmin.jsx').then((m) => ({ default: m.SuperDashboard })));
 
 /* =========================================================
    CONSTANTS
@@ -323,7 +323,7 @@ export default function Dashboard() {
   }, [role, load]);
 
   if (role === 'super_admin') {
-    return <SuperDashboard />;
+    return <Suspense fallback={null}><SuperDashboard /></Suspense>;
   }
 
   /* =====================================================
@@ -373,7 +373,7 @@ export default function Dashboard() {
 
   return (
     <Page
-      title={`Welcome back, ${firstName} 👋`}
+      title={`Welcome back, ${firstName} 🙏`}
       subtitle={subtitle}
     >
 
