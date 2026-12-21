@@ -27,6 +27,7 @@ import {
   fmtDate,
   fmtDateTime,
   money,
+  rupee,
   toInputDate,
 } from '../components/ui.jsx';
 
@@ -1688,6 +1689,7 @@ export function Subscription() {
   const [plans, setPlans] = useState([]);
   const [inv, setInv] = useState(null);
   const [req, setReq] = useState(null);
+  const [term, setTerm] = useState(null);
 
   const load = () => {
     api
@@ -1721,6 +1723,23 @@ export function Subscription() {
   }
 
   const pending = cur.pendingRequest;
+
+  // Plans are grouped by billing term (Monthly, Quarterly, ...) so the page shows a handful of cards at a time.
+  const TERM_NAMES = { 30: 'Monthly', 90: 'Quarterly', 183: 'Half-Yearly', 365: 'Yearly', 1095: '3 Years' };
+  const termLabel = (d) => TERM_NAMES[d] || `${d} days`;
+  const paidPlans = plans.filter((p) => p.price > 0);
+  const terms = [...new Set(paidPlans.map((p) => p.durationDays))].sort((a, b) => a - b);
+  const freePlans = plans.filter((p) => p.price <= 0);
+  const curPaid = cur.plan?.price > 0 ? cur.plan.durationDays : null;
+  const tabs = [...(freePlans.length ? ['free'] : []), ...terms];            // Free trial is its own tab
+  const curTab = cur.plan && cur.plan.price <= 0 ? 'free' : curPaid;
+  const activeTerm = tabs.includes(term) ? term : tabs.includes(curTab) ? curTab : (terms[0] ?? tabs[0]);
+  const visiblePlans =
+    activeTerm === 'free'
+      ? freePlans
+      : paidPlans
+          .filter((p) => p.durationDays === activeTerm)
+          .sort((a, b) => a.price - b.price);
 
   const rejected =
     !pending && cur.lastRequest?.status === 'rejected'
@@ -1900,8 +1919,44 @@ export function Subscription() {
         subtitle="Compare plans and choose the features your company needs"
       />
 
+      {tabs.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="Billing term"
+          className="mb-5 flex flex-wrap gap-2"
+        >
+          {tabs.map((d) => (
+            <button
+              key={d}
+              type="button"
+              role="tab"
+              aria-selected={d === activeTerm}
+              onClick={() => setTerm(d)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                d === activeTerm
+                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25'
+                  : 'border border-slate-200 bg-white/70 text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+              }`}
+            >
+              {d === 'free' ? 'Free trial' : termLabel(d)}
+              {d === curTab && (
+                <span className="ml-2 text-[10px] uppercase opacity-80">current</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!visiblePlans.length && (
+        <EmptyMessage
+          icon="package"
+          title="No plans available"
+          subtitle="Plans will appear here once the platform team adds them."
+        />
+      )}
+
       <div className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {plans.map((p) => {
+        {visiblePlans.map((p) => {
           const isCur = p._id === cur.plan?._id;
 
           return (
@@ -1928,12 +1983,12 @@ export function Subscription() {
               </h3>
 
               <div className="mt-3 text-3xl font-extrabold text-slate-900">
-                {p.price ? money(p.price) : '₹0'}
+                {rupee(p.price || 0)}
 
                 <span className="ml-1 text-xs font-medium text-slate-400">
                   {p.price
-                    ? `/ ${p.durationDays} days`
-                    : 'Free'}
+                    ? `/ ${termLabel(p.durationDays).toLowerCase()}`
+                    : `Free trial · ${p.durationDays || 3} days`}
                 </span>
               </div>
 
@@ -2009,7 +2064,7 @@ export function Subscription() {
             },
             {
               label: 'Amount',
-              render: (r) => money(r.amount),
+              render: (r) => rupee(r.amount),
             },
             {
               label: 'Txn ID',
@@ -2134,7 +2189,7 @@ function RequestModal({
         </div>
 
         <div className="mt-1 text-3xl font-extrabold">
-          {money(plan.price)}
+          {rupee(plan.price)}
         </div>
 
         <div className="mt-2 text-xs text-indigo-100">

@@ -4,12 +4,9 @@ const crypto = require('crypto');
 const { Plan, User, PlatformSetting, Tenant } = require('./models');
 const { MODULES } = require('./models/Plan');
 
-const PLANS = [
-  { name: 'Free', price: 0, maxEmployees: 10, modules: ['employees', 'departments', 'attendance', 'leave', 'tasks'] },
-  { name: 'Basic', price: 999, maxEmployees: 50, modules: ['employees', 'departments', 'attendance', 'leave', 'documents', 'projects', 'tasks', 'reports'] },
-  { name: 'Professional', price: 2999, maxEmployees: 250, modules: ['employees', 'departments', 'attendance', 'leave', 'documents', 'projects', 'tasks', 'reports', 'recruitment', 'payroll', 'performance', 'exit'] },
-  { name: 'Enterprise', price: 9999, maxEmployees: 5000, modules: MODULES },
-];
+const CATALOG = require('./data/planCatalog');
+const FREE_PLAN = { name: 'Free', price: 0, maxEmployees: 10, modules: ['employees', 'departments', 'attendance', 'leave', 'tasks'] };
+const PLANS = [FREE_PLAN];
 
 
 // Web-push (VAPID) keys. If the admin did not put VAPID_* in .env, generate a key pair once, keep it in the database and use it,
@@ -37,9 +34,38 @@ module.exports = async function bootstrap() {
   }
   // one-time migration for databases created before the hierarchical task system: every default plan gets the 'tasks' module
   if (!(await PlatformSetting.findOne({ key: 'migration:tasks-module' }))) {
-    await Plan.updateMany({ name: { $in: PLANS.map((p) => p.name) } }, { $addToSet: { modules: 'tasks' } });
+    await Plan.updateMany({ $or: [{ name: 'Free' }, { price: { $gt: 0 } }] }, { $addToSet: { modules: 'tasks' } });
     await PlatformSetting.create({ key: 'migration:tasks-module', value: new Date().toISOString() });
     console.log("[bootstrap] Added 'tasks' module to default plans");
+  }
+  // one-time: add the standard price list (Basic ... Global Enterprise, 5 terms each). Only plans whose name does not exist yet are
+  // created, so plans you already added or edited are left alone, and plans you delete later are not recreated.
+  if (!(await PlatformSetting.findOne({ key: 'migration:plan-catalog-v1' }))) {
+    const have = new Set((await Plan.find().select('name')).map((p) => p.name.toLowerCase()));
+    const missing = CATALOG.filter((p) => !have.has(p.name.toLowerCase()));
+    if (missing.length) await Plan.insertMany(missing);
+    await PlatformSetting.create({ key: 'migration:plan-catalog-v1', value: new Date().toISOString() });
+    console.log(`[bootstrap] Plan catalogue: ${missing.length} plans added, ${CATALOG.length - missing.length} already existed`);
+  }
+  // one-time: plans added by hand often kept the default duration (30 days) although the name says Quarterly/Yearly/...
+  // The term in the plan name is the source of truth, so align durationDays with the catalogue for plans with the same name.
+  if (!(await PlatformSetting.findOne({ key: 'migration:plan-durations-v1' }))) {
+    let fixed = 0;
+    for (const c of CATALOG) {
+      const r = await Plan.updateOne({ name: new RegExp(`^${c.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), durationDays: { $ne: c.durationDays } }, { durationDays: c.durationDays });
+      fixed += r.modifiedCount || 0;
+    }
+    await PlatformSetting.create({ key: 'migration:plan-durations-v1', value: new Date().toISOString() });
+    if (fixed) console.log(`[bootstrap] Corrected the duration of ${fixed} plan(s) to match their names`);
+  }
+  // one-time: the old single-term default plans (Basic / Professional / Enterprise) duplicate "<name> Monthly" from the catalogue.
+  // They are hidden (active:false), not deleted, so companies already on them keep working until their plan ends.
+  if (!(await PlatformSetting.findOne({ key: 'migration:retire-legacy-plans' }))) {
+    for (const name of ['Basic', 'Professional', 'Enterprise']) {
+      if (await Plan.exists({ name: `${name} Monthly` })) await Plan.updateOne({ name }, { active: false });
+    }
+    await Plan.updateOne({ name: 'Free' }, { active: true });
+    await PlatformSetting.create({ key: 'migration:retire-legacy-plans', value: new Date().toISOString() });
   }
   // one-time migration: the Free plan is a 3-day trial (Super Admin can change durationDays afterwards)
   if (!(await PlatformSetting.findOne({ key: 'migration:free-plan-3days' }))) {

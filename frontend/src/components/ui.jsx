@@ -1226,6 +1226,13 @@ export const money = number => (
       })
 );
 
+// Indian rupee amount with lakh/crore grouping, e.g. ₹2,39,999 (platform plans and payments are in INR)
+export const rupee = number => (
+  number == null
+    ? '—'
+    : `₹${Number(number).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+);
+
 export const toInputDate = date => (
   date
     ? new Date(date).toISOString().slice(0, 10)

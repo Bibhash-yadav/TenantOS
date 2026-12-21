@@ -23,7 +23,8 @@ import {
   useConfirm,
   fmtDate,
   fmtDateTime,
-  money
+  money,
+  rupee
 } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import { fetchBlobUrl } from '../../lib/files.js';
@@ -152,7 +153,7 @@ export function SuperDashboard() {
     },
     {
       label: 'Total revenue',
-      value: money(s.revenue?.total || 0),
+      value: rupee(s.revenue?.total || 0),
       icon: 'dollar',
       tint: 'violet',
       sub: `${s.revenue?.n || 0} approved payments`
@@ -703,6 +704,19 @@ export function Plans() {
   const toast = useToast();
   const [rows, load] = useLoad('/platform/plans');
   const [e, setE] = useState(null);
+  const [tab, setTab] = useState(null);
+
+  // Tabs: Free trial first, then one per billing term (Monthly, Quarterly, ...)
+  const TERM_NAMES = { 30: 'Monthly', 90: 'Quarterly', 183: 'Half-Yearly', 365: 'Yearly', 1095: '3 Years' };
+  const all = rows || [];
+  const hasFree = all.some(p => p.price <= 0);
+  const terms = [...new Set(all.filter(p => p.price > 0).map(p => p.durationDays))].sort((a, b) => a - b);
+  const tabs = [...(hasFree ? ['free'] : []), ...terms];
+  const activeTab = tabs.includes(tab) ? tab : tabs[0];
+  const shown = all
+    .filter(p => (activeTab === 'free' ? p.price <= 0 : p.price > 0 && p.durationDays === activeTab))
+    .sort((a, b) => a.price - b.price);
+  const countOf = t => all.filter(p => (t === 'free' ? p.price <= 0 : p.price > 0 && p.durationDays === t)).length;
 
   const save = async ev => {
     ev.preventDefault();
@@ -740,7 +754,7 @@ export function Plans() {
             setE({
               name: '',
               price: 0,
-              durationDays: 30,
+              durationDays: typeof activeTab === 'number' ? activeTab : 30,
               maxEmployees: 10,
               modules: ['employees', 'departments']
             })
@@ -758,13 +772,35 @@ export function Plans() {
           subtitle="Manage your platform subscription packages"
         />
 
+        {tabs.length > 1 && (
+          <div role="tablist" aria-label="Billing term" className="mb-4 flex flex-wrap gap-2 px-1">
+            {tabs.map(t => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={t === activeTab}
+                onClick={() => setTab(t)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  t === activeTab
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25'
+                    : 'border border-slate-200 bg-white/70 text-slate-600 hover:border-indigo-200 hover:text-indigo-600'
+                }`}
+              >
+                {t === 'free' ? 'Free trial' : TERM_NAMES[t] || `${t} days`}
+                <span className="ml-2 text-[11px] opacity-70">{countOf(t)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <Table
-          rows={rows}
+          rows={rows ? shown : rows}
           columns={[
             { label: 'Plan', key: 'name' },
             {
               label: 'Price',
-              render: r => <b>{money(r.price)}</b>
+              render: r => <b>{rupee(r.price)}</b>
             },
             {
               label: 'Duration',
@@ -831,6 +867,21 @@ export function Plans() {
                 />
               </Field>
             ))}
+
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3 text-sm">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-indigo-600"
+                checked={e.active !== false}
+                onChange={ev => setE({ ...e, active: ev.target.checked })}
+              />
+              <span>
+                <b>Active</b>
+                <span className="mt-0.5 block text-xs text-slate-500">
+                  Inactive plans are hidden from companies. Companies already on them keep working.
+                </span>
+              </span>
+            </label>
 
             <Field label="Included modules">
               <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:grid-cols-3">
@@ -1218,7 +1269,7 @@ export function PaymentApprovals() {
               { label: 'Plan', key: 'planName' },
               {
                 label: 'Amount',
-                render: r => <b>{money(r.amount)}</b>
+                render: r => <b>{rupee(r.amount)}</b>
               },
               { label: 'Transaction ID', key: 'transactionId' },
               {
@@ -1249,7 +1300,7 @@ export function PaymentApprovals() {
               ['Company', sel.tenantId?.name],
               ['Company email', sel.tenantId?.email],
               ['Plan', sel.planName],
-              ['Amount', money(sel.amount)],
+              ['Amount', rupee(sel.amount)],
               ['Transaction ID', sel.transactionId],
               ['Method', sel.method],
               ['Requested by', sel.requestedBy?.name],
@@ -1353,7 +1404,7 @@ export function PaymentApprovals() {
                 />
 
                 <span>
-                  I have verified that <b>{money(sel.amount)}</b> was
+                  I have verified that <b>{rupee(sel.amount)}</b> was
                   received for transaction <b>{sel.transactionId}</b>.
                 </span>
               </label>
@@ -1421,7 +1472,7 @@ export function Invoices() {
             { label: 'Plan', key: 'planName' },
             {
               label: 'Amount',
-              render: r => <b>{money(r.amount)}</b>
+              render: r => <b>{rupee(r.amount)}</b>
             },
             { label: 'Transaction ID', key: 'transactionId' },
             {

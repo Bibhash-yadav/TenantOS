@@ -21,7 +21,7 @@ export default function LoadingScreen() {
         <h1 className="ios-loading-title">TenantOS</h1>
 
         <p className="ios-loading-subtitle">
-          Smart Workspace Management
+          Smart Workspace Management Platform
         </p>
 
         <div className="ios-loader-container">
