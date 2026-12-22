@@ -16,9 +16,9 @@ export function PlatformProvider({ children }) {
     .then((r) => { setInfo({ ...DEFAULT, ...r.data }); if (!r.data.maintenanceMode) setBlocked(false); }).catch(() => { }), []);
   useEffect(() => { reload(); const t = setInterval(reload, 60000); return () => clearInterval(t); }, [reload]);
   useEffect(() => {
-  const name = info.platformName || DEFAULT.platformName;
-  document.title = `${name} | Smart Workspace Management Platform`;
-}, [info.platformName]);
+    const name = info.platformName || DEFAULT.platformName;
+    document.title = `${name} | Smart Workspace Management Platform`;
+  }, [info.platformName]);
   useEffect(() => { const h = (e) => { setMsg(e.detail || ''); setBlocked(true); }; window.addEventListener(MAINTENANCE_EVENT, h); return () => window.removeEventListener(MAINTENANCE_EVENT, h); }, []);
 
   if (blocked) return (

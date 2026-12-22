@@ -47,6 +47,17 @@ module.exports = async function bootstrap() {
     await PlatformSetting.create({ key: 'migration:plan-catalog-v1', value: new Date().toISOString() });
     console.log(`[bootstrap] Plan catalogue: ${missing.length} plans added, ${CATALOG.length - missing.length} already existed`);
   }
+  // Report e-mails that are active in more than one company (only possible with data created before the one-company rule).
+  try {
+    const dup = await User.aggregate([
+      { $match: { status: { $ne: 'resigned' }, role: { $ne: 'super_admin' }, tenantId: { $ne: null } } },
+      { $group: { _id: '$email', tenants: { $addToSet: '$tenantId' } } },
+      { $match: { 'tenants.1': { $exists: true } } },
+      { $limit: 50 },
+    ]);
+    if (dup.length) console.warn(`[security] ${dup.length} e-mail address(es) are active in more than one company: ${dup.map((d) => d._id).join(', ')}. Resign or change the e-mail of the extra accounts; those users will be asked for their Company Code at login.`);
+  } catch (e) { console.warn('[security] duplicate e-mail check failed:', e.message); }
+
   // one-time: plans added by hand often kept the default duration (30 days) although the name says Quarterly/Yearly/...
   // The term in the plan name is the source of truth, so align durationDays with the catalogue for plans with the same name.
   if (!(await PlatformSetting.findOne({ key: 'migration:plan-durations-v1' }))) {

@@ -67,7 +67,7 @@ exports.registerCompany = asyncHandler(async (req, res) => {
   const { companyName, adminName, password, phone } = req.body;
   const email = req.body.email.toLowerCase();
   await platformConfig.assertNotInMaintenance(null);
-  await emailGuard.assertEmailAvailable(email);          // one company at a time: blocked while this email is active in another company
+  await emailGuard.assertEmailAvailable(email, { neutral: true });          // one company at a time; public endpoint, so the answer does not reveal where the email is used
   let pending = await PendingRegistration.findOne({ email });
   if (pending?.lastSentAt && Date.now() - pending.lastSentAt < OTP_RESEND_GAP_SEC * 1000) throw new ApiError(429, `Please wait ${OTP_RESEND_GAP_SEC} seconds before requesting another code`);
   if (!pending) pending = new PendingRegistration({ email });
@@ -100,7 +100,7 @@ exports.verifyRegistration = asyncHandler(async (req, res) => {
     pending.attempts += 1; await pending.save();
     throw new ApiError(400, `Incorrect code. ${OTP_MAX_ATTEMPTS - pending.attempts} attempt(s) left.`);
   }
-  try { await emailGuard.assertEmailAvailable(email); } catch (e) { await pending.deleteOne(); throw e; }
+  try { await emailGuard.assertEmailAvailable(email, { neutral: true }); } catch (e) { await pending.deleteOne(); throw e; }
   const { companyName, adminName, phone, passwordHash } = pending;
   const free = await Plan.findOne({ name: 'Free' });
   const seq = await Counter.next('tenant');
@@ -155,8 +155,10 @@ exports.login = asyncHandler(async (req, res) => {
     if (tenants.get(String(m.tenantId))?.suspendedReason === 'subscription_expired') throw new ApiError(403, 'Your company subscription has expired and the workspace is suspended. Ask your Company Admin to renew the plan.');
     throw new ApiError(403, 'Company account is suspended');
   }
-  if (usable.length > 1) {                                  // same person, several companies, same password: let them choose
-    return res.json({ chooseCompany: true, companies: usable.map((u) => { const t = tenants.get(String(u.tenantId)); return { tenantCode: t?.tenantCode || '', name: t?.name || 'Platform' }; }) });
+  if (usable.length > 1) {
+    // Legacy data only (new accounts cannot share an email). Never list company names: the person must type their own Company Code,
+    // so nobody learns which companies an email belongs to.
+    return res.json({ needCompanyCode: true });
   }
   const user = usable[0];
   await platformConfig.assertNotInMaintenance(user);          // checked after the password so the status is not leaked to strangers

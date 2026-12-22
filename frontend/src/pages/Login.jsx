@@ -276,8 +276,9 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
 
-  // Multiple company accounts
-  const [companies, setCompanies] = useState(null);
+  // Legacy duplicate e-mail across companies: ask for the Company Code
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState('');
 
   const submit = async (e, tenantCode) => {
     e?.preventDefault();
@@ -292,8 +293,8 @@ export default function Login() {
         tenantCode
       );
 
-      if (result?.chooseCompany) {
-        setCompanies(result.companies || []);
+      if (result?.needCompanyCode || result?.chooseCompany) {
+        setNeedCode(true);
       } else {
         nav('/');
       }
@@ -304,60 +305,40 @@ export default function Login() {
     }
   };
 
-  // Company selection screen
-  if (companies) {
+  // Rare legacy case: the same e-mail exists in more than one company. Company names are never listed;
+  // the person types their own Company Code (shown in the sidebar and in the welcome e-mail).
+  if (needCode) {
     return (
       <Shell
-        title="Choose your company."
-        subtitle={`${f.email} has accounts in ${companies.length} companies. Select a workspace to continue.`}
+        title="Enter your Company Code."
+        subtitle="This e-mail is linked to more than one workspace. Enter your Company Code to continue."
         mode="login"
       >
-        {companies.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white/70 p-5 text-center">
-            <Icon name="building" size={28} />
-            <p className="mt-3 text-sm font-semibold text-slate-700">
-              No companies found
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {companies.map((company) => (
-              <button
-                key={company.tenantCode}
-                type="button"
-                disabled={busy}
-                onClick={() => submit(null, company.tenantCode)}
-                className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/75 p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-100">
-                    <Icon name="building" size={20} />
-                  </span>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (code.trim()) submit(null, code.trim().toUpperCase());
+          }}
+          className="space-y-4"
+        >
+          <input
+            className="input uppercase tracking-widest"
+            placeholder="e.g. TEN001"
+            autoFocus
+            maxLength={20}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
 
-                  <span className="min-w-0">
-                    <b className="block truncate text-sm text-slate-800">
-                      {company.name}
-                    </b>
-
-                    <span className="mt-1 block text-xs text-slate-400">
-                      {company.tenantCode}
-                    </span>
-                  </span>
-                </span>
-
-                <Icon
-                  name="chevron"
-                  size={17}
-                />
-              </button>
-            ))}
-          </div>
-        )}
+          <button className="btn-primary w-full justify-center" disabled={busy || !code.trim()}>
+            {busy ? 'Checking…' : 'Continue'}
+          </button>
+        </form>
 
         <button
           type="button"
           className="mt-6 text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-800"
-          onClick={() => setCompanies(null)}
+          onClick={() => { setNeedCode(false); setCode(''); }}
         >
           ← Use a different account
         </button>

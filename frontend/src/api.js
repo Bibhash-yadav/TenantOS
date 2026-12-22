@@ -5,7 +5,7 @@ const store = {
   get access() { return localStorage.getItem('tos_access'); },
   get refresh() { return localStorage.getItem('tos_refresh'); },
   set(a, r) { localStorage.setItem('tos_access', a); localStorage.setItem('tos_refresh', r); },
-  clear() { localStorage.removeItem('tos_access'); localStorage.removeItem('tos_refresh'); },
+  clear() { localStorage.removeItem('tos_access'); localStorage.removeItem('tos_refresh'); localStorage.removeItem('tos_user'); },
 };
 export const tokens = store;
 

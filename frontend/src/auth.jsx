@@ -15,9 +15,29 @@ const Ctx = createContext(null);
 
 export const useAuth = () => useContext(Ctx);
 
+// Last known profile, so a returning user sees the app immediately instead of waiting for the server
+// (a sleeping free-tier backend can take many seconds). It is refreshed in the background and
+// removed on sign-out; the server still enforces every permission.
+const readCachedUser = () => {
+  try {
+    if (!tokens.access) return null;
+    return JSON.parse(localStorage.getItem('tos_user') || 'null');
+  } catch {
+    return null;
+  }
+};
+
+const rememberUser = (value) => {
+  try {
+    value
+      ? localStorage.setItem('tos_user', JSON.stringify(value))
+      : localStorage.removeItem('tos_user');
+  } catch {}
+};
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(!!tokens.access);
+  const [user, setUser] = useState(readCachedUser);
+  const [loading, setLoading] = useState(() => !!tokens.access && !readCachedUser());
   const [unread, setUnread] = useState(0);
   const [lastNotification, setLast] = useState(null);
 
@@ -30,11 +50,14 @@ export function AuthProvider({ children }) {
       const { data } = await api.get('/auth/me');
 
       setUser(data);
+      rememberUser(data);
       return data;
     } catch (error) {
-      // Preserve session state during maintenance mode.
       if (error?.response?.data?.maintenance) {
+        // Preserve session state during maintenance mode.
         setUser(null);
+      } else if (!error?.response) {
+        // Server unreachable or still waking up: keep the saved session instead of signing the user out.
       } else {
         tokens.clear();
         setUser(null);
@@ -93,13 +116,14 @@ export function AuthProvider({ children }) {
 
     // Return company selection data when multiple
     // company accounts are available.
-    if (data.chooseCompany) {
+    if (data.chooseCompany || data.needCompanyCode) {
       return data;
     }
 
     tokens.set(data.accessToken, data.refreshToken);
 
     setUser(data.user);
+    rememberUser(data.user);
     setLoading(false);
 
     return data.user;
@@ -118,6 +142,7 @@ export function AuthProvider({ children }) {
 
     disconnectSocket();
     tokens.clear();
+    rememberUser(null);
 
     setUser(null);
     setUnread(0);
