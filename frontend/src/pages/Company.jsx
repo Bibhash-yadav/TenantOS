@@ -1101,7 +1101,7 @@ export function Reports() {
 
           <input
             type="month"
-            className="input w-36 border-0 bg-transparent p-1 shadow-none"
+            className="input w-44 border-0 bg-transparent p-1 shadow-none"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
           />
